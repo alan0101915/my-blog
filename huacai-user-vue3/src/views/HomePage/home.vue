@@ -26,8 +26,8 @@
         <div class="profile-card">
           <div class="avatar-box">
             <img
-                src="https://via.placeholder.com/100"
-                alt=""
+                src="../../assets/images/Avatar.jpg"
+                alt="头像"
                 class="avatar"
             >
             <div class="profile-name">高宇轩的个人简历</div>
