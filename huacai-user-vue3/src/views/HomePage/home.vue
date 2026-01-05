@@ -71,22 +71,30 @@
           <!-- 数据统计卡片 -->
           <div class="stats-container">
             <div class="stat-card">
-              <div class="stat-number">15+</div>
-              <div class="stat-desc">完成的个人项目</div>
+              <div class="stat-number">敬请期待</div>
+              <div class="stat-desc">我的博客系统</div>
             </div>
             <div class="stat-card">
-              <div class="stat-number">3+</div>
-              <div class="stat-desc">参与的团队项目</div>
+              <div class="stat-number">敬请期待</div>
+              <div class="stat-desc">我的简历</div>
             </div>
             <div class="stat-card">
-              <div class="stat-number">5+</div>
-              <div class="stat-desc">获奖情况</div>
+              <div class="stat-number">敬请期待</div>
+              <div class="stat-desc">我的实验室</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">敬请期待</div>
+              <div class="stat-desc">前端技能</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">敬请期待</div>
+              <div class="stat-desc">后端技能</div>
             </div>
           </div>
 
           <!-- 我的故事 -->
           <div class="story-section">
-            <div class="section-header">我的故事 <span class="section-num">01</span></div>
+            <div class="section-header">我的故事<span class="section-num">01</span></div>
             <div class="story-card">
               <p>I hope I could keep advancing and let my life shine as a precious stone.and let my</p>
             </div>
@@ -216,6 +224,29 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 25px;
+  /* 新增：过渡动画基础 */
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.profile-card:hover {
+  transform: translateY(-5px); /* 轻微上移（区别于卡片的缩放） */
+  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
+}
+
+.profile-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.profile-card:hover::after {
+  opacity: 1;
 }
 
 .avatar-box {
@@ -304,15 +335,33 @@ export default {
   margin-bottom: 20px;
 }
 
+/* 欢迎语文字动效 */
 .welcome-text h1 {
-  font-size: 60px;
+  font-size: 80px; /* 从60px调大到80px，可根据需求再调整 */
   color: #fff;
   margin-bottom: 10px;
+  position: relative;
+  transition: all 0.5s ease;
 }
 
 .welcome-text h2 {
-  font-size: 40px;
+  font-size: 55px; /* 从40px调大到55px */
   color: #eee;
+  position: relative;
+  transition: all 0.5s ease;
+}
+
+/* 鼠标 hover 时的文字效果 */
+.welcome-text h1:hover, .welcome-text h2:hover {
+  /* 1. 文字渐变色（粉→白） */
+  background: linear-gradient(90deg, #ff6b8b, #ffffff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* 2. 文字发光 */
+  text-shadow: 0 0 10px rgba(255, 107, 139, 0.5);
+  /* 3. 轻微右移 */
+  transform: translateX(8px);
 }
 
 .know-more-btn {
@@ -323,12 +372,31 @@ export default {
   color: #fff;
   border-radius: 20px;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
 }
 
 .know-more-btn:hover {
   background-color: #fff;
   color: #0a1929;
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+}
+
+.know-more-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(255, 255, 255, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.know-more-btn:hover::after {
+  opacity: 1;
 }
 
 /* 数据统计卡片 */
@@ -344,6 +412,33 @@ export default {
   border-radius: 10px;
   padding: 25px 20px;
   text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 鼠标 hover 时的动效 */
+.stat-card:hover {
+  /* 1. 轻微缩放 */
+  transform: scale(1.05);
+  /* 2. 增强阴影（营造浮起感） */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+}
+
+/* 新增：hover 时的渐变背景（从透明到半透明） */
+.stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.stat-card:hover::after {
+  opacity: 1;
 }
 
 .stat-number {
@@ -394,6 +489,31 @@ export default {
   font-size: 16px;
   line-height: 1.6;
   color: #eee;
+  /* 新增：过渡动画基础 + 溢出隐藏 */
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 新增：story-card 的 hover 动效 */
+.story-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+}
+
+.story-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.story-card:hover::after {
+  opacity: 1;
 }
 
 /* 响应式适配 */
