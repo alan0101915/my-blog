@@ -4,9 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="78c4de5e-a2f1-4725-93bc-3f2094743337" name="Changes" comment="【前端】美化首页增加动效">
+    <list default="true" id="78c4de5e-a2f1-4725-93bc-3f2094743337" name="Changes" comment="【前端】增加雪花粒子特效">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/huacai-user-vue3/src/views/HomePage/home.vue" beforeDir="false" afterPath="$PROJECT_DIR$/huacai-user-vue3/src/views/HomePage/home.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -134,7 +133,7 @@
       <updated>1767535681372</updated>
       <workItem from="1767535683955" duration="3657000" />
       <workItem from="1767593553333" duration="2917000" />
-      <workItem from="1767613983019" duration="4978000" />
+      <workItem from="1767613983019" duration="5877000" />
     </task>
     <task id="LOCAL-00001" summary="初始化工程，修改主页">
       <option name="closed" value="true" />
@@ -160,7 +159,15 @@
       <option name="project" value="LOCAL" />
       <updated>1767617043485</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="【前端】增加雪花粒子特效">
+      <option name="closed" value="true" />
+      <created>1767619276656</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1767619276656</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -195,6 +202,7 @@
     <MESSAGE value="【前端】美化首页增加动效" />
     <MESSAGE value="【前端】上传头像" />
     <MESSAGE value="【前端】初始化工程，修改主页" />
-    <option name="LAST_COMMIT_MESSAGE" value="【前端】初始化工程，修改主页" />
+    <MESSAGE value="【前端】增加雪花粒子特效" />
+    <option name="LAST_COMMIT_MESSAGE" value="【前端】增加雪花粒子特效" />
   </component>
 </project>
