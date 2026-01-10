@@ -388,3 +388,7 @@ export function isNumberStr(str) {
   return /^[+-]?(0|([1-9]\d*))(\.\d+)?$/g.test(str)
 }
 
+// 新增：导入并导出雪花特效类
+import SnowEffect from './snowEffect'
+export { SnowEffect }
+
