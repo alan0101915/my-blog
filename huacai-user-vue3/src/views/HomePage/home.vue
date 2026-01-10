@@ -145,6 +145,8 @@
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted } from 'vue'
+// 引入你写好的雪花特效（从utils/index.js导出的SnowEffect）
+import { SnowEffect } from '@/utils'
 
 export default {
   name: 'HomePage',
@@ -171,12 +173,9 @@ export default {
     let animState = 0
     let lastStateChange = Date.now()
 
-    // 雪花动画相关变量
+    // 雪花特效实例（绑定到Canvas）
     const snowCanvas = ref(null)
-    let snowCtx = null
-    let snowflakes = []
-    let snowAnimationId = null
-    const SNOW_COUNT = 200 // 雪花数量，可调整
+    let snowEffectInstance = null
 
     // 小狗待机动画
     const dogIdleAnims = [
@@ -266,74 +265,15 @@ export default {
       mouseY = e.clientY
     }
 
-    // ========== 雪花动画核心逻辑 ==========
-    // 创建雪花对象
-    const createSnowflake = () => {
-      const canvasWidth = window.innerWidth
-      const canvasHeight = window.innerHeight
-      return {
-        x: Math.random() * canvasWidth, // 初始x坐标
-        y: Math.random() * canvasHeight - canvasHeight, // 初始y坐标（从顶部外开始）
-        radius: Math.random() * 2 + 1, // 雪花大小（1-3px）
-        speed: Math.random() * 1 + 0.5, // 下落速度（0.5-1.5px/帧）
-        drift: Math.random() * 0.5 - 0.25, // 左右漂移量（-0.25到0.25）
-        opacity: Math.random() * 0.7 + 0.3 // 透明度（0.3-1）
-      }
-    }
-
-    // 初始化雪花
-    const initSnow = () => {
-      if (!snowCanvas.value) return
-      // 设置canvas尺寸为窗口大小
-      snowCanvas.value.width = window.innerWidth
-      snowCanvas.value.height = window.innerHeight
-      snowCtx = snowCanvas.value.getContext('2d')
-
-      // 创建指定数量的雪花
-      snowflakes = []
-      for (let i = 0; i < SNOW_COUNT; i++) {
-        snowflakes.push(createSnowflake())
-      }
-    }
-
-    // 绘制并更新雪花
-    const animateSnow = () => {
-      if (!snowCtx) return
-      // 清空canvas（半透明清空，实现拖影效果）
-      snowCtx.clearRect(0, 0, snowCanvas.value.width, snowCanvas.value.height)
-
-      // 遍历所有雪花
-      snowflakes.forEach((flake, index) => {
-        // 更新雪花位置
-        flake.y += flake.speed
-        flake.x += flake.drift
-        // 雪花落到底部后重置到顶部
-        if (flake.y > snowCanvas.value.height) {
-          snowflakes[index] = createSnowflake()
-        }
-
-        // 绘制雪花
-        snowCtx.beginPath()
-        snowCtx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2)
-        snowCtx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`
-        snowCtx.fill()
-      })
-
-      snowAnimationId = requestAnimationFrame(animateSnow)
-    }
-
-    // 窗口大小变化时重新初始化雪花
-    const handleResize = () => {
-      initSnow()
-    }
-
     // 挂载初始化
     onMounted(() => {
-      // 初始化雪花动画
-      initSnow()
-      animateSnow()
-      window.addEventListener('resize', handleResize)
+      // 初始化雪花特效（使用你写好的SnowEffect）
+      if (snowCanvas.value) {
+        snowEffectInstance = new SnowEffect(snowCanvas.value)
+        snowEffectInstance.init() // 假设你的SnowEffect有init方法
+      }
 
+      // 骨头鼠标初始化
       if (boneElement.value) {
         mouseX = window.innerWidth / 2
         mouseY = window.innerHeight / 2
@@ -342,6 +282,7 @@ export default {
         updateBoneCursor()
       }
 
+      // 小狗动画初始化
       if (dog.value) {
         dog.value.addEventListener('mouseenter', handleDogHover)
         dog.value.addEventListener('click', handleDogClick)
@@ -350,11 +291,9 @@ export default {
 
       window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
-      // 回到顶部按钮逻辑（核心修改：降低触发阈值+优化兼容性）
+      // 回到顶部按钮逻辑
       const backToTopBtn = document.getElementById('backToTop')
-      // 1. 初始就显示按钮（可选：也可保留滚动触发，这里改为初始显示更易测试）
       backToTopBtn.classList.add('show')
-      // 2. 滚动监听：触发阈值从300px降到100px，更容易显示
       window.addEventListener('scroll', () => {
         if (window.scrollY > 100) {
           backToTopBtn.classList.add('show')
@@ -362,16 +301,10 @@ export default {
           backToTopBtn.classList.remove('show')
         }
       })
-
-      // 3. 点击平滑滚动到顶部（兼容更多浏览器）
       backToTopBtn.addEventListener('click', () => {
         if (window.scrollTo) {
-          window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-          })
+          window.scrollTo({ top: 0, behavior: 'smooth' })
         } else {
-          // 兼容旧浏览器
           document.documentElement.scrollTop = 0
           document.body.scrollTop = 0
         }
@@ -380,14 +313,14 @@ export default {
 
     // 卸载清理
     onUnmounted(() => {
-      // 清理雪花动画
-      if (snowAnimationId) cancelAnimationFrame(snowAnimationId)
-      window.removeEventListener('resize', handleResize)
+      // 销毁雪花特效实例
+      if (snowEffectInstance && snowEffectInstance.destroy) {
+        snowEffectInstance.destroy()
+      }
 
       if (animationId) cancelAnimationFrame(animationId)
       if (dogAnimId) cancelAnimationFrame(dogAnimId)
       window.removeEventListener('mousemove', handleMouseMove)
-
       if (dog.value) {
         dog.value.removeEventListener('mouseenter', handleDogHover)
         dog.value.removeEventListener('click', handleDogClick)
