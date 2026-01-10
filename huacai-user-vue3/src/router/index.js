@@ -71,7 +71,14 @@ export const constantRoutes = [
           },
           {
             path: 'home',
+            name: 'HomePage', // 新增：给首页加命名路由（常用）
             component: () => import('@/views/HomePage/home'),
+            hidden: true,
+          },
+          {
+            path: 'blog-list',
+            name: 'BlogList', // 核心：给博客页加命名路由（最常用）
+            component: () => import('@/views/blog/blog-list.vue'),
             hidden: true,
           },
         ],
@@ -80,7 +87,6 @@ export const constantRoutes = [
     ]
   },
 ]
-
 
 const router = createRouter({
   history: createWebHistory(),
