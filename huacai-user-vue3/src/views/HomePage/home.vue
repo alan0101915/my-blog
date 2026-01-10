@@ -77,7 +77,7 @@
 
           <!-- 数据统计卡片 -->
           <div class="stats-container">
-            <div class="stat-card">
+            <div class="stat-card" @click="tomyblog">
               <div class="stat-number">敬请期待</div>
               <div class="stat-desc">我的博客系统</div>
             </div>
@@ -113,119 +113,43 @@
 </template>
 
 <script>
+// 导入雪花特效类
+import { SnowEffect } from '@/utils'
+// 导入路由（用于跳转）
+import { useRouter } from 'vue-router'
+
 export default {
   name: 'HomePage',
-  data() {
-    return {
-      canvas: null,
-      ctx: null,
-      snowflakes: [],
-      animationId: null,
-      // 调整：增加雪花数量
-      snowCount: 200
+  setup() {
+    // 1. 跳转逻辑（核心业务）
+    const router = useRouter()
+    const tomyblog = () => {
+      // 跳转到博客页面（匹配你的路由配置name）
+      router.push({ name: 'BlogList' })
     }
-  },
-  mounted() {
-    // 初始化雪花特效
-    this.initSnow()
-    // 监听窗口大小变化，重新适配Canvas
-    window.addEventListener('resize', this.resizeCanvas)
-  },
-  beforeUnmount() {
-    // 销毁动画，避免内存泄漏
-    cancelAnimationFrame(this.animationId)
-    window.removeEventListener('resize', this.resizeCanvas)
-  },
-  methods: {
-    // 初始化Canvas和雪花
-    initSnow() {
-      this.canvas = this.$refs.snowCanvas
-      this.ctx = this.canvas.getContext('2d')
-      this.resizeCanvas()
 
-      // 生成雪花数组
-      this.snowflakes = []
-      for (let i = 0; i < this.snowCount; i++) {
-        this.snowflakes.push(this.createSnowflake())
+    // 2. 雪花特效（仅调用独立模块）
+    const snowCanvas = ref(null) // 获取Canvas DOM引用
+    let snowInstance = null // 雪花实例
+
+    // 页面挂载时初始化雪花
+    onMounted(() => {
+      if (snowCanvas.value) {
+        snowInstance = new SnowEffect(snowCanvas.value)
       }
+    })
 
-      // 开始动画
-      this.animateSnow()
-    },
-    // 适配Canvas尺寸
-    resizeCanvas() {
-      this.canvas.width = window.innerWidth
-      this.canvas.height = window.innerHeight
-    },
-    // 创建单个雪花（调整参数让雪花更明显）
-    createSnowflake() {
-      return {
-        x: Math.random() * window.innerWidth, // 初始x坐标
-        y: Math.random() * -window.innerHeight, // 初始y坐标（从顶部外开始）
-        // 调整：增大雪花尺寸（2-4px）
-        radius: Math.random() * 2 + 2,
-        // 调整：略微加快下落速度（0.8-2.5px/帧）
-        speed: Math.random() * 1.7 + 0.8,
-        wind: Math.random() * 0.6 - 0.3, // 风力（左右偏移）
-        // 调整：提高透明度（0.4-1）
-        opacity: Math.random() * 0.6 + 0.4,
-        rotation: Math.random() * 360, // 旋转角度
-        rotationSpeed: Math.random() * 2.5 - 1.25 // 旋转速度（-1.25到1.25度/帧）
+    // 页面卸载时销毁雪花
+    onUnmounted(() => {
+      if (snowInstance) {
+        snowInstance.destroy()
       }
-    },
-    // 绘制雪花
-    drawSnowflake(snow) {
-      this.ctx.save()
-      this.ctx.translate(snow.x, snow.y)
-      this.ctx.rotate(snow.rotation * Math.PI / 180)
-      this.ctx.globalAlpha = snow.opacity
+    })
 
-      // 绘制六边形雪花（更真实的形状）
-      this.ctx.beginPath()
-      for (let i = 0; i < 6; i++) {
-        this.ctx.lineTo(
-            snow.radius * Math.cos(i * 60 * Math.PI / 180),
-            snow.radius * Math.sin(i * 60 * Math.PI / 180)
-        )
-        this.ctx.lineTo(
-            snow.radius * 0.5 * Math.cos((i * 60 + 30) * Math.PI / 180),
-            snow.radius * 0.5 * Math.sin((i * 60 + 30) * Math.PI / 180)
-        )
-      }
-      this.ctx.closePath()
-      // 调整：雪花颜色更亮（带轻微蓝调，更有冬日感）
-      this.ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
-      this.ctx.fill()
-      this.ctx.restore()
-    },
-    // 更新雪花位置和状态
-    updateSnowflake(snow) {
-      // 下落
-      snow.y += snow.speed
-      // 风力偏移（增加摇摆幅度）
-      snow.x += snow.wind + Math.sin(Date.now() / 1800) * 0.4
-      // 旋转
-      snow.rotation += snow.rotationSpeed
-
-      // 雪花落到底部后重置到顶部
-      if (snow.y > window.innerHeight) {
-        Object.assign(snow, this.createSnowflake())
-        snow.y = Math.random() * -80 // 从顶部外随机位置重新下落
-      }
-    },
-    // 动画主循环
-    animateSnow() {
-      // 清空Canvas（半透明重叠，营造拖影效果）
-      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
-
-      // 更新并绘制所有雪花
-      this.snowflakes.forEach(snow => {
-        this.updateSnowflake(snow)
-        this.drawSnowflake(snow)
-      })
-
-      // 继续动画
-      this.animationId = requestAnimationFrame(this.animateSnow)
+    // 暴露模板中需要的方法/引用
+    return {
+      snowCanvas,
+      tomyblog
     }
   }
 }
