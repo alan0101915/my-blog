@@ -1,10 +1,10 @@
 <template>
   <div class="home-page">
-    <!-- 雪花特效Canvas层 -->
+    <!-- 雪花特效Canvas层（标签完整闭合） -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
 
-    <!-- 骨头鼠标组件 -->
-    <div ref="boneElement" class="bone-cursor"></div>
+    <!-- 雪花鼠标组件 -->
+    <div ref="boneElement" class="snow-cursor"></div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
@@ -25,13 +25,18 @@
     <!-- 主内容区域 -->
     <main class="main-content">
       <div class="bg-container">
+        <!-- 背景遮罩（降低透明度解决页面变暗） -->
         <div class="bg-overlay"></div>
 
         <!-- 左侧个人信息卡片 -->
         <div class="profile-card">
           <div class="avatar-box">
-            <img src="../../assets/images/Avatar.jpg" alt="头像" class="avatar"
-                 onerror="this.src='https://via.placeholder.com/100/ff6b8b/ffffff?text=头像'">
+            <img
+                src="../../assets/images/Avatar.jpg"
+                alt="头像"
+                class="avatar"
+                onerror="this.src='https://via.placeholder.com/100/ff6b8b/ffffff?text=头像'"
+            >
             <div class="profile-name">高宇轩</div>
             <div class="profile-desc">其实，我的愿望是世界和平！</div>
             <div class="profile-icons">
@@ -69,14 +74,15 @@
                   src="../../assets/images/dog.png"
                   alt="小狗"
                   class="dog-img"
-                  onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'">
+                  onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'"
+              >
             </div>
             <div class="dog-status">{{ dogStatus }}</div>
           </div>
         </div>
 
-        <!-- 右侧内容 -->
-        <div class="content-right">
+        <!-- 主内容（中间区域） -->
+        <div class="main-content-inner">
           <div class="welcome-box">
             <div class="welcome-text">
               <h1>Hello</h1>
@@ -113,12 +119,66 @@
             </div>
           </div>
         </div>
+
+        <!-- 右侧侧边栏（靠右侧） -->
+        <div class="blog-sidebar">
+          <!-- 1. 最近更新文章 -->
+          <div class="sidebar-module">
+            <h3 class="module-title">最近更新</h3>
+            <ul class="article-list">
+              <li class="article-item">
+                <a href="#" class="article-link">Vue3组合式API实战教程</a>
+                <span class="article-date">2026-01-10</span>
+              </li>
+              <li class="article-item">
+                <a href="#" class="article-link">JavaScript异步编程全解析</a>
+                <span class="article-date">2026-01-05</span>
+              </li>
+              <li class="article-item">
+                <a href="#" class="article-link">前端性能优化实战技巧</a>
+                <span class="article-date">2026-01-01</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 2. 访客量统计 -->
+          <div class="sidebar-module">
+            <h3 class="module-title">博客数据</h3>
+            <div class="visitor-stats">
+              <div class="stats-item">
+                <span class="stats-label">总访客量：</span>
+                <span class="stats-value">12580</span>
+              </div>
+              <div class="stats-item">
+                <span class="stats-label">今日访客：</span>
+                <span class="stats-value">89</span>
+              </div>
+              <div class="stats-item">
+                <span class="stats-label">文章总数：</span>
+                <span class="stats-value">28</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 微信二维码 -->
+          <div class="sidebar-module">
+            <h3 class="module-title">微信交流</h3>
+            <div class="wechat-qrcode">
+              <img
+                  src="../../assets/images/wechat-qrcode.jpg"
+                  alt="微信二维码"
+                  onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
+                  class="qrcode-img"
+              >
+              <p class="qrcode-tip">扫码添加博主微信</p>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
 
-    <!-- 底部区域 -->
+    <!-- 底部区域（无空隙贴底部） -->
     <footer class="blog-footer">
-      <!-- 联系方式 + 更新时间 -->
       <div class="footer-info">
         <p class="update-time">最后更新：2026-01-10</p>
         <div class="social-links">
@@ -130,22 +190,19 @@
           </a>
         </div>
       </div>
-
-      <!-- 回到顶部按钮（核心修改：提升可见性） -->
-      <button id="backToTop" class="back-to-top">
-        ↑ 回到顶部
-      </button>
-
-      <!-- 版权声明 -->
       <p class="copyright">© 2026 高宇轩的技术博客 | 保留所有权利</p>
     </footer>
+
+    <!-- 回到顶部按钮（固定右下角） -->
+    <button id="backToTop" class="back-to-top">
+      ↑ 回到顶部
+    </button>
   </div>
 </template>
 
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted } from 'vue'
-// 引入你写好的雪花特效（从utils/index.js导出的SnowEffect）
 import { SnowEffect } from '@/utils'
 
 export default {
@@ -161,7 +218,7 @@ export default {
       })
     }
 
-    // 骨头鼠标逻辑
+    // 雪花鼠标逻辑
     const boneElement = ref(null)
     let mouseX = 0, mouseY = 0, boneX = 0, boneY = 0, animationId = null
     const config = { followSpeed: 0.5, rotateAmplitude: 10 }
@@ -173,11 +230,11 @@ export default {
     let animState = 0
     let lastStateChange = Date.now()
 
-    // 雪花特效实例（绑定到Canvas）
+    // 雪花特效实例
     const snowCanvas = ref(null)
     let snowEffectInstance = null
 
-    // 小狗待机动画
+    // 小狗待机动画集合
     const dogIdleAnims = [
       () => {
         const rotate = Math.sin(Date.now() * 0.005) * 10
@@ -209,6 +266,7 @@ export default {
       }
     ]
 
+    // 执行小狗动画
     const animateDog = () => {
       if (!dog.value) return
       const now = Date.now()
@@ -220,7 +278,7 @@ export default {
       dogAnimId = requestAnimationFrame(animateDog)
     }
 
-    // 小狗交互逻辑
+    // 小狗hover交互
     const handleDogHover = () => {
       animState = 1
       lastStateChange = Date.now()
@@ -235,6 +293,7 @@ export default {
       }
     }
 
+    // 小狗点击交互
     const handleDogClick = () => {
       if (dog.value) {
         dog.value.style.transition = "all 0.3s ease"
@@ -250,7 +309,7 @@ export default {
       }
     }
 
-    // 骨头鼠标更新逻辑
+    // 雪花鼠标更新逻辑
     const updateBoneCursor = () => {
       if (!boneElement.value) return
       boneX += (mouseX - boneX) * config.followSpeed
@@ -260,20 +319,21 @@ export default {
       animationId = requestAnimationFrame(updateBoneCursor)
     }
 
+    // 鼠标移动监听
     const handleMouseMove = (e) => {
       mouseX = e.clientX
       mouseY = e.clientY
     }
 
-    // 挂载初始化
+    // 挂载生命周期
     onMounted(() => {
-      // 初始化雪花特效（使用你写好的SnowEffect）
+      // 初始化雪花特效
       if (snowCanvas.value) {
         snowEffectInstance = new SnowEffect(snowCanvas.value)
-        snowEffectInstance.init() // 假设你的SnowEffect有init方法
+        snowEffectInstance.init()
       }
 
-      // 骨头鼠标初始化
+      // 初始化雪花鼠标
       if (boneElement.value) {
         mouseX = window.innerWidth / 2
         mouseY = window.innerHeight / 2
@@ -282,44 +342,34 @@ export default {
         updateBoneCursor()
       }
 
-      // 小狗动画初始化
+      // 初始化小狗动画
       if (dog.value) {
         dog.value.addEventListener('mouseenter', handleDogHover)
         dog.value.addEventListener('click', handleDogClick)
         animateDog()
       }
 
+      // 监听鼠标移动
       window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
       // 回到顶部按钮逻辑
       const backToTopBtn = document.getElementById('backToTop')
-      backToTopBtn.classList.add('show')
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 100) {
-          backToTopBtn.classList.add('show')
-        } else {
-          backToTopBtn.classList.remove('show')
-        }
-      })
       backToTopBtn.addEventListener('click', () => {
-        if (window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'smooth' })
-        } else {
-          document.documentElement.scrollTop = 0
-          document.body.scrollTop = 0
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       })
     })
 
-    // 卸载清理
+    // 卸载生命周期
     onUnmounted(() => {
-      // 销毁雪花特效实例
       if (snowEffectInstance && snowEffectInstance.destroy) {
         snowEffectInstance.destroy()
       }
 
+      // 清除动画帧
       if (animationId) cancelAnimationFrame(animationId)
       if (dogAnimId) cancelAnimationFrame(dogAnimId)
+
+      // 移除事件监听
       window.removeEventListener('mousemove', handleMouseMove)
       if (dog.value) {
         dog.value.removeEventListener('mouseenter', handleDogHover)
@@ -339,7 +389,7 @@ export default {
 </script>
 
 <style scoped>
-/* 全局样式 */
+/* 全局样式重置 */
 * {
   margin: 0;
   padding: 0;
@@ -348,6 +398,7 @@ export default {
   cursor: none !important;
 }
 
+/* 页面容器 */
 .home-page {
   width: 100%;
   min-height: 100vh;
@@ -356,10 +407,11 @@ export default {
   position: relative;
   overflow-x: hidden;
   overflow-y: auto;
+  padding-bottom: 0;
 }
 
-/* 骨头鼠标 */
-.bone-cursor {
+/* 雪花鼠标样式 */
+.snow-cursor {
   position: fixed;
   top: 0;
   left: 0;
@@ -370,16 +422,21 @@ export default {
   backface-visibility: hidden;
   will-change: transform;
   user-select: none;
-  background: linear-gradient(135deg, #ffd700 0%, #f5a623 50%, #ffd700 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #b3e5fc 50%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.9)) drop-shadow(0 0 12px rgba(245, 166, 35, 0.7));
+  filter: drop-shadow(0 0 6px rgba(179, 229, 252, 0.9)) drop-shadow(0 0 12px rgba(100, 181, 246, 0.7));
   transition: none !important;
 }
-.bone-cursor::after { content: "🦴"; display: block; width: 100%; height: 100%; }
+.snow-cursor::after {
+  content: "❄️";
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
-/* 雪花Canvas样式优化 */
+/* 雪花Canvas样式 */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -388,11 +445,10 @@ export default {
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  /* 确保雪花在背景层，不遮挡内容 */
   mix-blend-mode: screen;
 }
 
-/* 导航栏 */
+/* 导航栏样式 */
 .nav-bar {
   width: 100%;
   height: 60px;
@@ -412,17 +468,40 @@ export default {
   align-items: center;
   padding: 0 20px;
 }
-.nav-left { font-size: 18px; font-weight: bold; color: #fff; }
-.nav-right { display: flex; align-items: center; gap: 25px; }
-.nav-item { color: #ccc; text-decoration: none; font-size: 16px; transition: color 0.3s; }
-.nav-item.active { color: #fff; font-weight: bold; }
-.nav-item:hover { color: #ff6b8b; }
-.theme-toggle { font-size: 12px; color: #ffd700; }
+.nav-left {
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+.nav-item {
+  color: #ccc;
+  text-decoration: none;
+  font-size: 16px;
+  transition: color 0.3s;
+}
+.nav-item.active {
+  color: #fff;
+  font-weight: bold;
+}
+.nav-item:hover {
+  color: #ff6b8b;
+}
+.theme-toggle {
+  font-size: 12px;
+  color: #ffd700;
+}
 
-/* 主内容 */
-.main-content { padding-top: 60px; }
+/* 主内容区域 */
+.main-content {
+  padding-top: 60px;
+}
 
-/* 背景容器 */
+/* 背景容器（横向布局：左卡片 + 中间内容 + 右侧边栏） */
 .bg-container {
   width: 100%;
   min-height: calc(100vh - 60px);
@@ -431,22 +510,23 @@ export default {
   position: relative;
   display: flex;
   padding: 50px 80px;
-  gap: 50px;
+  gap: 50px; /* 左卡片、中间内容、侧边栏的间距 */
   z-index: 1;
   align-items: flex-start;
 }
 
+/* 背景遮罩（降低透明度，解决页面过暗） */
 .bg-overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(10, 25, 41, 0.7);
+  background-color: rgba(10, 25, 41, 0.4); /* 透明度从0.7改为0.4，变亮 */
   z-index: 1;
 }
 
-/* 左侧卡片 */
+/* 左侧个人信息卡片（固定宽度） */
 .profile-card {
   width: 300px;
   background-color: rgba(17, 40, 65, 0.9);
@@ -459,7 +539,7 @@ export default {
   gap: 95px;
   transition: all 0.3s ease;
   overflow: hidden;
-  flex-shrink: 0;
+  flex-shrink: 0; /* 不被挤压 */
 }
 .profile-card:hover {
   transform: translateY(-5px);
@@ -476,7 +556,9 @@ export default {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.profile-card:hover::after { opacity: 1; }
+.profile-card:hover::after {
+  opacity: 1;
+}
 
 /* 头像区域 */
 .avatar-box {
@@ -492,12 +574,28 @@ export default {
   object-fit: cover;
   border: 3px solid #ff6b8b;
 }
-.profile-name { font-size: 18px; font-weight: bold; }
-.profile-desc { font-size: 14px; color: #ccc; }
-.profile-icons { display: flex; gap: 15px; margin-top: 5px; font-size: 16px; }
+.profile-name {
+  font-size: 18px;
+  font-weight: bold;
+}
+.profile-desc {
+  font-size: 14px;
+  color: #ccc;
+}
+.profile-icons {
+  display: flex;
+  gap: 15px;
+  margin-top: 5px;
+  font-size: 16px;
+}
 
-/* 个人信息 */
-.profile-info { display: flex; flex-direction: column; gap: 15px; padding: 0 10px; }
+/* 个人信息列表 */
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 0 10px;
+}
 .info-item {
   display: flex;
   justify-content: space-between;
@@ -505,8 +603,12 @@ export default {
   flex-wrap: wrap;
   gap: 5px;
 }
-.info-item .label { color: #ccc; }
-.info-item .value { font-weight: 500; }
+.info-item .label {
+  color: #ccc;
+}
+.info-item .value {
+  font-weight: 500;
+}
 
 /* 联系按钮 */
 .contact-btn {
@@ -542,7 +644,9 @@ export default {
   transition: opacity 0.3s ease;
   z-index: -1;
 }
-.contact-btn:hover::after { opacity: 1; }
+.contact-btn:hover::after {
+  opacity: 1;
+}
 
 /* 小狗容器 */
 .dog-container {
@@ -569,7 +673,6 @@ export default {
   background-color: transparent !important;
   border-color: transparent;
 }
-
 .dog-status {
   font-size: 12px;
   color: #f8c687;
@@ -580,19 +683,17 @@ export default {
   transition: all 0.3s ease;
 }
 
-/* 右侧内容 */
-.content-right {
-  flex: 1;
+/* 中间主内容区域（占据剩余宽度） */
+.main-content-inner {
+  flex: 1; /* 自动填充中间空间 */
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding-top: 30px;
 }
 
 /* 欢迎区域 */
-.welcome-box { margin-bottom: 20px; }
+.welcome-box {
+  margin-bottom: 30px;
+}
 .welcome-text h1 {
   font-size: 80px;
   color: #fff;
@@ -645,12 +746,20 @@ export default {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.know-more-btn:hover::after { opacity: 1; }
+.know-more-btn:hover::after {
+  opacity: 1;
+}
 
-/* 统计卡片 */
-.stats-container { display: flex; gap: 30px; margin-top: 20px; }
+/* 统计卡片容器 */
+.stats-container {
+  display: flex;
+  gap: 30px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
 .stat-card {
   flex: 1;
+  min-width: 120px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   padding: 25px 20px;
@@ -658,7 +767,6 @@ export default {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  min-width: 120px;
 }
 .stat-card:hover {
   transform: scale(1.05);
@@ -675,17 +783,24 @@ export default {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.stat-card:hover::after { opacity: 1; }
+.stat-card:hover::after {
+  opacity: 1;
+}
 .stat-number {
   font-size: 36px;
   font-weight: bold;
   color: #ff6b8b;
   margin-bottom: 10px;
 }
-.stat-desc { font-size: 16px; color: #ccc; }
+.stat-desc {
+  font-size: 16px;
+  color: #ccc;
+}
 
 /* 故事区域 */
-.story-section { margin-top: 20px; }
+.story-section {
+  margin-top: 20px;
+}
 .section-header {
   font-size: 24px;
   font-weight: bold;
@@ -698,11 +813,15 @@ export default {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 80px;
-  height: 2px;
+  width: 100px;
+  height: 3px;
   background-color: #ff6b8b;
 }
-.section-num { color: #ccc; font-size: 18px; margin-left: 10px; }
+.section-num {
+  color: #ccc;
+  font-size: 18px;
+  margin-left: 10px;
+}
 .story-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
@@ -730,9 +849,101 @@ export default {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.story-card:hover::after { opacity: 1; }
+.story-card:hover::after {
+  opacity: 1;
+}
 
-/* 底部区域样式 */
+/* 右侧侧边栏（靠右侧，固定宽度） */
+.blog-sidebar {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 30px;
+  flex-shrink: 0; /* 不被挤压 */
+  position: relative;
+  z-index: 2;
+}
+.sidebar-module {
+  background-color: rgba(17, 40, 65, 0.9);
+  border-radius: 10px;
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+.sidebar-module:hover {
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
+}
+.module-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ff6b8b;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 107, 139, 0.3);
+}
+/* 最近文章列表 */
+.article-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.article-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.article-link {
+  color: #b3e5fc;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s ease;
+}
+.article-link:hover {
+  color: #ff6b8b;
+}
+.article-date {
+  font-size: 12px;
+  color: #ccc;
+}
+/* 访客量统计 */
+.visitor-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stats-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.stats-label {
+  color: #ccc;
+}
+.stats-value {
+  color: #ffd700;
+  font-weight: bold;
+}
+/* 微信二维码 */
+.wechat-qrcode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.qrcode-img {
+  width: 120px;
+  height: 120px;
+  border-radius: 8px;
+  border: 2px solid #b3e5fc;
+}
+.qrcode-tip {
+  font-size: 12px;
+  color: #ccc;
+  text-align: center;
+}
+
+/* 底部区域 - 无空隙贴底部 */
 .blog-footer {
   width: 100%;
   padding: 30px 80px;
@@ -742,6 +953,8 @@ export default {
   margin-top: 50px;
   position: relative;
   z-index: 2;
+  margin-bottom: 0 !important;
+  padding-bottom: 30px;
 }
 .footer-info {
   display: flex;
@@ -771,38 +984,7 @@ export default {
   transform: translateX(5px);
 }
 
-/* 回到顶部按钮（核心修改：提升可见性+优化样式） */
-.back-to-top {
-  position: fixed;
-  bottom: 40px;
-  right: 40px;
-  padding: 12px 24px;
-  background-color: rgba(255, 107, 139, 0.9); /* 更醒目的粉色背景 */
-  color: #fff;
-  border: none;
-  border-radius: 25px;
-  cursor: none !important;
-  transition: all 0.3s ease;
-  /* 默认隐藏（但代码里初始会添加show类，确保一打开就能看到） */
-  opacity: 0;
-  visibility: hidden;
-  z-index: 9999; /* 提升层级，避免被遮挡 */
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.4); /* 增加阴影，更显眼 */
-}
-/* 显示状态 */
-.back-to-top.show {
-  opacity: 1;
-  visibility: visible;
-}
-/* 悬浮效果 */
-.back-to-top:hover {
-  background-color: #ff4757;
-  transform: translateY(-5px);
-  box-shadow: 0 6px 18px rgba(255, 107, 139, 0.6);
-}
-
+/* 版权声明 */
 .copyright {
   font-size: 12px;
   color: #ccc;
@@ -812,30 +994,75 @@ export default {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* 响应式适配 */
+/* 回到顶部按钮 */
+.back-to-top {
+  position: fixed;
+  right: 30px;
+  bottom: 30px;
+  padding: 12px 20px;
+  z-index: 9999;
+  opacity: 1;
+  visibility: visible;
+  background-color: #ff6b8b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: none !important;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.4);
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.back-to-top:hover {
+  background-color: #ff4757;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 107, 139, 0.6);
+}
+
+/* 响应式适配（移动端纵向布局） */
 @media (max-width: 992px) {
-  .bg-container { flex-direction: column; padding: 30px 20px; }
-  .profile-card { width: 100%; max-width: 400px; margin: 0 auto; }
-  .stats-container { flex-direction: column; }
-  .welcome-text h1 { font-size: 40px; }
-  .welcome-text h2 { font-size: 30px; }
-  .bone-cursor {
-    font-size: 20px;
-    filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.9)) drop-shadow(0 0 8px rgba(245, 166, 35, 0.7));
+  .bg-container {
+    flex-direction: column;
+    padding: 30px 20px;
   }
-  /* 底部区域响应式 */
+  .profile-card {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .main-content-inner {
+    width: 100%;
+  }
+  .blog-sidebar {
+    width: 100%;
+    margin-top: 20px;
+  }
+  .stats-container {
+    flex-direction: column;
+  }
+  .welcome-text h1 {
+    font-size: 40px;
+  }
+  .welcome-text h2 {
+    font-size: 30px;
+  }
+  .snow-cursor {
+    font-size: 20px;
+    filter: drop-shadow(0 0 4px rgba(179, 229, 252, 0.9)) drop-shadow(0 0 8px rgba(100, 181, 246, 0.7));
+  }
   .blog-footer {
     padding: 20px 20px;
+    margin-bottom: 0 !important;
   }
   .footer-info {
     flex-direction: column;
     align-items: flex-start;
   }
-  /* 移动端回到顶部按钮适配 */
   .back-to-top {
-    bottom: 20px;
     right: 20px;
-    padding: 10px 20px;
+    bottom: 20px;
+    padding: 10px 16px;
     font-size: 12px;
   }
 }
