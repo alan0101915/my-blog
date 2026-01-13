@@ -1,8 +1,9 @@
 <template>
   <div class="home-page">
-    <!-- 雪花特效Canvas层（标签完整闭合） -->
+    <!-- 雪花特效Canvas层 -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
-
+    <!-- 仅新增这一行拖尾容器 -->
+    <div class="snow-trail-container" id="snow-trail-container"></div>
     <!-- 雪花鼠标组件 -->
     <div ref="boneElement" class="snow-cursor"></div>
 
@@ -25,102 +26,105 @@
     <!-- 主内容区域 -->
     <main class="main-content">
       <div class="bg-container">
-        <!-- 背景遮罩（降低透明度解决页面变暗） -->
+        <!-- 背景遮罩 -->
         <div class="bg-overlay"></div>
 
-        <!-- 左侧个人信息卡片 -->
-        <div class="profile-card">
-          <div class="avatar-box">
-            <img
-                src="../../assets/images/Avatar.jpg"
-                alt="头像"
-                class="avatar"
-                onerror="this.src='https://via.placeholder.com/100/ff6b8b/ffffff?text=头像'"
-            >
-            <div class="profile-name">高宇轩</div>
-            <div class="profile-desc">其实，我的愿望是世界和平！</div>
-            <div class="profile-icons">
-              <span class="icon">🔍</span>
-              <span class="icon">👍</span>
-              <span class="icon">⭐</span>
-            </div>
-          </div>
-
-          <div class="profile-info">
-            <div class="info-item">
-              <span class="label">毕业院校</span>
-              <span class="value">内蒙古大学创业学院</span>
-            </div>
-            <div class="info-item">
-              <span class="label">所在城市</span>
-              <span class="value">内蒙古 呼和浩特</span>
-            </div>
-            <div class="info-item">
-              <span class="label">年级</span>
-              <span class="value">26届软件工程</span>
-            </div>
-            <div class="info-item">
-              <span class="label">联系方式</span>
-              <span class="value">3379435334@qq.com</span>
-            </div>
-          </div>
-
-          <button class="contact-btn">联系我</button>
-
-          <!-- 小狗容器 -->
-          <div class="dog-container">
-            <div ref="dog" class="dog">
+        <!-- 左侧+中间内容容器 -->
+        <div class="left-middle-wrapper">
+          <!-- 左侧个人信息卡片 -->
+          <div class="profile-card">
+            <div class="avatar-box">
               <img
-                  src="../../assets/images/dog.png"
-                  alt="小狗"
-                  class="dog-img"
-                  onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'"
+                  src="../../assets/images/Avatar.jpg"
+                  alt="头像"
+                  class="avatar"
+                  onerror="this.src='https://via.placeholder.com/100/ff6b8b/ffffff?text=头像'"
               >
+              <div class="profile-name">高宇轩</div>
+              <div class="profile-desc">其实，我的愿望是世界和平！</div>
+              <div class="profile-icons">
+                <span class="icon">🔍</span>
+                <span class="icon">👍</span>
+                <span class="icon">⭐</span>
+              </div>
             </div>
-            <div class="dog-status">{{ dogStatus }}</div>
+
+            <div class="profile-info">
+              <div class="info-item">
+                <span class="label">毕业院校</span>
+                <span class="value">内蒙古大学创业学院</span>
+              </div>
+              <div class="info-item">
+                <span class="label">所在城市</span>
+                <span class="value">内蒙古 呼和浩特</span>
+              </div>
+              <div class="info-item">
+                <span class="label">年级</span>
+                <span class="value">26届软件工程</span>
+              </div>
+              <div class="info-item">
+                <span class="label">联系方式</span>
+                <span class="value">3379435334@qq.com</span>
+              </div>
+            </div>
+
+            <button class="contact-btn">联系我</button>
+
+            <!-- 小狗容器 -->
+            <div class="dog-container">
+              <div ref="dog" class="dog">
+                <img
+                    src="../../assets/images/dog.png"
+                    alt="小狗"
+                    class="dog-img"
+                    onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'"
+                >
+              </div>
+              <div class="dog-status">{{ dogStatus }}</div>
+            </div>
+          </div>
+
+          <!-- 主内容（中间区域） -->
+          <div class="main-content-inner">
+            <div class="welcome-box">
+              <div class="welcome-text">
+                <h1>Hello</h1>
+                <h2>I'm GaoYuanxuan</h2>
+              </div>
+              <button class="know-more-btn">了解一下</button>
+            </div>
+            <div class="stats-container">
+              <div class="stat-card" @click="tomyblog">
+                <div class="stat-number">敬请期待</div>
+                <div class="stat-desc">我的博客系统</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">敬请期待</div>
+                <div class="stat-desc">我的简历</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">敬请期待</div>
+                <div class="stat-desc">我的实验室</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">敬请期待</div>
+                <div class="stat-desc">前端技能</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">敬请期待</div>
+                <div class="stat-desc">后端技能</div>
+              </div>
+            </div>
+            <div class="story-section">
+              <div class="section-header">我的故事 <span class="section-num">从入门到入土</span></div>
+              <div class="story-card">
+                <p>In the quiet embrace of dawn, the world unfolds in soft hues of pink and gold, as sunlight filters through the delicate leaves of ancient oak trees. A gentle breeze carries the sweet scent of blooming jasmine, weaving through the narrow cobblestone streets lined with cozy cottages, each adorned with vibrant flower boxes overflowing with marigolds and lavender. Birds chirp melodiously from hidden perches, their songs blending with the distant murmur of a flowing stream that meanders through the lush green meadow nearby. A lone butterfly, with wings painted in shades of orange and black, flutters lazily from one blossom to another, savoring the nectar of the early morning blooms. People begin to stir, opening their windows to greet the new day, their voices light and cheerful as they exchange warm greetings with passing neighbors. This peaceful moment, captured in the quiet beauty of the morning, feels like a precious gift, a fleeting reminder of the simple joys that make life truly meaningful.</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- 主内容（中间区域） -->
-        <div class="main-content-inner">
-          <div class="welcome-box">
-            <div class="welcome-text">
-              <h1>Hello</h1>
-              <h2>I'm GaoYuanxuan</h2>
-            </div>
-            <button class="know-more-btn">了解一下</button>
-          </div>
-          <div class="stats-container">
-            <div class="stat-card" @click="tomyblog">
-              <div class="stat-number">敬请期待</div>
-              <div class="stat-desc">我的博客系统</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-number">敬请期待</div>
-              <div class="stat-desc">我的简历</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-number">敬请期待</div>
-              <div class="stat-desc">我的实验室</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-number">敬请期待</div>
-              <div class="stat-desc">前端技能</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-number">敬请期待</div>
-              <div class="stat-desc">后端技能</div>
-            </div>
-          </div>
-          <div class="story-section">
-            <div class="section-header">我的故事 <span class="section-num">从入门到入土</span></div>
-            <div class="story-card">
-              <p>In the quiet embrace of dawn, the world unfolds in soft hues of pink and gold, as sunlight filters through the delicate leaves of ancient oak trees. A gentle breeze carries the sweet scent of blooming jasmine, weaving through the narrow cobblestone streets lined with cozy cottages, each adorned with vibrant flower boxes overflowing with marigolds and lavender. Birds chirp melodiously from hidden perches, their songs blending with the distant murmur of a flowing stream that meanders through the lush green meadow nearby. A lone butterfly, with wings painted in shades of orange and black, flutters lazily from one blossom to another, savoring the nectar of the early morning blooms. People begin to stir, opening their windows to greet the new day, their voices light and cheerful as they exchange warm greetings with passing neighbors. This peaceful moment, captured in the quiet beauty of the morning, feels like a precious gift, a fleeting reminder of the simple joys that make life truly meaningful.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 右侧侧边栏（靠右侧） -->
+        <!-- 右侧侧边栏（强制贴最右） -->
         <div class="blog-sidebar">
           <!-- 1. 最近更新文章 -->
           <div class="sidebar-module">
@@ -164,20 +168,19 @@
           <div class="sidebar-module">
             <h3 class="module-title">微信交流</h3>
             <div class="wechat-qrcode">
-              <img
-                  src="../../assets/images/wechat-qrcode.jpg"
+              <img src="../../assets/images/wechat-qrcode.jpg"
                   alt="微信二维码"
                   onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
                   class="qrcode-img"
               >
-              <p class="qrcode-tip">扫码添加博主微信</p>
+              <p class="qrcode-tip">扫码添加博主微信<br>备注：技术交流</p>
             </div>
           </div>
         </div>
       </div>
     </main>
 
-    <!-- 底部区域（无空隙贴底部） -->
+    <!-- 底部区域 -->
     <footer class="blog-footer">
       <div class="footer-info">
         <p class="update-time">最后更新：2026-01-10</p>
@@ -193,7 +196,7 @@
       <p class="copyright">© 2026 高宇轩的技术博客 | 保留所有权利</p>
     </footer>
 
-    <!-- 回到顶部按钮（固定右下角） -->
+    <!-- 回到顶部按钮 -->
     <button id="backToTop" class="back-to-top">
       ↑ 回到顶部
     </button>
@@ -400,7 +403,7 @@ export default {
 
 /* 页面容器 */
 .home-page {
-  width: 100%;
+  width: 100vw;
   min-height: 100vh;
   background-color: #0a1929;
   color: #fff;
@@ -460,7 +463,7 @@ export default {
   backdrop-filter: blur(5px);
 }
 .nav-container {
-  max-width: 1200px;
+  width: 100%;
   height: 100%;
   margin: 0 auto;
   display: flex;
@@ -501,34 +504,39 @@ export default {
   padding-top: 60px;
 }
 
-/* 背景容器（横向布局：左卡片 + 中间内容 + 右侧边栏） */
+/* 背景容器 */
 .bg-container {
   width: 100%;
   min-height: calc(100vh - 60px);
   background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
   background-size: cover;
   position: relative;
-  display: flex;
-  padding: 50px 80px;
-  gap: 50px; /* 左卡片、中间内容、侧边栏的间距 */
+  padding: 50px 20px;
   z-index: 1;
-  align-items: flex-start;
 }
 
-/* 背景遮罩（降低透明度，解决页面过暗） */
+/* 左中容器 */
+.left-middle-wrapper {
+  display: flex;
+  gap: 30px;
+  width: calc(100% - 350px); /* 留出右侧栏宽度+间距 */
+  min-width: 0;
+}
+
+/* 背景遮罩 */
 .bg-overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(10, 25, 41, 0.4); /* 透明度从0.7改为0.4，变亮 */
+  background-color: rgba(10, 25, 41, 0.4);
   z-index: 1;
 }
 
-/* 左侧个人信息卡片（固定宽度） */
+/* 左侧个人信息卡片 */
 .profile-card {
-  width: 300px;
+  width: 320px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   padding: 40px 30px;
@@ -539,7 +547,7 @@ export default {
   gap: 95px;
   transition: all 0.3s ease;
   overflow: hidden;
-  flex-shrink: 0; /* 不被挤压 */
+  flex-shrink: 0;
 }
 .profile-card:hover {
   transform: translateY(-5px);
@@ -683,11 +691,13 @@ export default {
   transition: all 0.3s ease;
 }
 
-/* 中间主内容区域（占据剩余宽度） */
+/* 中间主内容区域 */
 .main-content-inner {
-  flex: 1; /* 自动填充中间空间 */
+  flex: 1;
+  min-width: 0;
   position: relative;
   z-index: 2;
+  margin-left: 50px; /* 向右移动20px */
 }
 
 /* 欢迎区域 */
@@ -753,16 +763,25 @@ export default {
 /* 统计卡片容器 */
 .stats-container {
   display: flex;
-  gap: 30px;
+  gap: 30px; /* 卡片间距（可自定义） */
   margin-top: 20px;
   flex-wrap: wrap;
+  /* 关键：让卡片自动拉伸填满容器宽度 */
+  justify-content: space-between; /* 卡片均匀分布，填满宽度 */
+  /* 或：让卡片强制平分宽度 */
+  /*
+  > .stat-card {
+    flex: 1 1 calc(20% - 16px); // 5个卡片，每个占20%宽度 - 间距
+    min-width: 0;
+  }
+  */
 }
 .stat-card {
   flex: 1;
-  min-width: 120px;
+  min-width: 150px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 25px 20px;
+  padding: 30px 20px;
   text-align: center;
   transition: all 0.3s ease;
   position: relative;
@@ -853,16 +872,19 @@ export default {
   opacity: 1;
 }
 
-/* 右侧侧边栏（靠右侧，固定宽度） */
+/* 右侧侧边栏：强制绝对定位贴最右 */
 .blog-sidebar {
-  width: 300px;
+  width: 320px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  margin-top: 30px;
-  flex-shrink: 0; /* 不被挤压 */
   position: relative;
   z-index: 2;
+  /* 核心：手动调整右侧偏移，精准匹配你想要的位置 */
+  margin-left: auto; /* 让侧边栏靠右侧 */
+  transform: translateX(300px); /* 微调向右的偏移量，可根据实际情况修改 */
+  margin-top: -850px;
+
 }
 .sidebar-module {
   background-color: rgba(17, 40, 65, 0.9);
@@ -939,14 +961,14 @@ export default {
 }
 .qrcode-tip {
   font-size: 12px;
-  color: #ccc;
+  color: #b3e5fc!important;
   text-align: center;
 }
 
-/* 底部区域 - 无空隙贴底部 */
+/* 底部区域 */
 .blog-footer {
   width: 100%;
-  padding: 30px 80px;
+  padding: 30px 20px;
   background-color: rgba(17, 40, 65, 0.9);
   color: #eee;
   border-top: 1px solid rgba(255, 107, 139, 0.3);
@@ -1023,8 +1045,11 @@ export default {
 /* 响应式适配（移动端纵向布局） */
 @media (max-width: 992px) {
   .bg-container {
-    flex-direction: column;
     padding: 30px 20px;
+  }
+  .left-middle-wrapper {
+    flex-direction: column;
+    width: 100%;
   }
   .profile-card {
     width: 100%;
@@ -1034,7 +1059,9 @@ export default {
   .main-content-inner {
     width: 100%;
   }
+  /* 移动端取消绝对定位，改为正常布局 */
   .blog-sidebar {
+    position: static;
     width: 100%;
     margin-top: 20px;
   }
@@ -1066,4 +1093,35 @@ export default {
     font-size: 12px;
   }
 }
+/* 微信二维码容器 */
+.wechat-qrcode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+/* 二维码图片样式 */
+.qrcode-img {
+  width: 150px; /* 增大尺寸，更易扫描 */
+  height: 150px;
+  border-radius: 8px;
+  border: 2px solid #ff6b8b; /* 粉色边框，匹配整体风格 */
+  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2); /* 轻微阴影 */
+  transition: all 0.3s ease;
+}
+/* 鼠标hover时轻微放大 */
+.qrcode-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(255, 107, 139, 0.3);
+}
+/* 提示文字 */
+.qrcode-tip {
+  font-size: 13px;
+  color: #f8c687; /* 暖黄色，更醒目 */
+  text-align: center;
+  line-height: 1.5;
+  margin: 0;
+}
+
 </style>
