@@ -28,6 +28,14 @@ public interface IBlogArticleService
     public List<BlogArticle> selectBlogArticleList(BlogArticle blogArticle);
 
     /**
+     * 查询热门文章（按阅读量降序，仅查已发布）
+     *
+     * @param limit 限制条数
+     * @return 热门文章列表
+     */
+    public List<BlogArticle> selectHotArticleList(Integer limit);
+
+    /**
      * 新增文章
      *
      * @param blogArticle 文章
@@ -38,7 +46,7 @@ public interface IBlogArticleService
     /**
      * 批量新增文章
      *
-     * @param blogArticles 文章List
+     * @param blogArticles 文章列表
      * @return 结果
      */
     public int batchInsertBlogArticle(List<BlogArticle> blogArticles);
@@ -66,4 +74,12 @@ public interface IBlogArticleService
      * @return 结果
      */
     public int deleteBlogArticleById(String id);
+
+    /**
+     * 递增文章阅读量
+     *
+     * @param id 文章ID
+     * @return 结果
+     */
+    public int incrementViewCount(String id);
 }

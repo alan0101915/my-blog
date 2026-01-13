@@ -22,12 +22,20 @@ public interface BlogArticleMapper
     public BlogArticle selectBlogArticleById(String id);
 
     /**
-     * 查询文章列表
+     * 查询文章列表（支持模糊搜索、分类筛选、发布状态筛选）
      *
      * @param blogArticle 文章
      * @return 文章集合
      */
     public List<BlogArticle> selectBlogArticleList(BlogArticle blogArticle);
+
+    /**
+     * 查询热门文章（按阅读量降序）
+     *
+     * @param blogArticle 查询条件（仅用isPublish）
+     * @return 热门文章列表
+     */
+    public List<BlogArticle> selectHotArticleList(BlogArticle blogArticle);
 
     /**
      * 新增文章
@@ -60,4 +68,12 @@ public interface BlogArticleMapper
      * @return 结果
      */
     public int deleteBlogArticleByIds(String[] ids);
+
+    /**
+     * 递增阅读量
+     *
+     * @param id 文章ID
+     * @return 结果
+     */
+    public int incrementViewCount(String id);
 }

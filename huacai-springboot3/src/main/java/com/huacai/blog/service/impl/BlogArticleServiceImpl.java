@@ -43,12 +43,31 @@ public class BlogArticleServiceImpl implements IBlogArticleService
      * 查询文章列表
      *
      * @param blogArticle 文章
-     * @return 文章
+     * @return 文章集合
      */
     @Override
     public List<BlogArticle> selectBlogArticleList(BlogArticle blogArticle)
     {
         return blogArticleMapper.selectBlogArticleList(blogArticle);
+    }
+
+    /**
+     * 查询热门文章
+     *
+     * @param limit 限制条数
+     * @return 热门文章列表
+     */
+    @Override
+    public List<BlogArticle> selectHotArticleList(Integer limit)
+    {
+        BlogArticle query = new BlogArticle();
+        query.setIsPublish(1L); // 仅查已发布
+        List<BlogArticle> list = blogArticleMapper.selectHotArticleList(query);
+        // 限制返回条数
+        if (limit != null && list.size() > limit) {
+            return list.subList(0, limit);
+        }
+        return list;
     }
 
     /**
@@ -60,41 +79,65 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     @Override
     public int insertBlogArticle(BlogArticle blogArticle)
     {
+        // 设置默认值
+        if (blogArticle.getViewCount() == null) {
+            blogArticle.setViewCount(0L);
+        }
+        if (blogArticle.getIsPublish() == null) {
+            blogArticle.setIsPublish(0L); // 默认草稿
+        }
         blogArticle.setCreateTime(DateUtils.getNowDate());
+        blogArticle.setUpdateTime(DateUtils.getNowDate());
         return blogArticleMapper.insertBlogArticle(blogArticle);
     }
 
     /**
      * 批量新增文章
      *
-     * @param blogArticles 文章List
+     * @param blogArticles 文章列表
      * @return 结果
      */
     @Override
     public int batchInsertBlogArticle(List<BlogArticle> blogArticles)
     {
+        if (CollectionUtils.isEmpty(blogArticles)) {
+            return 0;
+        }
+
         SqlSession sqlSession = sqlSessionFactory.openSession(ExecutorType.BATCH, false);
+        BlogArticleMapper batchMapper = sqlSession.getMapper(BlogArticleMapper.class);
         int count = 0;
-        if (!CollectionUtils.isEmpty(blogArticles)) {
-            try {
-                for (int i = 0; i < blogArticles.size(); i++) {
-                    int row = blogArticleMapper.insertBlogArticle(blogArticles.get(i));
-                    // 防止内存溢出，每100次提交一次,并清除缓存
-                    boolean bool = (i >0 && i%100 == 0) || i == blogArticles.size() - 1;
-                    if (bool){
-                        sqlSession.commit();
-                        sqlSession.clearCache();
-                    }
-                    count = i + 1;
+
+        try {
+            for (int i = 0; i < blogArticles.size(); i++) {
+                BlogArticle article = blogArticles.get(i);
+                // 设置默认值和时间
+                if (article.getViewCount() == null) {
+                    article.setViewCount(0L);
                 }
-            }catch (Exception e){
-                e.printStackTrace();
-                // 没有提交的数据可以回滚
-                sqlSession.rollback();
-            }finally {
-                sqlSession.close();
-                return count;
+                if (article.getIsPublish() == null) {
+                    article.setIsPublish(0L);
+                }
+                article.setCreateTime(DateUtils.getNowDate());
+                article.setUpdateTime(DateUtils.getNowDate());
+
+                batchMapper.insertBlogArticle(article);
+                count++;
+
+                // 每100条提交一次，防止内存溢出
+                if (i > 0 && i % 100 == 0) {
+                    sqlSession.commit();
+                    sqlSession.clearCache();
+                }
             }
+            // 提交剩余数据
+            sqlSession.commit();
+        } catch (Exception e) {
+            sqlSession.rollback();
+            e.printStackTrace();
+            count = 0;
+        } finally {
+            sqlSession.close();
         }
         return count;
     }
@@ -115,7 +158,7 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     /**
      * 批量删除文章
      *
-     * @param ids 需要删除的文章主键
+     * @param ids 需要删除的文章主键集合
      * @return 结果
      */
     @Override
@@ -134,5 +177,17 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     public int deleteBlogArticleById(String id)
     {
         return blogArticleMapper.deleteBlogArticleById(id);
+    }
+
+    /**
+     * 递增阅读量
+     *
+     * @param id 文章ID
+     * @return 结果
+     */
+    @Override
+    public int incrementViewCount(String id)
+    {
+        return blogArticleMapper.incrementViewCount(id);
     }
 }
