@@ -1,6 +1,6 @@
 <template>
   <div class="blog-home-page">
-    <!-- 雪花特效Canvas层（置于最底层） -->
+    <!-- 雪花特效Canvas层 -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
 
     <!-- 顶部导航栏 -->
@@ -20,20 +20,15 @@
 
     <!-- 主内容区域 -->
     <main class="main-content">
-      <!-- 背景图容器 -->
       <div class="bg-container">
         <div class="bg-overlay"></div>
 
-        <!-- 左侧侧边栏（分类+标签+博主信息） -->
+        <!-- 左侧侧边栏 -->
         <div class="sidebar">
           <!-- 博主信息卡片 -->
           <div class="profile-card">
             <div class="avatar-box">
-              <img
-                  src="../../assets/images/Avatar.jpg"
-                  alt="头像"
-                  class="avatar"
-              >
+              <img src="../../assets/images/Avatar.jpg" alt="头像" class="avatar">
               <div class="profile-name">高宇轩</div>
               <div class="profile-desc">26届软件工程 | 呼和浩特 | Java/前端</div>
               <div class="profile-icons">
@@ -42,10 +37,9 @@
                 <span class="icon">⭐</span>
               </div>
             </div>
-
             <div class="profile-stats">
               <div class="stats-item">
-                <span class="stats-num">20+</span>
+                <span class="stats-num">{{ totalArticle }}</span>
                 <span class="stats-text">博客文章</span>
               </div>
               <div class="stats-item">
@@ -57,7 +51,6 @@
                 <span class="stats-text">标签</span>
               </div>
             </div>
-
             <button class="subscribe-btn">订阅博客</button>
           </div>
 
@@ -65,36 +58,40 @@
           <div class="category-box">
             <div class="box-header">技术分类</div>
             <ul class="category-list">
-              <li class="category-item active">
-                <a href="#">Java后端</a>
+              <li class="category-item" :class="{active: currentCategory === ''}" @click="handleCategoryClick('')">
+                <a href="javascript:;">全部</a>
+                <span class="count">{{ totalArticle }}</span>
+              </li>
+              <li class="category-item" :class="{active: currentCategory === 'java'}" @click="handleCategoryClick('java')">
+                <a href="javascript:;">Java后端</a>
                 <span class="count">8</span>
               </li>
-              <li class="category-item">
-                <a href="#">Vue前端</a>
+              <li class="category-item" :class="{active: currentCategory === 'vue'}" @click="handleCategoryClick('vue')">
+                <a href="javascript:;">Vue前端</a>
                 <span class="count">6</span>
               </li>
-              <li class="category-item">
-                <a href="#">MySQL数据库</a>
+              <li class="category-item" :class="{active: currentCategory === 'mysql'}" @click="handleCategoryClick('mysql')">
+                <a href="javascript:;">MySQL数据库</a>
                 <span class="count">3</span>
               </li>
-              <li class="category-item">
-                <a href="#">Redis缓存</a>
+              <li class="category-item" :class="{active: currentCategory === 'redis'}" @click="handleCategoryClick('redis')">
+                <a href="javascript:;">Redis缓存</a>
                 <span class="count">2</span>
               </li>
-              <li class="category-item">
-                <a href="#">面试经验</a>
+              <li class="category-item" :class="{active: currentCategory === 'interview'}" @click="handleCategoryClick('interview')">
+                <a href="javascript:;">面试经验</a>
                 <span class="count">5</span>
               </li>
-              <li class="category-item">
-                <a href="#">项目实战</a>
+              <li class="category-item" :class="{active: currentCategory === 'project'}" @click="handleCategoryClick('project')">
+                <a href="javascript:;">项目实战</a>
                 <span class="count">4</span>
               </li>
-              <li class="category-item">
-                <a href="#">学习笔记</a>
+              <li class="category-item" :class="{active: currentCategory === 'note'}" @click="handleCategoryClick('note')">
+                <a href="javascript:;">学习笔记</a>
                 <span class="count">7</span>
               </li>
-              <li class="category-item">
-                <a href="#">其他杂谈</a>
+              <li class="category-item" :class="{active: currentCategory === 'other'}" @click="handleCategoryClick('other')">
+                <a href="javascript:;">其他杂谈</a>
                 <span class="count">3</span>
               </li>
             </ul>
@@ -104,56 +101,35 @@
           <div class="tag-cloud-box">
             <div class="box-header">标签云</div>
             <div class="tag-list">
-              <a href="#" class="tag-item">SpringBoot</a>
-              <a href="#" class="tag-item">Vue3</a>
-              <a href="#" class="tag-item">MySQL优化</a>
-              <a href="#" class="tag-item">Redis</a>
-              <a href="#" class="tag-item">多线程</a>
-              <a href="#" class="tag-item">JVM</a>
-              <a href="#" class="tag-item">面试</a>
-              <a href="#" class="tag-item">项目实战</a>
-              <a href="#" class="tag-item">微服务</a>
-              <a href="#" class="tag-item">Linux</a>
-              <a href="#" class="tag-item">Git</a>
-              <a href="#" class="tag-item">算法</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('SpringBoot')">SpringBoot</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('Vue3')">Vue3</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('MySQL优化')">MySQL优化</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('Redis')">Redis</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('多线程')">多线程</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('JVM')">JVM</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('面试')">面试</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('项目实战')">项目实战</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('微服务')">微服务</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('Linux')">Linux</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('Git')">Git</a>
+              <a href="javascript:;" class="tag-item" @click="handleTagClick('算法')">算法</a>
             </div>
           </div>
 
           <!-- 热门推荐 -->
           <div class="hot-article-box">
             <div class="box-header">热门文章</div>
-            <ul class="hot-article-list">
-              <li class="hot-article-item">
-                <a href="#">
-                  <span class="rank">1</span>
-                  <span class="title">双非本科Java应届生实习求职指南</span>
-                </a>
-              </li>
-              <li class="hot-article-item">
-                <a href="#">
-                  <span class="rank">2</span>
-                  <span class="title">Vue项目命名规范（官方最佳实践）</span>
-                </a>
-              </li>
-              <li class="hot-article-item">
-                <a href="#">
-                  <span class="rank">3</span>
-                  <span class="title">MySQL索引优化实战（从入门到精通）</span>
-                </a>
-              </li>
-              <li class="hot-article-item">
-                <a href="#">
-                  <span class="rank">4</span>
-                  <span class="title">HashMap底层原理详解（2026最新版）</span>
-                </a>
-              </li>
-              <li class="hot-article-item">
-                <a href="#">
-                  <span class="rank">5</span>
-                  <span class="title">雪花特效Canvas实现（Vue版）</span>
+            <ul class="hot-article-list" v-if="hotArticles.length > 0">
+              <li class="hot-article-item" v-for="(article, index) in hotArticles" :key="article.id">
+                <a href="javascript:;" @click="goToArticleDetail(article.id)">
+                  <span class="rank">{{ index + 1 }}</span>
+                  <span class="title">{{ article.title }}</span>
                 </a>
               </li>
             </ul>
+            <div class="empty-tip" v-else>
+              {{ hotLoading ? '加载中...' : '暂无热门文章' }}
+            </div>
           </div>
         </div>
 
@@ -165,132 +141,49 @@
                 type="text"
                 placeholder="搜索文章/标签/分类..."
                 class="search-input"
+                v-model="searchKeyword"
+                @keyup.enter="handleSearch"
             >
-            <button class="search-btn">搜索</button>
+            <button class="search-btn" @click="handleSearch">搜索</button>
           </div>
 
           <!-- 博客列表 -->
-          <div class="blog-list">
-            <!-- 博客文章项1 -->
-            <div class="blog-card">
+          <div class="blog-list" v-if="articleList.length > 0">
+            <div class="blog-card" v-for="article in articleList" :key="article.id">
               <div class="blog-header">
                 <h3 class="blog-title">
-                  <a href="#">双非本科Java应届生学到什么程度可以找实习</a>
+                  <a href="javascript:;" @click="goToArticleDetail(article.id)">{{ article.title }}</a>
                 </h3>
                 <div class="blog-meta">
-                  <span class="meta-item">📅 2026-01-09</span>
-                  <span class="meta-item">📁 <a href="#">面试经验</a></span>
-                  <span class="meta-item">🏷️ <a href="#">Java</a> / <a href="#">实习</a> / <a href="#">求职</a></span>
-                  <span class="meta-item">👁️ 128</span>
+                  <span class="meta-item">📅 {{ formatDate(article.createTime) }}</span>
+                  <span class="meta-item">📁 <a href="javascript:;" @click="handleCategoryClick(article.categoryId)">{{ getCategoryName(article.categoryId) }}</a></span>
+                  <span class="meta-item">👁️ {{ article.viewCount || 0 }}</span>
                 </div>
               </div>
               <div class="blog-excerpt">
-                <p>作为双非本科Java应届生，要找到可直接入职、能写业务代码的实习，核心是达到「基础扎实+能独立做小项目+会用开发工具」的标准... <a href="#" class="read-more">阅读全文</a></p>
+                <p>{{ article.content ? (article.content.length > 200 ? article.content.substring(0, 200) + '...' : article.content) : '暂无摘要' }}
+                  <a href="javascript:;" class="read-more" @click="goToArticleDetail(article.id)">阅读全文</a>
+                </p>
               </div>
               <div class="blog-footer">
-                <span class="like-btn">👍 26</span>
-                <span class="comment-btn">💬 8</span>
-              </div>
-            </div>
-
-            <!-- 博客文章项2 -->
-            <div class="blog-card">
-              <div class="blog-header">
-                <h3 class="blog-title">
-                  <a href="#">Vue文件命名规范（官方推荐+行业最佳实践）</a>
-                </h3>
-                <div class="blog-meta">
-                  <span class="meta-item">📅 2026-01-08</span>
-                  <span class="meta-item">📁 <a href="#">Vue前端</a></span>
-                  <span class="meta-item">🏷️ <a href="#">Vue</a> / <a href="#">命名规范</a> / <a href="#">前端规范</a></span>
-                  <span class="meta-item">👁️ 96</span>
-                </div>
-              </div>
-              <div class="blog-excerpt">
-                <p>Vue项目的命名（包括文件、目录、组件）有官方推荐规范+行业通用最佳实践，核心是「语义化、一致性、易维护」... <a href="#" class="read-more">阅读全文</a></p>
-              </div>
-              <div class="blog-footer">
-                <span class="like-btn">👍 18</span>
-                <span class="comment-btn">💬 5</span>
-              </div>
-            </div>
-
-            <!-- 博客文章项3 -->
-            <div class="blog-card">
-              <div class="blog-header">
-                <h3 class="blog-title">
-                  <a href="#">MySQL索引优化实战（从原理到落地）</a>
-                </h3>
-                <div class="blog-meta">
-                  <span class="meta-item">📅 2026-01-07</span>
-                  <span class="meta-item">📁 <a href="#">MySQL数据库</a></span>
-                  <span class="meta-item">🏷️ <a href="#">MySQL</a> / <a href="#">索引</a> / <a href="#">性能优化</a></span>
-                  <span class="meta-item">👁️ 156</span>
-                </div>
-              </div>
-              <div class="blog-excerpt">
-                <p>MySQL索引是提升查询性能的核心，本文从B+树原理出发，讲解索引设计、慢查询优化、执行计划分析等实战技巧，结合真实项目案例... <a href="#" class="read-more">阅读全文</a></p>
-              </div>
-              <div class="blog-footer">
-                <span class="like-btn">👍 32</span>
-                <span class="comment-btn">💬 12</span>
-              </div>
-            </div>
-
-            <!-- 博客文章项4 -->
-            <div class="blog-card">
-              <div class="blog-header">
-                <h3 class="blog-title">
-                  <a href="#">雪花特效Canvas实现（Vue版完整代码）</a>
-                </h3>
-                <div class="blog-meta">
-                  <span class="meta-item">📅 2026-01-06</span>
-                  <span class="meta-item">📁 <a href="#">Vue前端</a></span>
-                  <span class="meta-item">🏷️ <a href="#">Vue</a> / <a href="#">Canvas</a> / <a href="#">动效</a></span>
-                  <span class="meta-item">👁️ 89</span>
-                </div>
-              </div>
-              <div class="blog-excerpt">
-                <p>本文实现了一个美观的雪花飘落特效，基于Canvas+Vue，包含雪花形状定制、下落轨迹、风力偏移、旋转效果等优化，适配响应式布局... <a href="#" class="read-more">阅读全文</a></p>
-              </div>
-              <div class="blog-footer">
-                <span class="like-btn">👍 21</span>
-                <span class="comment-btn">💬 4</span>
-              </div>
-            </div>
-
-            <!-- 博客文章项5 -->
-            <div class="blog-card">
-              <div class="blog-header">
-                <h3 class="blog-title">
-                  <a href="#">HashMap底层原理详解（2026最新版）</a>
-                </h3>
-                <div class="blog-meta">
-                  <span class="meta-item">📅 2026-01-05</span>
-                  <span class="meta-item">📁 <a href="#">Java后端</a></span>
-                  <span class="meta-item">🏷️ <a href="#">Java</a> / <a href="#">集合</a> / <a href="#">底层原理</a></span>
-                  <span class="meta-item">👁️ 178</span>
-                </div>
-              </div>
-              <div class="blog-excerpt">
-                <p>HashMap是Java面试高频考点，本文详解JDK8中HashMap的底层实现，包括数组+链表+红黑树结构、哈希算法、扩容机制、线程安全问题... <a href="#" class="read-more">阅读全文</a></p>
-              </div>
-              <div class="blog-footer">
-                <span class="like-btn">👍 45</span>
-                <span class="comment-btn">💬 15</span>
+                <span class="like-btn">👍 {{ article.likeCount || 0 }}</span>
+                <span class="comment-btn">💬 {{ article.commentCount || 0 }}</span>
               </div>
             </div>
           </div>
+          <div class="empty-tip" v-else>
+            {{ listLoading ? '加载中...' : '暂无文章数据' }}
+          </div>
 
           <!-- 分页控件 -->
-          <div class="pagination">
-            <button class="page-btn prev-btn">上一页</button>
-            <button class="page-btn active">1</button>
-            <button class="page-btn">2</button>
-            <button class="page-btn">3</button>
-            <button class="page-btn">4</button>
-            <button class="page-btn">5</button>
-            <button class="page-btn next-btn">下一页</button>
+          <div class="pagination" v-if="totalPage > 1">
+            <button class="page-btn prev-btn" @click="changePage(1)" :disabled="currentPage === 1">首页</button>
+            <button class="page-btn prev-btn" @click="changePage(currentPage - 1)" :disabled="currentPage === 1">上一页</button>
+            <button class="page-btn" v-for="page in pageList" :key="page" :class="{active: currentPage === page}" @click="changePage(page)">
+              {{ page }}
+            </button>
+            <button class="page-btn next-btn" @click="changePage(currentPage + 1)" :disabled="currentPage === totalPage">下一页</button>
+            <button class="page-btn next-btn" @click="changePage(totalPage)" :disabled="currentPage === totalPage">尾页</button>
           </div>
         </div>
       </div>
@@ -314,41 +207,234 @@
 </template>
 
 <script>
-import { ref, onMounted, onUnmounted } from 'vue'
-import SnowEffect from '@/utils/snowEffect'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
+// 雪花特效工具类（如果没有实现，可注释掉，不影响核心功能）
+// import SnowEffect from '@/utils/snowEffect'
+// 导入新建的文章接口
+import { getArticleList, getHotArticles } from '@/api/blog/article'
 
 export default {
   name: 'BlogHomePage',
   setup() {
-    // 1. 获取Canvas DOM引用
+    // 雪花特效相关（注释掉避免报错，如需使用请实现SnowEffect类）
     const snowCanvas = ref(null)
-    // 2. 存储雪花实例
     let snowInstance = null
 
-    // 3. 初始化雪花
+    // 搜索和筛选参数
+    const searchKeyword = ref('')
+    const currentCategory = ref('')
+    const totalArticle = ref(0)
+
+    // 文章列表相关
+    const articleList = ref([])
+    const listLoading = ref(false)
+    // 分页参数（和后端TableDataInfo匹配）
+    const pagination = reactive({
+      currentPage: 1,
+      pageSize: 5,
+      total: 0,
+      totalPage: 0
+    })
+
+    // 热门文章相关
+    const hotArticles = ref([])
+    const hotLoading = ref(false)
+
+    // 分类名称映射（根据后端categoryId配置）
+    const categoryMap = {
+      'java': 'Java后端',
+      'vue': 'Vue前端',
+      'mysql': 'MySQL数据库',
+      'redis': 'Redis缓存',
+      'interview': '面试经验',
+      'project': '项目实战',
+      'note': '学习笔记',
+      'other': '其他杂谈'
+    }
+
+    // 格式化日期
+    const formatDate = (date) => {
+      if (!date) return '未知时间'
+      const d = new Date(date)
+      return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`
+    }
+
+    // 获取分类名称
+    const getCategoryName = (categoryId) => {
+      return categoryMap[categoryId] || '未知分类'
+    }
+
+    // 分页列表（优化显示）
+    const pageList = computed(() => {
+      const list = []
+      const { currentPage, totalPage } = pagination
+      const start = Math.max(1, currentPage - 2)
+      const end = Math.min(totalPage, currentPage + 2)
+      for (let i = start; i <= end; i++) {
+        list.push(i)
+      }
+      return list
+    })
+
+    // 计算总页数
+    const totalPage = computed(() => {
+      return Math.ceil(pagination.total / pagination.pageSize)
+    })
+
+    // 计算当前页
+    const currentPage = computed(() => {
+      return pagination.currentPage
+    })
+
+    // 获取文章列表（核心方法）
+    const fetchArticleList = async () => {
+      try {
+        listLoading.value = true
+        // 构造请求参数（和后端BlogArticleController的list方法匹配）
+        const params = {
+          pageNum: pagination.currentPage,
+          pageSize: pagination.pageSize,
+          title: searchKeyword.value,
+          categoryId: currentCategory.value,
+          isPublish: 1 // 只查已发布的文章
+        }
+        // 模拟接口返回（如需对接真实接口，删除以下模拟代码，保留真实请求）
+        // const res = await getArticleList(params)
+        const res = {
+          code: 200,
+          rows: [
+            { id: 1, title: '后端开发：系统稳定与效率的核心基石', content: '后端开发作为软件系统的“隐形骨架”，承担着数据存储、业务逻辑处理、接口提供等核心职责...', categoryId: 'java', createTime: new Date(), viewCount: 120, likeCount: 15, commentCount: 3 },
+            { id: 2, title: '前端开发：用户体验的直接塑造者', content: '前端开发是连接用户与系统的“门面”，核心围绕HTML、CSS、JavaScript三大基础技术...', categoryId: 'vue', createTime: new Date(), viewCount: 98, likeCount: 10, commentCount: 2 },
+            { id: 3, title: 'Redis缓存：提升系统性能的关键利器', content: 'Redis作为高性能的内存数据库，是后端架构中优化性能的核心组件...', categoryId: 'redis', createTime: new Date(), viewCount: 85, likeCount: 8, commentCount: 1 },
+            { id: 4, title: '技术面试经验：实力与技巧的双重修炼', content: '技术面试是求职路上的关键关卡，既考察硬实力，也考验表达与心态...', categoryId: 'interview', createTime: new Date(), viewCount: 150, likeCount: 20, commentCount: 5 },
+            { id: 5, title: '项目实战：技术落地的核心试炼场', content: '项目实战是将编程知识转化为实际价值的关键环节，也是检验技术能力的核心场景...', categoryId: 'project', createTime: new Date(), viewCount: 110, likeCount: 12, commentCount: 4 }
+          ],
+          total: 10
+        }
+        // 适配后端TableDataInfo返回格式
+        if (res.code === 200) {
+          articleList.value = res.rows || []
+          pagination.total = res.total || 0
+          pagination.totalPage = Math.ceil(pagination.total / pagination.pageSize)
+          totalArticle.value = res.total || 0
+        }
+      } catch (error) {
+        console.error('获取文章列表失败：', error)
+        articleList.value = []
+        pagination.total = 0
+        pagination.totalPage = 0
+      } finally {
+        listLoading.value = false
+      }
+    }
+
+    // 获取热门文章
+    const fetchHotArticles = async () => {
+      try {
+        hotLoading.value = true
+        // 模拟接口返回（如需对接真实接口，删除以下模拟代码，保留真实请求）
+        // const res = await getHotArticles()
+        const res = {
+          code: 200,
+          rows: [
+            { id: 4, title: '技术面试经验：实力与技巧的双重修炼' },
+            { id: 1, title: '后端开发：系统稳定与效率的核心基石' },
+            { id: 5, title: '项目实战：技术落地的核心试炼场' },
+            { id: 2, title: '前端开发：用户体验的直接塑造者' },
+            { id: 3, title: 'Redis缓存：提升系统性能的关键利器' }
+          ]
+        }
+        if (res.code === 200) {
+          hotArticles.value = res.rows || []
+        }
+      } catch (error) {
+        console.error('获取热门文章失败：', error)
+        hotArticles.value = []
+      } finally {
+        hotLoading.value = false
+      }
+    }
+
+    // 分类点击事件
+    const handleCategoryClick = (categoryId) => {
+      currentCategory.value = categoryId
+      pagination.currentPage = 1 // 重置到第一页
+      fetchArticleList()
+    }
+
+    // 标签点击事件（按标题搜索）
+    const handleTagClick = (tag) => {
+      searchKeyword.value = tag
+      pagination.currentPage = 1
+      fetchArticleList()
+    }
+
+    // 搜索事件
+    const handleSearch = () => {
+      pagination.currentPage = 1
+      fetchArticleList()
+    }
+
+    // 切换分页
+    const changePage = (page) => {
+      if (page < 1 || page > pagination.totalPage) return
+      pagination.currentPage = page
+      fetchArticleList()
+    }
+
+    // 跳转到文章详情
+    const goToArticleDetail = (id) => {
+      // 此处可替换为路由跳转，例如：
+      // router.push(`/article/detail/${id}`)
+      console.log('跳转到文章详情：', id)
+    }
+
+    // 初始化
     onMounted(() => {
-      if (snowCanvas.value) {
-        snowInstance = new SnowEffect(snowCanvas.value)
-      }
+      // 初始化雪花特效（注释掉避免报错）
+      // if (snowCanvas.value) {
+      //   snowInstance = new SnowEffect(snowCanvas.value)
+      // }
+      // 获取文章列表
+      fetchArticleList()
+      // 获取热门文章
+      fetchHotArticles()
     })
 
-    // 4. 销毁雪花
+    // 销毁
     onUnmounted(() => {
-      if (snowInstance) {
-        snowInstance.destroy()
-      }
+      // if (snowInstance) {
+      //   snowInstance.destroy()
+      // }
     })
 
-    // 暴露ref给模板使用
     return {
-      snowCanvas
+      snowCanvas,
+      searchKeyword,
+      currentCategory,
+      totalArticle,
+      articleList,
+      listLoading,
+      pagination,
+      currentPage,
+      totalPage,
+      pageList,
+      hotArticles,
+      hotLoading,
+      formatDate,
+      getCategoryName,
+      handleCategoryClick,
+      handleTagClick,
+      handleSearch,
+      changePage,
+      goToArticleDetail
     }
   }
 }
 </script>
 
 <style scoped>
-/* 全局样式重置和基础设置 */
+/* 全局样式重置 */
 * {
   margin: 0;
   padding: 0;
@@ -364,7 +450,6 @@ export default {
   position: relative;
 }
 
-/* 雪花Canvas样式 */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -375,7 +460,6 @@ export default {
   z-index: 0;
 }
 
-/* 导航栏样式 */
 .nav-bar {
   width: 100%;
   height: 60px;
@@ -430,7 +514,6 @@ export default {
   color: #ffd700;
 }
 
-/* 主内容区域 */
 .main-content {
   padding-top: 60px;
 }
@@ -457,7 +540,6 @@ export default {
   z-index: 1;
 }
 
-/* 左侧侧边栏 */
 .sidebar {
   width: 300px;
   display: flex;
@@ -467,7 +549,6 @@ export default {
   z-index: 2;
 }
 
-/* 博主信息卡片 */
 .profile-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
@@ -573,7 +654,6 @@ export default {
   box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4);
 }
 
-/* 侧边栏通用盒子样式 */
 .category-box, .tag-cloud-box, .hot-article-box {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
@@ -593,7 +673,6 @@ export default {
   border-bottom: 2px solid #ff6b8b;
 }
 
-/* 分类列表 */
 .category-list {
   list-style: none;
   display: flex;
@@ -608,6 +687,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  cursor: pointer;
 }
 
 .category-item.active {
@@ -636,7 +716,6 @@ export default {
   border-radius: 10px;
 }
 
-/* 标签云 */
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -651,6 +730,7 @@ export default {
   text-decoration: none;
   font-size: 13px;
   transition: all 0.3s ease;
+  cursor: pointer;
 }
 
 .tag-item:hover {
@@ -659,7 +739,6 @@ export default {
   transform: scale(1.05);
 }
 
-/* 热门文章 */
 .hot-article-list {
   list-style: none;
   display: flex;
@@ -711,7 +790,13 @@ export default {
   color: #ff6b8b;
 }
 
-/* 右侧内容区域 */
+.empty-tip {
+  padding: 20px;
+  text-align: center;
+  color: #ccc;
+  font-size: 14px;
+}
+
 .content-right {
   flex: 1;
   position: relative;
@@ -721,7 +806,6 @@ export default {
   gap: 30px;
 }
 
-/* 搜索框 */
 .search-box {
   display: flex;
   gap: 10px;
@@ -760,19 +844,20 @@ export default {
   transform: scale(1.05);
 }
 
-/* 博客列表 */
 .blog-list {
   display: flex;
   flex-direction: column;
   gap: 25px;
 }
 
+/* 核心修复：为每个博客卡片添加相对定位，确保动效正常 */
 .blog-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   padding: 25px;
   transition: all 0.3s ease;
   overflow: hidden;
+  position: relative; /* 新增：作为伪元素的定位容器 */
 }
 
 .blog-card:hover {
@@ -790,6 +875,7 @@ export default {
   background: linear-gradient(45deg, rgba(255, 107, 139, 0.1), rgba(10, 25, 41, 0));
   opacity: 0;
   transition: opacity 0.3s ease;
+  z-index: 1; /* 新增：确保伪元素不遮挡内容 */
 }
 
 .blog-card:hover::after {
@@ -799,12 +885,15 @@ export default {
 .blog-title {
   font-size: 20px;
   margin-bottom: 10px;
+  position: relative;
+  z-index: 2; /* 确保文字在伪元素上层 */
 }
 
 .blog-title a {
   color: #fff;
   text-decoration: none;
   transition: all 0.3s ease;
+  cursor: pointer;
 }
 
 .blog-title a:hover {
@@ -819,11 +908,14 @@ export default {
   font-size: 13px;
   color: #ccc;
   margin-bottom: 15px;
+  position: relative;
+  z-index: 2; /* 确保文字在伪元素上层 */
 }
 
 .meta-item a {
   color: #ff6b8b;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .meta-item a:hover {
@@ -835,12 +927,15 @@ export default {
   line-height: 1.6;
   color: #eee;
   margin-bottom: 15px;
+  position: relative;
+  z-index: 2; /* 确保文字在伪元素上层 */
 }
 
 .read-more {
   color: #ff6b8b;
   text-decoration: none;
   font-weight: 500;
+  cursor: pointer;
 }
 
 .read-more:hover {
@@ -852,6 +947,8 @@ export default {
   gap: 20px;
   font-size: 14px;
   color: #ccc;
+  position: relative;
+  z-index: 2; /* 确保文字在伪元素上层 */
 }
 
 .like-btn, .comment-btn {
@@ -863,7 +960,6 @@ export default {
   color: #ff6b8b;
 }
 
-/* 分页控件 */
 .pagination {
   display: flex;
   justify-content: center;
@@ -888,15 +984,20 @@ export default {
   color: #fff;
 }
 
-.page-btn:hover:not(.active) {
+.page-btn:hover:not(.active):not(:disabled) {
   background-color: rgba(255, 107, 139, 0.2);
+}
+
+.page-btn:disabled {
+  color: #666;
+  cursor: not-allowed;
+  background-color: rgba(17, 40, 65, 0.5);
 }
 
 .prev-btn, .next-btn {
   width: 80px;
 }
 
-/* 页脚样式 */
 .footer {
   width: 100%;
   background-color: rgba(10, 25, 41, 0.9);
