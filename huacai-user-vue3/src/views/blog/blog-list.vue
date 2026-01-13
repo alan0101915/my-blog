@@ -19,207 +19,191 @@
     </nav>
 
     <!-- 主内容区域 -->
-    <main class="main-content">
-      <div class="bg-container">
-        <div class="bg-overlay"></div>
-
-        <!-- 左侧侧边栏 -->
-        <div class="sidebar">
-          <!-- 博主信息卡片 -->
-          <div class="profile-card">
-            <div class="avatar-box">
-              <img src="../../assets/images/Avatar.jpg" alt="头像" class="avatar">
-              <div class="profile-name">高宇轩</div>
-              <div class="profile-desc">26届软件工程 | 呼和浩特 | Java/前端</div>
-              <div class="profile-icons">
-                <span class="icon">📝</span>
-                <span class="icon">💻</span>
-                <span class="icon">⭐</span>
-              </div>
-            </div>
-            <div class="profile-stats">
-              <div class="stats-item">
-                <span class="stats-num">{{ totalArticle }}</span>
-                <span class="stats-text">博客文章</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-num">8</span>
-                <span class="stats-text">技术分类</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-num">30+</span>
-                <span class="stats-text">标签</span>
-              </div>
-            </div>
-            <button class="subscribe-btn">订阅博客</button>
-          </div>
-
-          <!-- 分类导航 -->
-          <div class="category-box">
-            <div class="box-header">技术分类</div>
-            <ul class="category-list">
-              <li class="category-item" :class="{active: currentCategory === ''}" @click="handleCategoryClick('')">
-                <a href="javascript:;">全部</a>
-                <span class="count">{{ totalArticle }}</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'java'}" @click="handleCategoryClick('java')">
-                <a href="javascript:;">Java后端</a>
-                <span class="count">8</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'vue'}" @click="handleCategoryClick('vue')">
-                <a href="javascript:;">Vue前端</a>
-                <span class="count">6</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'mysql'}" @click="handleCategoryClick('mysql')">
-                <a href="javascript:;">MySQL数据库</a>
-                <span class="count">3</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'redis'}" @click="handleCategoryClick('redis')">
-                <a href="javascript:;">Redis缓存</a>
-                <span class="count">2</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'interview'}" @click="handleCategoryClick('interview')">
-                <a href="javascript:;">面试经验</a>
-                <span class="count">5</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'project'}" @click="handleCategoryClick('project')">
-                <a href="javascript:;">项目实战</a>
-                <span class="count">4</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'note'}" @click="handleCategoryClick('note')">
-                <a href="javascript:;">学习笔记</a>
-                <span class="count">7</span>
-              </li>
-              <li class="category-item" :class="{active: currentCategory === 'other'}" @click="handleCategoryClick('other')">
-                <a href="javascript:;">其他杂谈</a>
-                <span class="count">3</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- 标签云 -->
-          <div class="tag-cloud-box">
-            <div class="box-header">标签云</div>
-            <div class="tag-list">
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('SpringBoot')">SpringBoot</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('Vue3')">Vue3</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('MySQL优化')">MySQL优化</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('Redis')">Redis</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('多线程')">多线程</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('JVM')">JVM</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('面试')">面试</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('项目实战')">项目实战</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('微服务')">微服务</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('Linux')">Linux</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('Git')">Git</a>
-              <a href="javascript:;" class="tag-item" @click="handleTagClick('算法')">算法</a>
+    <main class="main-container">
+      <!-- 左侧固定侧边栏（带透明滚动条） -->
+      <div class="sidebar">
+        <!-- 博主信息卡片 -->
+        <div class="profile-card">
+          <div class="avatar-box">
+            <img src="../../assets/images/Avatar.jpg" alt="头像" class="avatar">
+            <div class="profile-name">高宇轩</div>
+            <div class="profile-desc">26届软件工程 | 呼和浩特 | Java/前端</div>
+            <div class="profile-icons">
+              <span class="icon">📝</span>
+              <span class="icon">💻</span>
+              <span class="icon">⭐</span>
             </div>
           </div>
-
-          <!-- 热门推荐 -->
-          <div class="hot-article-box">
-            <div class="box-header">热门文章</div>
-            <ul class="hot-article-list" v-if="hotArticles.length > 0">
-              <li class="hot-article-item" v-for="(article, index) in hotArticles" :key="article.id">
-                <a href="javascript:;" @click="goToArticleDetail(article.id)">
-                  <span class="rank">{{ index + 1 }}</span>
-                  <span class="title">{{ article.title }}</span>
-                </a>
-              </li>
-            </ul>
-            <div class="empty-tip" v-else>
-              {{ hotLoading ? '加载中...' : '暂无热门文章' }}
+          <div class="profile-stats">
+            <div class="stats-item">
+              <span class="stats-num">{{ totalArticle }}</span>
+              <span class="stats-text">博客文章</span>
             </div>
+            <div class="stats-item">
+              <span class="stats-num">8</span>
+              <span class="stats-text">技术分类</span>
+            </div>
+            <div class="stats-item">
+              <span class="stats-num">30+</span>
+              <span class="stats-text">标签</span>
+            </div>
+          </div>
+          <button class="subscribe-btn">订阅博客</button>
+        </div>
+
+        <!-- 分类导航 -->
+        <div class="category-box">
+          <div class="box-header">技术分类</div>
+          <ul class="category-list">
+            <li class="category-item" :class="{active: currentCategory === ''}" @click="handleCategoryClick('')">
+              <a href="javascript:;">全部</a>
+              <span class="count">{{ totalArticle }}</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'java'}" @click="handleCategoryClick('java')">
+              <a href="javascript:;">Java后端</a>
+              <span class="count">8</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'vue'}" @click="handleCategoryClick('vue')">
+              <a href="javascript:;">Vue前端</a>
+              <span class="count">6</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'mysql'}" @click="handleCategoryClick('mysql')">
+              <a href="javascript:;">MySQL数据库</a>
+              <span class="count">3</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'redis'}" @click="handleCategoryClick('redis')">
+              <a href="javascript:;">Redis缓存</a>
+              <span class="count">2</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'interview'}" @click="handleCategoryClick('interview')">
+              <a href="javascript:;">面试经验</a>
+              <span class="count">5</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'project'}" @click="handleCategoryClick('project')">
+              <a href="javascript:;">项目实战</a>
+              <span class="count">4</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'note'}" @click="handleCategoryClick('note')">
+              <a href="javascript:;">学习笔记</a>
+              <span class="count">7</span>
+            </li>
+            <li class="category-item" :class="{active: currentCategory === 'other'}" @click="handleCategoryClick('other')">
+              <a href="javascript:;">其他杂谈</a>
+              <span class="count">3</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 标签云 -->
+        <div class="tag-cloud-box">
+          <div class="box-header">标签云</div>
+          <div class="tag-list">
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('SpringBoot')">SpringBoot</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('Vue3')">Vue3</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('MySQL优化')">MySQL优化</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('Redis')">Redis</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('多线程')">多线程</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('JVM')">JVM</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('面试')">面试</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('项目实战')">项目实战</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('微服务')">微服务</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('Linux')">Linux</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('Git')">Git</a>
+            <a href="javascript:;" class="tag-item" @click="handleTagClick('算法')">算法</a>
           </div>
         </div>
 
-        <!-- 右侧博客内容区域 -->
-        <div class="content-right">
-          <!-- 博客搜索框 -->
-          <div class="search-box">
-            <input
-                type="text"
-                placeholder="搜索文章/标签/分类..."
-                class="search-input"
-                v-model="searchKeyword"
-                @keyup.enter="handleSearch"
-            >
-            <button class="search-btn" @click="handleSearch">搜索</button>
+        <!-- 热门推荐 -->
+        <div class="hot-article-box">
+          <div class="box-header">热门文章</div>
+          <ul class="hot-article-list" v-if="hotArticles.length > 0">
+            <li class="hot-article-item" v-for="(article, index) in hotArticles" :key="article.id">
+              <a href="javascript:;" @click="goToArticleDetail(article.id)">
+                <span class="rank">{{ index + 1 }}</span>
+                <span class="title">{{ article.title }}</span>
+              </a>
+            </li>
+          </ul>
+          <div class="empty-tip" v-else>
+            {{ hotLoading ? '加载中...' : '暂无热门文章' }}
           </div>
+        </div>
 
-          <!-- 博客列表 -->
-          <div class="blog-list" v-if="articleList.length > 0">
-            <div class="blog-card" v-for="article in articleList" :key="article.id">
-              <div class="blog-header">
-                <h3 class="blog-title">
-                  <a href="javascript:;" @click="goToArticleDetail(article.id)">{{ article.title }}</a>
-                </h3>
-                <div class="blog-meta">
-                  <span class="meta-item">📅 {{ formatDate(article.createTime) }}</span>
-                  <span class="meta-item">📁 <a href="javascript:;" @click="handleCategoryClick(article.categoryId)">{{ getCategoryName(article.categoryId) }}</a></span>
-                  <span class="meta-item">👁️ {{ article.viewCount || 0 }}</span>
-                </div>
-              </div>
-              <div class="blog-excerpt">
-                <p>{{ article.content ? (article.content.length > 200 ? article.content.substring(0, 200) + '...' : article.content) : '暂无摘要' }}
-                  <a href="javascript:;" class="read-more" @click="goToArticleDetail(article.id)">阅读全文</a>
-                </p>
-              </div>
-              <div class="blog-footer">
-                <span class="like-btn">👍 {{ article.likeCount || 0 }}</span>
-                <span class="comment-btn">💬 {{ article.commentCount || 0 }}</span>
+        <!-- 侧边栏底部页脚 -->
+        <div class="sidebar-footer">
+          <div class="footer-info">
+            <p>© 2026 高宇轩的技术博客</p>
+            <p>内蒙古呼和浩特 | 软件工程26届</p>
+          </div>
+          <div class="footer-links">
+            <a href="#">关于本站</a>
+            <a href="#">隐私政策</a>
+            <a href="#">留言反馈</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧文章内容区 -->
+      <div class="content-area">
+        <!-- 博客搜索框 -->
+        <div class="search-box">
+          <input
+              type="text"
+              placeholder="搜索文章/标签/分类..."
+              class="search-input"
+              v-model="searchKeyword"
+              @keyup.enter="handleSearch"
+          >
+          <button class="search-btn" @click="handleSearch">搜索</button>
+        </div>
+
+        <!-- 博客列表（底部添加加载触发标记） -->
+        <div class="blog-list" v-if="articleList.length > 0">
+          <div class="blog-card" v-for="article in articleList" :key="article.id">
+            <div class="blog-header">
+              <h3 class="blog-title">
+                <a href="javascript:;" @click="goToArticleDetail(article.id)">{{ article.title }}</a>
+              </h3>
+              <div class="blog-meta">
+                <span class="meta-item">📅 {{ formatDate(article.createTime) }}</span>
+                <span class="meta-item">📁 <a href="javascript:;" @click="handleCategoryClick(article.categoryId)">{{ getCategoryName(article.categoryId) }}</a></span>
+                <span class="meta-item">👁️ {{ article.viewCount || 0 }}</span>
               </div>
             </div>
+            <div class="blog-excerpt">
+              <p>{{ article.content ? (article.content.length > 200 ? article.content.substring(0, 200) + '...' : article.content) : '暂无摘要' }}
+                <a href="javascript:;" class="read-more" @click="goToArticleDetail(article.id)">阅读全文</a>
+              </p>
+            </div>
+            <div class="blog-footer">
+              <span class="like-btn">👍 {{ article.likeCount || 0 }}</span>
+              <span class="comment-btn">💬 {{ article.commentCount || 0 }}</span>
+            </div>
           </div>
-          <div class="empty-tip" v-else>
-            {{ listLoading ? '加载中...' : '暂无文章数据' }}
-          </div>
+          <!-- 无限滚动触发标记（用于IntersectionObserver） -->
+          <div ref="loadTrigger" class="load-trigger"></div>
+        </div>
+        <div class="empty-tip" v-else>
+          {{ listLoading ? '加载中...' : '暂无文章数据' }}
+        </div>
 
-          <!-- 分页控件 -->
-          <div class="pagination" v-if="totalPage > 1">
-            <button class="page-btn prev-btn" @click="changePage(1)" :disabled="currentPage === 1">首页</button>
-            <button class="page-btn prev-btn" @click="changePage(currentPage - 1)" :disabled="currentPage === 1">上一页</button>
-            <button class="page-btn" v-for="page in pageList" :key="page" :class="{active: currentPage === page}" @click="changePage(page)">
-              {{ page }}
-            </button>
-            <button class="page-btn next-btn" @click="changePage(currentPage + 1)" :disabled="currentPage === totalPage">下一页</button>
-            <button class="page-btn next-btn" @click="changePage(totalPage)" :disabled="currentPage === totalPage">尾页</button>
-          </div>
+        <!-- 加载提示 -->
+        <div class="load-more-tip" v-if="articleList.length > 0">
+          {{ loadingMore ? '加载更多...' : (hasMore ? '上拉加载更多' : '没有更多内容了') }}
         </div>
       </div>
     </main>
-
-    <!-- 页脚 -->
-    <footer class="footer">
-      <div class="footer-container">
-        <div class="footer-info">
-          <p>© 2026 高宇轩的技术博客 | 内蒙古呼和浩特</p>
-          <p>邮箱：3379435334@qq.com | 软件工程26届应届生</p>
-        </div>
-        <div class="footer-links">
-          <a href="#">关于本站</a>
-          <a href="#">隐私政策</a>
-          <a href="#">留言反馈</a>
-        </div>
-      </div>
-    </footer>
   </div>
 </template>
 
 <script>
-import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
-// 雪花特效工具类（如果没有实现，可注释掉，不影响核心功能）
-// import SnowEffect from '@/utils/snowEffect'
-// 导入新建的文章接口
-import { getArticleList, getHotArticles } from '@/api/blog/article'
+import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
+// 导入你的真实接口（路径已匹配你的接口文件）
+import { getArticleList, getHotArticles, getArticleDetail } from '@/api/blog/article'
 
 export default {
   name: 'BlogHomePage',
   setup() {
-    // 雪花特效相关（注释掉避免报错，如需使用请实现SnowEffect类）
-    const snowCanvas = ref(null)
-    let snowInstance = null
-
     // 搜索和筛选参数
     const searchKeyword = ref('')
     const currentCategory = ref('')
@@ -228,7 +212,12 @@ export default {
     // 文章列表相关
     const articleList = ref([])
     const listLoading = ref(false)
-    // 分页参数（和后端TableDataInfo匹配）
+    const loadingMore = ref(false)
+    const hasMore = ref(true)
+    const loadTrigger = ref(null) // 滚动触发标记的ref
+    let observer = null // IntersectionObserver实例
+
+    // 分页参数
     const pagination = reactive({
       currentPage: 1,
       pageSize: 5,
@@ -240,7 +229,7 @@ export default {
     const hotArticles = ref([])
     const hotLoading = ref(false)
 
-    // 分类名称映射（根据后端categoryId配置）
+    // 分类名称映射
     const categoryMap = {
       'java': 'Java后端',
       'vue': 'Vue前端',
@@ -264,88 +253,162 @@ export default {
       return categoryMap[categoryId] || '未知分类'
     }
 
-    // 分页列表（优化显示）
-    const pageList = computed(() => {
-      const list = []
-      const { currentPage, totalPage } = pagination
-      const start = Math.max(1, currentPage - 2)
-      const end = Math.min(totalPage, currentPage + 2)
-      for (let i = start; i <= end; i++) {
-        list.push(i)
-      }
-      return list
-    })
-
     // 计算总页数
     const totalPage = computed(() => {
       return Math.ceil(pagination.total / pagination.pageSize)
     })
 
-    // 计算当前页
-    const currentPage = computed(() => {
-      return pagination.currentPage
-    })
+    // 重置列表
+    const resetArticleList = () => {
+      articleList.value = []
+      pagination.currentPage = 1
+      hasMore.value = true
+      // 重置后立即重新监听
+      nextTick(() => {
+        initIntersectionObserver()
+      })
+    }
 
-    // 获取文章列表（核心方法）
-    const fetchArticleList = async () => {
+    // 获取文章列表（完全适配你的接口参数）
+    const fetchArticleList = async (isLoadMore = false) => {
+      // 防止重复请求
+      if ((isLoadMore && (loadingMore.value || !hasMore.value)) || (!isLoadMore && listLoading.value)) {
+        return
+      }
+
       try {
-        listLoading.value = true
-        // 构造请求参数（和后端BlogArticleController的list方法匹配）
+        if (isLoadMore) loadingMore.value = true
+        else listLoading.value = true
+
         const params = {
           pageNum: pagination.currentPage,
           pageSize: pagination.pageSize,
           title: searchKeyword.value,
-          categoryId: currentCategory.value,
-          isPublish: 1 // 只查已发布的文章
+          categoryId: currentCategory.value || undefined, // 空分类时不传参，避免接口接收空字符串
+          isPublish: 1
         }
-        // 模拟接口返回（如需对接真实接口，删除以下模拟代码，保留真实请求）
-        // const res = await getArticleList(params)
-        const res = {
-          code: 200,
-          rows: [
-            { id: 1, title: '后端开发：系统稳定与效率的核心基石', content: '后端开发作为软件系统的“隐形骨架”，承担着数据存储、业务逻辑处理、接口提供等核心职责...', categoryId: 'java', createTime: new Date(), viewCount: 120, likeCount: 15, commentCount: 3 },
-            { id: 2, title: '前端开发：用户体验的直接塑造者', content: '前端开发是连接用户与系统的“门面”，核心围绕HTML、CSS、JavaScript三大基础技术...', categoryId: 'vue', createTime: new Date(), viewCount: 98, likeCount: 10, commentCount: 2 },
-            { id: 3, title: 'Redis缓存：提升系统性能的关键利器', content: 'Redis作为高性能的内存数据库，是后端架构中优化性能的核心组件...', categoryId: 'redis', createTime: new Date(), viewCount: 85, likeCount: 8, commentCount: 1 },
-            { id: 4, title: '技术面试经验：实力与技巧的双重修炼', content: '技术面试是求职路上的关键关卡，既考察硬实力，也考验表达与心态...', categoryId: 'interview', createTime: new Date(), viewCount: 150, likeCount: 20, commentCount: 5 },
-            { id: 5, title: '项目实战：技术落地的核心试炼场', content: '项目实战是将编程知识转化为实际价值的关键环节，也是检验技术能力的核心场景...', categoryId: 'project', createTime: new Date(), viewCount: 110, likeCount: 12, commentCount: 4 }
-          ],
-          total: 10
-        }
-        // 适配后端TableDataInfo返回格式
+
+        // 调用你的真实文章列表接口
+        const res = await getArticleList(params)
+
         if (res.code === 200) {
-          articleList.value = res.rows || []
+          const newList = res.rows || []
           pagination.total = res.total || 0
           pagination.totalPage = Math.ceil(pagination.total / pagination.pageSize)
           totalArticle.value = res.total || 0
+
+          // 合并列表数据
+          if (!isLoadMore) {
+            articleList.value = newList
+          } else {
+            articleList.value = [...articleList.value, ...newList]
+          }
+
+          // 判断是否还有更多数据
+          hasMore.value = pagination.currentPage < pagination.totalPage
+
+          // 加载完成后，确保触发标记存在并重新监听
+          nextTick(() => {
+            if (hasMore.value) {
+              initIntersectionObserver()
+            }
+          })
+        } else {
+          // 接口返回非200状态时的提示
+          console.error('文章列表加载失败：', res.msg || '接口返回异常')
+          hasMore.value = false
         }
       } catch (error) {
         console.error('获取文章列表失败：', error)
-        articleList.value = []
-        pagination.total = 0
-        pagination.totalPage = 0
+        if (!isLoadMore) {
+          articleList.value = []
+          pagination.total = 0
+          pagination.totalPage = 0
+        }
+        hasMore.value = false
       } finally {
-        listLoading.value = false
+        if (isLoadMore) loadingMore.value = false
+        else listLoading.value = false
       }
     }
 
-    // 获取热门文章
+    // 初始化IntersectionObserver（核心修复逻辑保留）
+    const initIntersectionObserver = () => {
+      // 销毁旧实例
+      if (observer) {
+        observer.disconnect()
+        observer = null
+      }
+
+      // 如果没有触发标记或没有更多数据，直接返回
+      if (!loadTrigger.value || !hasMore.value) return
+
+      // 新实例：监听触发标记是否进入视口
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          // 只有当标记进入视口、不在加载中、还有更多数据时才触发
+          if (entry.isIntersecting && !loadingMore.value && hasMore.value) {
+            pagination.currentPage += 1
+            fetchArticleList(true)
+          }
+        })
+      }, {
+        threshold: 0.1, // 进入视口10%时触发
+        rootMargin: '50px' // 提前50px触发，提升体验
+      })
+
+      // 开始监听触发标记
+      observer.observe(loadTrigger.value)
+    }
+
+    // 分类点击事件
+    const handleCategoryClick = (categoryId) => {
+      currentCategory.value = categoryId
+      resetArticleList()
+      fetchArticleList()
+    }
+
+    // 标签点击事件
+    const handleTagClick = (tag) => {
+      searchKeyword.value = tag
+      resetArticleList()
+      fetchArticleList()
+    }
+
+    // 搜索事件
+    const handleSearch = () => {
+      resetArticleList()
+      fetchArticleList()
+    }
+
+    // 跳转到文章详情（调用真实的详情接口）
+    const goToArticleDetail = async (id) => {
+      try {
+        // 调用你的文章详情接口（自动增加阅读量）
+        const res = await getArticleDetail(id)
+        if (res.code === 200) {
+          // 这里可以添加路由跳转逻辑，示例：
+          // router.push({ path: '/article/detail', query: { id } })
+          console.log('文章详情数据：', res.data)
+        } else {
+          console.error('获取文章详情失败：', res.msg)
+        }
+      } catch (error) {
+        console.error('获取文章详情异常：', error)
+      }
+    }
+
+    // 获取热门文章（适配你的接口，传入limit参数）
     const fetchHotArticles = async () => {
       try {
         hotLoading.value = true
-        // 模拟接口返回（如需对接真实接口，删除以下模拟代码，保留真实请求）
-        // const res = await getHotArticles()
-        const res = {
-          code: 200,
-          rows: [
-            { id: 4, title: '技术面试经验：实力与技巧的双重修炼' },
-            { id: 1, title: '后端开发：系统稳定与效率的核心基石' },
-            { id: 5, title: '项目实战：技术落地的核心试炼场' },
-            { id: 2, title: '前端开发：用户体验的直接塑造者' },
-            { id: 3, title: 'Redis缓存：提升系统性能的关键利器' }
-          ]
-        }
+        // 调用你的热门文章接口，指定返回5条（默认值）
+        const res = await getHotArticles(5)
         if (res.code === 200) {
           hotArticles.value = res.rows || []
+        } else {
+          console.error('热门文章加载失败：', res.msg || '接口返回异常')
+          hotArticles.value = []
         }
       } catch (error) {
         console.error('获取热门文章失败：', error)
@@ -355,78 +418,41 @@ export default {
       }
     }
 
-    // 分类点击事件
-    const handleCategoryClick = (categoryId) => {
-      currentCategory.value = categoryId
-      pagination.currentPage = 1 // 重置到第一页
-      fetchArticleList()
-    }
-
-    // 标签点击事件（按标题搜索）
-    const handleTagClick = (tag) => {
-      searchKeyword.value = tag
-      pagination.currentPage = 1
-      fetchArticleList()
-    }
-
-    // 搜索事件
-    const handleSearch = () => {
-      pagination.currentPage = 1
-      fetchArticleList()
-    }
-
-    // 切换分页
-    const changePage = (page) => {
-      if (page < 1 || page > pagination.totalPage) return
-      pagination.currentPage = page
-      fetchArticleList()
-    }
-
-    // 跳转到文章详情
-    const goToArticleDetail = (id) => {
-      // 此处可替换为路由跳转，例如：
-      // router.push(`/article/detail/${id}`)
-      console.log('跳转到文章详情：', id)
-    }
-
     // 初始化
-    onMounted(() => {
-      // 初始化雪花特效（注释掉避免报错）
-      // if (snowCanvas.value) {
-      //   snowInstance = new SnowEffect(snowCanvas.value)
-      // }
-      // 获取文章列表
-      fetchArticleList()
-      // 获取热门文章
-      fetchHotArticles()
+    onMounted(async () => {
+      // 先加载热门文章
+      await fetchHotArticles()
+      // 加载第一页文章
+      await fetchArticleList()
+      // 确保DOM渲染完成后初始化监听
+      nextTick(() => {
+        initIntersectionObserver()
+      })
     })
 
     // 销毁
     onUnmounted(() => {
-      // if (snowInstance) {
-      //   snowInstance.destroy()
-      // }
+      if (observer) observer.disconnect()
     })
 
     return {
-      snowCanvas,
       searchKeyword,
       currentCategory,
       totalArticle,
       articleList,
       listLoading,
+      loadingMore,
+      hasMore,
       pagination,
-      currentPage,
       totalPage,
-      pageList,
       hotArticles,
       hotLoading,
+      loadTrigger,
       formatDate,
       getCategoryName,
       handleCategoryClick,
       handleTagClick,
       handleSearch,
-      changePage,
       goToArticleDetail
     }
   }
@@ -434,7 +460,7 @@ export default {
 </script>
 
 <style scoped>
-/* 全局样式重置 */
+/* 样式部分完全保留，适配透明滚动条和交互效果 */
 * {
   margin: 0;
   padding: 0;
@@ -514,47 +540,61 @@ export default {
   color: #ffd700;
 }
 
-.main-content {
-  padding-top: 60px;
-}
-
-.bg-container {
-  width: 100%;
+.main-container {
+  max-width: 1200px;
   min-height: calc(100vh - 60px);
-  background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
-  background-size: cover;
-  position: relative;
+  margin: 0 auto;
+  padding: 70px 20px 20px;
   display: flex;
-  padding: 50px 80px;
-  gap: 50px;
-  z-index: 1;
-}
-
-.bg-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(10, 25, 41, 0.7);
-  z-index: 1;
-}
-
-.sidebar {
-  width: 300px;
-  display: flex;
-  flex-direction: column;
   gap: 30px;
   position: relative;
-  z-index: 2;
+  z-index: 1;
+}
+
+/* 左侧固定侧边栏 + CSDN风格透明滚动条 */
+.sidebar {
+  width: 300px;
+  height: calc(100vh - 80px);
+  position: sticky;
+  top: 70px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  /* CSDN风格透明滚动条 - Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 107, 139, 0.3) transparent;
+}
+
+/* 左侧滚动条 - Chrome/Safari */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 107, 139, 0.3);
+  border-radius: 3px;
+  transition: background-color 0.3s;
+}
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 107, 139, 0.5);
+}
+
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .profile-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 30px 20px;
+  padding: 20px;
   transition: all 0.3s ease;
-  overflow: hidden;
 }
 
 .profile-card:hover {
@@ -562,62 +602,47 @@ export default {
   box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
 }
 
-.profile-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.profile-card:hover::after {
-  opacity: 1;
-}
-
 .avatar-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 15px;
 }
 
 .avatar {
-  width: 100px;
-  height: 100px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #ff6b8b;
 }
 
 .profile-name {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
 }
 
 .profile-desc {
-  font-size: 14px;
+  font-size: 12px;
   color: #ccc;
+  text-align: center;
 }
 
 .profile-icons {
   display: flex;
-  gap: 15px;
+  gap: 12px;
   margin-top: 5px;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .profile-stats {
   display: flex;
   justify-content: space-around;
-  margin-bottom: 20px;
   padding: 10px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 15px;
 }
 
 .stats-item {
@@ -626,30 +651,30 @@ export default {
 
 .stats-num {
   display: block;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
   color: #ff6b8b;
 }
 
 .stats-text {
-  font-size: 12px;
+  font-size: 11px;
   color: #ccc;
 }
 
 .subscribe-btn {
   width: 100%;
-  height: 40px;
+  height: 36px;
   background-color: #ff6b8b;
   color: #fff;
   border: none;
-  border-radius: 20px;
-  font-size: 16px;
+  border-radius: 18px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .subscribe-btn:hover {
-  transform: scale(1.05);
+  transform: scale(1.03);
   background-color: #ff4757;
   box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4);
 }
@@ -657,18 +682,13 @@ export default {
 .category-box, .tag-cloud-box, .hot-article-box {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 20px;
-  transition: all 0.3s ease;
-}
-
-.category-box:hover, .tag-cloud-box:hover, .hot-article-box:hover {
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
+  padding: 15px;
 }
 
 .box-header {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   padding-bottom: 5px;
   border-bottom: 2px solid #ff6b8b;
 }
@@ -677,11 +697,11 @@ export default {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .category-item {
-  padding: 8px 10px;
+  padding: 6px 8px;
   border-radius: 5px;
   transition: all 0.3s ease;
   display: flex;
@@ -701,7 +721,7 @@ export default {
 .category-item a {
   color: #eee;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .category-item a:hover {
@@ -709,26 +729,26 @@ export default {
 }
 
 .count {
-  font-size: 12px;
+  font-size: 11px;
   color: #ccc;
   background-color: rgba(255, 255, 255, 0.1);
-  padding: 2px 6px;
-  border-radius: 10px;
+  padding: 2px 5px;
+  border-radius: 8px;
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tag-item {
-  padding: 5px 12px;
+  padding: 4px 10px;
   background-color: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+  border-radius: 15px;
   color: #eee;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12px;
   transition: all 0.3s ease;
   cursor: pointer;
 }
@@ -736,18 +756,18 @@ export default {
 .tag-item:hover {
   background-color: #ff6b8b;
   color: #fff;
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .hot-article-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hot-article-item {
-  padding: 8px 0;
+  padding: 6px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   transition: all 0.3s ease;
 }
@@ -757,7 +777,7 @@ export default {
 }
 
 .hot-article-item:hover {
-  transform: translateX(5px);
+  transform: translateX(3px);
 }
 
 .hot-article-item a {
@@ -765,19 +785,19 @@ export default {
   align-items: center;
   color: #eee;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .rank {
   display: inline-block;
-  width: 20px;
-  height: 20px;
-  line-height: 20px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
   text-align: center;
   background-color: #ff6b8b;
   border-radius: 50%;
-  font-size: 12px;
-  margin-right: 10px;
+  font-size: 11px;
+  margin-right: 8px;
 }
 
 .hot-article-item .title {
@@ -790,22 +810,6 @@ export default {
   color: #ff6b8b;
 }
 
-.empty-tip {
-  padding: 20px;
-  text-align: center;
-  color: #ccc;
-  font-size: 14px;
-}
-
-.content-right {
-  flex: 1;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
 .search-box {
   display: flex;
   gap: 10px;
@@ -814,14 +818,14 @@ export default {
 
 .search-input {
   flex: 1;
-  height: 40px;
+  height: 38px;
   padding: 0 15px;
   background-color: rgba(17, 40, 65, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+  border-radius: 19px;
   color: #fff;
   outline: none;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .search-input::placeholder {
@@ -830,63 +834,46 @@ export default {
 
 .search-btn {
   width: 80px;
-  height: 40px;
+  height: 38px;
   background-color: #ff6b8b;
   color: #fff;
   border: none;
-  border-radius: 20px;
+  border-radius: 19px;
   cursor: pointer;
   transition: all 0.3s ease;
+  font-size: 13px;
 }
 
 .search-btn:hover {
   background-color: #ff4757;
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .blog-list {
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 15px;
 }
 
-/* 核心修复：为每个博客卡片添加相对定位，确保动效正常 */
 .blog-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 25px;
+  padding: 20px;
   transition: all 0.3s ease;
   overflow: hidden;
-  position: relative; /* 新增：作为伪元素的定位容器 */
+  position: relative;
 }
 
 .blog-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.2);
-}
-
-.blog-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(45deg, rgba(255, 107, 139, 0.1), rgba(10, 25, 41, 0));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1; /* 新增：确保伪元素不遮挡内容 */
-}
-
-.blog-card:hover::after {
-  opacity: 1;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
 }
 
 .blog-title {
-  font-size: 20px;
-  margin-bottom: 10px;
+  font-size: 18px;
+  margin-bottom: 8px;
   position: relative;
-  z-index: 2; /* 确保文字在伪元素上层 */
+  z-index: 2;
 }
 
 .blog-title a {
@@ -904,12 +891,12 @@ export default {
 .blog-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
-  font-size: 13px;
+  gap: 12px;
+  font-size: 12px;
   color: #ccc;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   position: relative;
-  z-index: 2; /* 确保文字在伪元素上层 */
+  z-index: 2;
 }
 
 .meta-item a {
@@ -923,12 +910,12 @@ export default {
 }
 
 .blog-excerpt {
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.5;
   color: #eee;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   position: relative;
-  z-index: 2; /* 确保文字在伪元素上层 */
+  z-index: 2;
 }
 
 .read-more {
@@ -936,6 +923,7 @@ export default {
   text-decoration: none;
   font-weight: 500;
   cursor: pointer;
+  font-size: 13px;
 }
 
 .read-more:hover {
@@ -944,11 +932,11 @@ export default {
 
 .blog-footer {
   display: flex;
-  gap: 20px;
-  font-size: 14px;
+  gap: 15px;
+  font-size: 13px;
   color: #ccc;
   position: relative;
-  z-index: 2; /* 确保文字在伪元素上层 */
+  z-index: 2;
 }
 
 .like-btn, .comment-btn {
@@ -960,116 +948,86 @@ export default {
   color: #ff6b8b;
 }
 
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
+/* 无限滚动触发标记（不可见） */
+.load-trigger {
+  height: 1px;
+  margin-top: 10px;
 }
 
-.page-btn {
-  width: 40px;
-  height: 40px;
+/* 加载提示 */
+.empty-tip, .load-more-tip {
+  padding: 15px;
+  text-align: center;
+  color: #ccc;
+  font-size: 13px;
   background-color: rgba(17, 40, 65, 0.9);
-  border: none;
-  border-radius: 5px;
-  color: #eee;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  border-radius: 10px;
 }
 
-.page-btn.active {
-  background-color: #ff6b8b;
-  color: #fff;
-}
-
-.page-btn:hover:not(.active):not(:disabled) {
-  background-color: rgba(255, 107, 139, 0.2);
-}
-
-.page-btn:disabled {
-  color: #666;
-  cursor: not-allowed;
-  background-color: rgba(17, 40, 65, 0.5);
-}
-
-.prev-btn, .next-btn {
-  width: 80px;
-}
-
-.footer {
-  width: 100%;
-  background-color: rgba(10, 25, 41, 0.9);
-  padding: 30px 0;
-  margin-top: 50px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  position: relative;
-  z-index: 2;
-}
-
-.footer-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
+/* 侧边栏底部页脚样式 */
+.sidebar-footer {
+  background-color: rgba(17, 40, 65, 0.9);
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: auto;
   text-align: center;
 }
 
-.footer-info {
-  font-size: 14px;
+.sidebar-footer .footer-info {
+  font-size: 11px;
   color: #ccc;
-  line-height: 1.6;
+  line-height: 1.4;
+  margin-bottom: 8px;
 }
 
-.footer-links {
+.sidebar-footer .footer-links {
   display: flex;
-  gap: 20px;
+  justify-content: center;
+  gap: 12px;
 }
 
-.footer-links a {
+.sidebar-footer .footer-links a {
   color: #eee;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 11px;
   transition: color 0.3s ease;
 }
 
-.footer-links a:hover {
+.sidebar-footer .footer-links a:hover {
   color: #ff6b8b;
 }
 
 /* 响应式适配 */
 @media (max-width: 992px) {
-  .bg-container {
+  .main-container {
     flex-direction: column;
-    padding: 30px 20px;
+    padding: 70px 15px 20px;
   }
 
   .sidebar {
     width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
+    height: auto;
+    position: static;
+    top: 0;
+    margin-bottom: 20px;
   }
 
-  .blog-title {
-    font-size: 18px;
+  .content-area {
+    width: 100%;
   }
 
-  .blog-meta {
-    gap: 10px;
+  .sidebar-footer {
+    margin-top: 20px;
   }
 }
 
 @media (max-width: 576px) {
   .nav-right {
-    gap: 15px;
+    gap: 12px;
   }
 
   .nav-item {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .search-box {
@@ -1078,10 +1036,6 @@ export default {
 
   .search-btn {
     width: 100%;
-  }
-
-  .pagination {
-    flex-wrap: wrap;
   }
 }
 </style>
