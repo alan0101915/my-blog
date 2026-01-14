@@ -2,7 +2,7 @@
   <div class="home-page">
     <!-- 雪花特效Canvas层 -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
-    <!-- 仅新增这一行拖尾容器 -->
+    <!-- 雪花拖尾容器 -->
     <div class="snow-trail-container" id="snow-trail-container"></div>
     <!-- 雪花鼠标组件 -->
     <div ref="boneElement" class="snow-cursor"></div>
@@ -17,7 +17,6 @@
           <a href="#" class="nav-item">经验</a>
           <a href="#" class="nav-item">联系</a>
           <a href="#" class="nav-item">博客</a>
-          <!-- 新增：技能导航项 -->
           <a href="#" class="nav-item" @click.prevent="toSkillPage">技能</a>
           <a href="#" class="nav-item">其他</a>
           <span class="theme-toggle">●</span>
@@ -33,61 +32,80 @@
 
         <!-- 左侧+中间内容容器 -->
         <div class="left-middle-wrapper">
-          <!-- 左侧个人信息卡片 -->
-          <div class="profile-card">
-            <div class="avatar-box">
-              <img
-                  src="../../assets/images/Avatar.jpg"
-                  alt="头像"
-                  class="avatar"
-                  onerror="this.src='https://via.placeholder.com/100/ff6b8b/ffffff?text=头像'"
-              >
-              <div class="profile-name">高宇轩</div>
-              <div class="profile-desc">其实，我的愿望是世界和平！</div>
-              <div class="profile-icons">
-                <span class="icon">🔍</span>
-                <span class="icon">👍</span>
-                <span class="icon">⭐</span>
-              </div>
-            </div>
-
-            <div class="profile-info">
-              <div class="info-item">
-                <span class="label">毕业院校</span>
-                <span class="value">内蒙古大学创业学院</span>
-              </div>
-              <div class="info-item">
-                <span class="label">所在城市</span>
-                <span class="value">内蒙古 呼和浩特</span>
-              </div>
-              <div class="info-item">
-                <span class="label">年级</span>
-                <span class="value">26届软件工程</span>
-              </div>
-              <div class="info-item">
-                <span class="label">联系方式</span>
-                <span class="value">3379435334@qq.com</span>
-              </div>
-            </div>
-
-            <button class="contact-btn">联系我</button>
-
-            <!-- 小狗容器 -->
-            <div class="dog-container">
-              <div ref="dog" class="dog">
+          <!-- 左侧个人信息卡片（固定+独立滚动） -->
+          <div class="profile-card sticky-card">
+            <div class="profile-card-inner scrollable-card">
+              <div class="avatar-box">
                 <img
-                    src="../../assets/images/dog.png"
-                    alt="小狗"
-                    class="dog-img"
-                    onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'"
+                    src="../../assets/images/Avatar.jpg"
+                    alt="头像"
+                    class="avatar"
+                    onerror="this.src='https://via.placeholder.com/100/ff6b8b/ffffff?text=头像'"
                 >
+                <div class="profile-name">高宇轩</div>
+                <div class="profile-desc">其实，我的愿望是世界和平！</div>
+                <div class="profile-icons">
+                  <span class="icon">🔍</span>
+                  <span class="icon">👍</span>
+                  <span class="icon">⭐</span>
+                </div>
               </div>
-              <div class="dog-status">{{ dogStatus }}</div>
+
+              <div class="profile-info">
+                <div class="info-item">
+                  <span class="label">毕业院校</span>
+                  <span class="value">内蒙古大学创业学院</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">所在城市</span>
+                  <span class="value">内蒙古 呼和浩特</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">年级</span>
+                  <span class="value">26届软件工程</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">联系方式</span>
+                  <span class="value">3379435334@qq.com</span>
+                </div>
+                <!-- 新增测试内容，用于展示左侧滚动效果 -->
+                <div class="info-item">
+                  <span class="label">个人标签</span>
+                  <span class="value">Vue3、React、Node.js、Python</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">兴趣爱好</span>
+                  <span class="value">编程、阅读、音乐、旅行</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">技术栈</span>
+                  <span class="value">前端全栈、后端开发、小程序开发</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">个人格言</span>
+                  <span class="value">道阻且长，行则将至；行而不辍，未来可期</span>
+                </div>
+              </div>
+
+              <button class="contact-btn">联系我</button>
+
+              <!-- 小狗容器 -->
+              <div class="dog-container">
+                <div ref="dog" class="dog">
+                  <img
+                      src="../../assets/images/dog.png"
+                      alt="小狗"
+                      class="dog-img"
+                      onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'"
+                  >
+                </div>
+                <div class="dog-status">{{ dogStatus }}</div>
+              </div>
             </div>
           </div>
 
-          <!-- 主内容（中间区域） -->
-          <div class="main-content-inner">
+          <!-- 主内容（中间区域，独立滚动+无滚动条） -->
+          <div class="main-content-inner scrollable-content">
             <div class="welcome-box">
               <div class="welcome-text">
                 <h1>Hello</h1>
@@ -112,45 +130,38 @@
                 <div class="stat-number">敬请期待</div>
                 <div class="stat-desc">前端技能</div>
               </div>
-              <!-- 修改：后端技能卡片添加跳转 -->
               <div class="stat-card" @click="toSkillPage">
                 <div class="stat-number">敬请期待</div>
                 <div class="stat-desc">后端技能</div>
               </div>
             </div>
-            <div class="story-section">
-              <div class="section-header">我的故事 <span class="section-num">从入门到入土</span></div>
-              <div class="story-card">
-                <p>In the quiet embrace of dawn, the world unfolds in soft hues of pink and gold, as sunlight filters through the delicate leaves of ancient oak trees. A gentle breeze carries the sweet scent of blooming jasmine, weaving through the narrow cobblestone streets lined with cozy cottages, each adorned with vibrant flower boxes overflowing with marigolds and lavender. Birds chirp melodiously from hidden perches, their songs blending with the distant murmur of a flowing stream that meanders through the lush green meadow nearby. A lone butterfly, with wings painted in shades of orange and black, flutters lazily from one blossom to another, savoring the nectar of the early morning blooms. People begin to stir, opening their windows to greet the new day, their voices light and cheerful as they exchange warm greetings with passing neighbors. This peaceful moment, captured in the quiet beauty of the morning, feels like a precious gift, a fleeting reminder of the simple joys that make life truly meaningful.</p>
+
+            <!-- 我的故事模块（循环渲染 + 无限加载） -->
+            <div
+                class="stories-wrapper"
+                ref="storiesWrapper"
+            >
+              <div
+                  class="story-section"
+                  v-for="(story, index) in storiesList"
+                  :key="index"
+              >
+                <div class="section-header">我的故事 <span class="section-num">从入门到入土 {{ index + 1 }}</span></div>
+                <div class="story-card">
+                  <p>In the quiet embrace of dawn, the world unfolds in soft hues of pink and gold, as sunlight filters through the delicate leaves of ancient oak trees. A gentle breeze carries the sweet scent of blooming jasmine, weaving through the narrow cobblestone streets lined with cozy cottages, each adorned with vibrant flower boxes overflowing with marigolds and lavender. Birds chirp melodiously from hidden perches, their songs blending with the distant murmur of a flowing stream that meanders through the lush green meadow nearby. A lone butterfly, with wings painted in shades of orange and black, flutters lazily from one blossom to another, savoring the nectar of the early morning blooms. People begin to stir, opening their windows to greet the new day, their voices light and cheerful as they exchange warm greetings with passing neighbors. This peaceful moment, captured in the quiet beauty of the morning, feels like a precious gift, a fleeting reminder of the simple joys that make life truly meaningful.</p>
+                </div>
               </div>
+
+              <!-- 加载提示 -->
+              <div class="loading-tip" v-if="isLoading">加载中...</div>
             </div>
           </div>
         </div>
 
-        <!-- 右侧侧边栏（强制贴最右） -->
-        <div class="blog-sidebar">
-          <!-- 新增：右侧大卡片容器（和左侧样式一致） -->
-          <div class="right-profile-card">
-            <!-- 1. 博客数据（调整到上方） -->
-            <div class="sidebar-module">
-              <h3 class="module-title">博客数据</h3>
-              <div class="visitor-stats">
-                <div class="stats-item">
-                  <span class="stats-label">总访客量：</span>
-                  <span class="stats-value">12580</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">今日访客：</span>
-                  <span class="stats-value">89</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">文章总数：</span>
-                  <span class="stats-value">28</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. 最近更新（调整到下方） -->
+        <!-- 右侧侧边栏（固定+独立滚动） -->
+        <div class="blog-sidebar sticky-sidebar">
+          <div class="sidebar-inner scrollable-card">
+            <!-- 1. 最近更新文章 -->
             <div class="sidebar-module">
               <h3 class="module-title">最近更新</h3>
               <ul class="article-list">
@@ -166,27 +177,102 @@
                   <a href="#" class="article-link">前端性能优化实战技巧</a>
                   <span class="article-date">2026-01-01</span>
                 </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">React Hooks从入门到精通</a>
+                  <span class="article-date">2025-12-28</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">Node.js中间件开发实战</a>
+                  <span class="article-date">2025-12-20</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">CSS Grid布局完全指南</a>
+                  <span class="article-date">2025-12-15</span>
+                </li>
               </ul>
+            </div>
+
+            <!-- 2. 访客量统计 -->
+            <div class="sidebar-module">
+              <h3 class="module-title">博客数据</h3>
+              <div class="visitor-stats">
+                <div class="stats-item">
+                  <span class="stats-label">总访客量：</span>
+                  <span class="stats-value">12580</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">今日访客：</span>
+                  <span class="stats-value">89</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">文章总数：</span>
+                  <span class="stats-value">28</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">总阅读量：</span>
+                  <span class="stats-value">56890</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">点赞总数：</span>
+                  <span class="stats-value">2350</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">评论总数：</span>
+                  <span class="stats-value">896</span>
+                </div>
+              </div>
             </div>
 
             <!-- 3. 微信二维码 -->
             <div class="sidebar-module">
               <h3 class="module-title">微信交流</h3>
               <div class="wechat-qrcode">
-                <img src="../../assets/images/wechat-qrcode.jpg"
-                     alt="微信二维码"
-                     onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
-                     class="qrcode-img"
+                <img
+                    src="../../assets/images/wechat-qrcode.jpg"
+                    alt="微信二维码"
+                    onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
+                    class="qrcode-img"
                 >
                 <p class="qrcode-tip">扫码添加博主微信<br>备注：技术交流</p>
               </div>
+            </div>
+
+            <!-- 新增测试内容，用于展示右侧滚动效果 -->
+            <div class="sidebar-module">
+              <h3 class="module-title">技术导航</h3>
+              <ul class="article-list">
+                <li class="article-item">
+                  <a href="#" class="article-link">MDN Web文档</a>
+                  <span class="article-date">常用</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">Vue官方文档</a>
+                  <span class="article-date">常用</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">React官方文档</a>
+                  <span class="article-date">常用</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">GitHub</a>
+                  <span class="article-date">每日访问</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">掘金</a>
+                  <span class="article-date">每日访问</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">LeetCode</a>
+                  <span class="article-date">每日刷题</span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       </div>
     </main>
 
-    <!-- 底部区域 -->
+    <!-- 底部区域（隐藏） -->
     <footer class="blog-footer">
       <div class="footer-info">
         <p class="update-time">最后更新：2026-01-10</p>
@@ -203,7 +289,7 @@
     </footer>
 
     <!-- 回到顶部按钮 -->
-    <button id="backToTop" class="back-to-top">
+    <button id="backToTop" class="back-to-top" @click="backToTop">
       ↑ 回到顶部
     </button>
   </div>
@@ -211,14 +297,16 @@
 
 <script>
 import { useRouter } from 'vue-router'
-import { ref, onMounted, onUnmounted } from 'vue'
-import { SnowEffect } from '@/utils'
+import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
+// import { SnowEffect } from '@/utils' // 若未实现该工具类，可注释
 
 export default {
   name: 'HomePage',
   setup() {
-    // 跳转博客逻辑
+    // 路由实例
     const router = useRouter()
+
+    // 跳转博客页面
     const tomyblog = () => {
       router.push({ name: 'BlogList' }).catch(err => {
         if (!err.message.includes('Avoided redundant navigation')) {
@@ -227,7 +315,7 @@ export default {
       })
     }
 
-    // 新增：跳转技能页面逻辑
+    // 跳转技能页面
     const toSkillPage = () => {
       router.push({ name: 'skillPage' }).catch(err => {
         if (!err.message.includes('Avoided redundant navigation')) {
@@ -236,21 +324,28 @@ export default {
       })
     }
 
-    // 雪花鼠标逻辑
+    // 雪花鼠标相关
     const boneElement = ref(null)
     let mouseX = 0, mouseY = 0, boneX = 0, boneY = 0, animationId = null
     const config = { followSpeed: 0.5, rotateAmplitude: 10 }
 
-    // 小狗动画逻辑
+    // 小狗动画相关
     const dog = ref(null)
     const dogStatus = ref("小狗正在摇尾巴～")
     let dogAnimId = null
     let animState = 0
     let lastStateChange = Date.now()
 
-    // 雪花特效实例
+    // 雪花特效（注释掉避免报错，若有实现可取消注释）
     const snowCanvas = ref(null)
-    let snowEffectInstance = null
+    // let snowEffectInstance = null
+
+    // 我的故事列表（初始5个）
+    const storiesList = ref(Array(5).fill({}))
+    // 加载状态
+    const isLoading = ref(false)
+    // 滚动监听标识
+    let scrollListener = null
 
     // 小狗待机动画集合
     const dogIdleAnims = [
@@ -327,7 +422,7 @@ export default {
       }
     }
 
-    // 雪花鼠标更新逻辑
+    // 雪花鼠标更新
     const updateBoneCursor = () => {
       if (!boneElement.value) return
       boneX += (mouseX - boneX) * config.followSpeed
@@ -343,13 +438,55 @@ export default {
       mouseY = e.clientY
     }
 
+    // 加载更多故事
+    const loadMoreStories = async () => {
+      if (isLoading.value) return
+
+      isLoading.value = true
+      // 模拟接口请求延迟
+      await new Promise(resolve => setTimeout(resolve, 1000))
+
+      // 每次加载3个新的故事模块
+      storiesList.value = [...storiesList.value, ...Array(3).fill({})]
+      isLoading.value = false
+    }
+
+    // 滚动监听：监听中间区域的滚动（实现无限加载）
+    const handleScroll = (e) => {
+      const scrollTop = e.target.scrollTop
+      const scrollHeight = e.target.scrollHeight
+      const clientHeight = e.target.clientHeight
+
+      // 距离中间区域底部200px时加载更多
+      if (scrollHeight - (scrollTop + clientHeight) < 200 && !isLoading.value) {
+        loadMoreStories()
+      }
+    }
+
+    // 回到顶部
+    const backToTop = () => {
+      // 回到中间区域的顶部
+      const scrollableContent = document.querySelector('.scrollable-content')
+      if (scrollableContent) {
+        scrollableContent.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        })
+      }
+      // 可选：同时回到左右区域顶部
+      const leftScroll = document.querySelector('.profile-card .scrollable-card')
+      const rightScroll = document.querySelector('.blog-sidebar .scrollable-card')
+      if (leftScroll) leftScroll.scrollTo(0, 0)
+      if (rightScroll) rightScroll.scrollTo(0, 0)
+    }
+
     // 挂载生命周期
     onMounted(() => {
-      // 初始化雪花特效
-      if (snowCanvas.value) {
-        snowEffectInstance = new SnowEffect(snowCanvas.value)
-        snowEffectInstance.init()
-      }
+      // 初始化雪花特效（注释掉避免报错）
+      // if (snowCanvas.value) {
+      //   snowEffectInstance = new SnowEffect(snowCanvas.value)
+      //   snowEffectInstance.init()
+      // }
 
       // 初始化雪花鼠标
       if (boneElement.value) {
@@ -370,18 +507,24 @@ export default {
       // 监听鼠标移动
       window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
+      // 监听中间区域的滚动（实现无限加载）
+      const scrollableContent = document.querySelector('.scrollable-content')
+      if (scrollableContent) {
+        scrollListener = handleScroll
+        scrollableContent.addEventListener('scroll', scrollListener, { passive: true })
+      }
+
       // 回到顶部按钮逻辑
       const backToTopBtn = document.getElementById('backToTop')
-      backToTopBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-      })
+      backToTopBtn.addEventListener('click', backToTop)
     })
 
     // 卸载生命周期
     onUnmounted(() => {
-      if (snowEffectInstance && snowEffectInstance.destroy) {
-        snowEffectInstance.destroy()
-      }
+      // 销毁雪花特效（注释掉避免报错）
+      // if (snowEffectInstance && snowEffectInstance.destroy) {
+      //   snowEffectInstance.destroy()
+      // }
 
       // 清除动画帧
       if (animationId) cancelAnimationFrame(animationId)
@@ -389,26 +532,56 @@ export default {
 
       // 移除事件监听
       window.removeEventListener('mousemove', handleMouseMove)
+
+      // 移除中间区域的滚动监听
+      const scrollableContent = document.querySelector('.scrollable-content')
+      if (scrollableContent && scrollListener) {
+        scrollableContent.removeEventListener('scroll', scrollListener)
+      }
+
       if (dog.value) {
         dog.value.removeEventListener('mouseenter', handleDogHover)
         dog.value.removeEventListener('click', handleDogClick)
+      }
+
+      // 移除回到顶部监听
+      const backToTopBtn = document.getElementById('backToTop')
+      if (backToTopBtn) {
+        backToTopBtn.removeEventListener('click', backToTop)
+      }
+    })
+
+    // 组件激活/失活时处理滚动监听
+    onActivated(() => {
+      const scrollableContent = document.querySelector('.scrollable-content')
+      if (scrollableContent && scrollListener) {
+        scrollableContent.addEventListener('scroll', scrollListener, { passive: true })
+      }
+    })
+
+    onDeactivated(() => {
+      const scrollableContent = document.querySelector('.scrollable-content')
+      if (scrollableContent && scrollListener) {
+        scrollableContent.removeEventListener('scroll', scrollListener)
       }
     })
 
     return {
       snowCanvas,
       tomyblog,
-      toSkillPage, // 导出跳转技能页面方法
+      toSkillPage,
       boneElement,
       dog,
-      dogStatus
+      dogStatus,
+      storiesList,
+      isLoading,
+      backToTop
     }
   }
 }
 </script>
 
 <style scoped>
-/* 原有样式保持不变，无需修改 */
 /* 全局样式重置 */
 * {
   margin: 0;
@@ -426,8 +599,7 @@ export default {
   color: #fff;
   position: relative;
   overflow-x: hidden;
-  overflow-y: auto;
-  padding-bottom: 0;
+  overflow-y: hidden; /* 禁止页面整体滚动 */
 }
 
 /* 雪花鼠标样式 */
@@ -471,7 +643,7 @@ export default {
 /* 导航栏样式 */
 .nav-bar {
   width: 100%;
-  height: 60px;
+  height: 70px;
   background-color: rgba(10, 25, 41, 0.8);
   position: fixed;
   top: 0;
@@ -486,17 +658,18 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px;
+  padding: 0 40px;
+  max-width: 1800px;
 }
 .nav-left {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: bold;
   color: #fff;
 }
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: 35px;
 }
 .nav-item {
   color: #ccc;
@@ -518,26 +691,37 @@ export default {
 
 /* 主内容区域 */
 .main-content {
-  padding-top: 60px;
+  padding-top: 80px;
+  width: 100%;
+  margin: 0 auto;
+  height: calc(100vh - 80px);
+  overflow: hidden;
 }
 
 /* 背景容器 */
 .bg-container {
   width: 100%;
-  min-height: calc(100vh - 60px);
+  height: 100%;
   background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
   background-size: cover;
   position: relative;
-  padding: 50px 20px;
+  padding: 0 50px;
   z-index: 1;
+  display: flex;
+  gap: 60px;
+  justify-content: center;
+  max-width: 1800px;
+  margin: 0 auto;
+  align-items: flex-start;
 }
 
 /* 左中容器 */
 .left-middle-wrapper {
   display: flex;
-  gap: 30px;
-  width: calc(100% - 350px); /* 留出右侧栏宽度+间距 */
+  gap: 50px;
+  flex: 1;
   min-width: 0;
+  align-items: flex-start;
 }
 
 /* 背景遮罩 */
@@ -548,23 +732,42 @@ export default {
   width: 100%;
   height: 100%;
   background-color: rgba(10, 25, 41, 0.4);
-  z-index: 1;
+  z-index: 0;
 }
 
-/* 左侧个人信息卡片 */
-.profile-card {
-  width: 320px;
+/* 通用滚动卡片样式（隐藏滚动条） */
+.scrollable-card {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 隐藏滚动条 - 兼容所有浏览器 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.scrollable-card::-webkit-scrollbar {
+  width: 0;
+  height: 0; /* Chrome/Safari */
+}
+
+/* 左侧个人信息卡片（固定+独立滚动） */
+.profile-card.sticky-card {
+  width: 340px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 40px 30px;
-  position: relative;
+  position: sticky;
+  top: 20px;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 95px;
   transition: all 0.3s ease;
   overflow: hidden;
   flex-shrink: 0;
+  height: calc(100vh - 120px); /* 固定高度 */
+}
+.profile-card-inner {
+  padding: 50px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
 }
 .profile-card:hover {
   transform: translateY(-5px);
@@ -590,43 +793,43 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
 }
 .avatar {
-  width: 100px;
-  height: 100px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #ff6b8b;
 }
 .profile-name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: bold;
 }
 .profile-desc {
-  font-size: 14px;
+  font-size: 15px;
   color: #ccc;
 }
 .profile-icons {
   display: flex;
-  gap: 15px;
-  margin-top: 5px;
-  font-size: 16px;
+  gap: 20px;
+  margin-top: 10px;
+  font-size: 18px;
 }
 
 /* 个人信息列表 */
 .profile-info {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 20px;
   padding: 0 10px;
 }
 .info-item {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 15px;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 8px;
 }
 .info-item .label {
   color: #ccc;
@@ -638,13 +841,13 @@ export default {
 /* 联系按钮 */
 .contact-btn {
   width: 80%;
-  height: 40px;
+  height: 45px;
   margin: 0 auto;
   background-color: #ff6b8b;
   color: #fff;
   border: none;
-  border-radius: 20px;
-  font-size: 16px;
+  border-radius: 25px;
+  font-size: 17px;
   font-weight: 500;
   cursor: none !important;
   transition: all 0.3s ease;
@@ -676,8 +879,8 @@ export default {
 /* 小狗容器 */
 .dog-container {
   width: 100%;
-  height: 100px;
-  margin-top: 10px;
+  height: 120px;
+  margin-top: 15px;
   text-align: center;
   z-index: 3;
   overflow: visible;
@@ -685,8 +888,8 @@ export default {
 .dog {
   display: inline-block;
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
   transition: all 0.1s ease;
   user-select: none;
 }
@@ -699,37 +902,47 @@ export default {
   border-color: transparent;
 }
 .dog-status {
-  font-size: 12px;
+  font-size: 13px;
   color: #f8c687;
-  margin-top: 5px;
+  margin-top: 8px;
   font-family: "Microsoft YaHei", sans-serif;
   letter-spacing: 1px;
   opacity: 0.8;
   transition: all 0.3s ease;
 }
 
-/* 中间主内容区域 */
-.main-content-inner {
+/* 中间主内容区域（独立滚动+无滚动条） */
+.main-content-inner.scrollable-content {
   flex: 1;
   min-width: 0;
   position: relative;
   z-index: 2;
-  margin-left: 50px; /* 向右移动20px */
+  padding: 20px 30px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 隐藏滚动条 */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.main-content-inner.scrollable-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 /* 欢迎区域 */
 .welcome-box {
-  margin-bottom: 30px;
+  margin-bottom: 60px;
 }
 .welcome-text h1 {
-  font-size: 80px;
+  font-size: 90px;
   color: #fff;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
   position: relative;
   transition: all 0.5s ease;
 }
 .welcome-text h2 {
-  font-size: 55px;
+  font-size: 60px;
   color: #eee;
   position: relative;
   transition: all 0.5s ease;
@@ -745,16 +958,17 @@ export default {
 
 /* 了解一下按钮 */
 .know-more-btn {
-  margin-top: 20px;
-  padding: 8px 20px;
+  margin-top: 25px;
+  padding: 10px 25px;
   background-color: transparent;
   border: 1px solid #fff;
   color: #fff;
-  border-radius: 20px;
+  border-radius: 25px;
   cursor: none !important;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  font-size: 17px;
 }
 .know-more-btn:hover {
   background-color: #fff;
@@ -780,30 +994,22 @@ export default {
 /* 统计卡片容器 */
 .stats-container {
   display: flex;
-  gap: 30px; /* 卡片间距（可自定义） */
-  margin-top: 20px;
+  gap: 30px;
+  margin-top: 30px;
   flex-wrap: wrap;
-  /* 关键：让卡片自动拉伸填满容器宽度 */
-  justify-content: space-between; /* 卡片均匀分布，填满宽度 */
-  /* 或：让卡片强制平分宽度 */
-  /*
-  > .stat-card {
-    flex: 1 1 calc(20% - 16px); // 5个卡片，每个占20%宽度 - 间距
-    min-width: 0;
-  }
-  */
+  justify-content: flex-start;
 }
 .stat-card {
-  flex: 1;
-  min-width: 150px;
+  flex: 1 1 calc(20% - 30px);
+  min-width: 160px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 30px 20px;
+  padding: 40px 25px;
   text-align: center;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  cursor: none !important; /* 保证鼠标样式统一 */
+  cursor: none !important;
 }
 .stat-card:hover {
   transform: scale(1.05);
@@ -824,47 +1030,53 @@ export default {
   opacity: 1;
 }
 .stat-number {
-  font-size: 36px;
+  font-size: 40px;
   font-weight: bold;
   color: #ff6b8b;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
 }
 .stat-desc {
-  font-size: 16px;
+  font-size: 17px;
   color: #ccc;
+}
+
+/* 故事模块容器 */
+.stories-wrapper {
+  width: 100%;
 }
 
 /* 故事区域 */
 .story-section {
-  margin-top: 20px;
+  margin-top: 60px;
+  width: 100%;
 }
 .section-header {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: bold;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
   position: relative;
-  padding-bottom: 5px;
+  padding-bottom: 8px;
 }
 .section-header::after {
   content: "";
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 100px;
+  width: 120px;
   height: 3px;
   background-color: #ff6b8b;
 }
 .section-num {
   color: #ccc;
-  font-size: 18px;
-  margin-left: 10px;
+  font-size: 20px;
+  margin-left: 15px;
 }
 .story-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 20px;
-  font-size: 16px;
-  line-height: 1.6;
+  padding: 35px;
+  font-size: 17px;
+  line-height: 1.8;
   color: #eee;
   transition: all 0.3s ease;
   position: relative;
@@ -890,80 +1102,48 @@ export default {
   opacity: 1;
 }
 
-/* 右侧侧边栏：强制绝对定位贴最右 */
-.blog-sidebar {
+/* 加载提示 */
+.loading-tip {
+  text-align: center;
+  padding: 40px 0;
+  font-size: 18px;
+  color: #ff6b8b;
+}
+
+/* 右侧侧边栏（固定+独立滚动） */
+.blog-sidebar.sticky-sidebar {
   width: 320px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  position: relative;
+  position: sticky;
+  top: 20px;
   z-index: 2;
-  /* 核心：手动调整右侧偏移，精准匹配你想要的位置 */
-  margin-left: auto; /* 让侧边栏靠右侧 */
-  transform: translateX(350px); /* 微调向右的偏移量，可根据实际情况修改 */
-  margin-top: -780px;
-}
-
-/* 新增：右侧大卡片容器（和左侧样式完全一致） */
-.right-profile-card {
-  width: 320px;
+  flex-shrink: 0;
+  height: calc(100vh - 120px); /* 固定高度 */
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 50px 30px; /* 和左侧内边距一致 */
-  position: relative;
-  z-index: 2;
-  transition: all 0.3s ease;
   overflow: hidden;
-}
-
-/* 右侧大卡片hover效果（和左侧一致） */
-.right-profile-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
-}
-
-.right-profile-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.right-profile-card:hover::after {
-  opacity: 1;
-}
-
-/* 右侧子模块调整（仅调整间距，保留原有样式） */
-.sidebar-module {
-  background-color: transparent; /* 取消子模块原有背景，继承大卡片背景 */
-  border-radius: 0; /* 取消子模块圆角 */
-  padding: 0; /* 取消子模块内边距，由大卡片统一控制 */
   transition: all 0.3s ease;
-  margin-bottom: 55px; /* 子模块之间的间距 */
-  width: 100%; /* 子模块占满大卡片宽度 */
 }
-
-/* 最后一个子模块取消底部间距 */
-.sidebar-module:last-child {
-  margin-bottom: 0;
+.blog-sidebar:hover {
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
 }
-
-/* 子模块hover效果优化 */
-.sidebar-module:hover {
-  box-shadow: none; /* 取消子模块单独的阴影，由大卡片统一展示 */
+.sidebar-inner {
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
 }
-
+.sidebar-module {
+  width: 100%;
+  transition: all 0.3s ease;
+}
 .module-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: bold;
   color: #ff6b8b;
-  margin-bottom: 15px;
-  padding-bottom: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(255, 107, 139, 0.3);
 }
 /* 最近文章列表 */
@@ -971,36 +1151,36 @@ export default {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 .article-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 .article-link {
   color: #b3e5fc;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
   transition: color 0.3s ease;
 }
 .article-link:hover {
   color: #ff6b8b;
 }
 .article-date {
-  font-size: 12px;
+  font-size: 13px;
   color: #ccc;
 }
 /* 访客量统计 */
 .visitor-stats {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 15px;
 }
 .stats-item {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 15px;
 }
 .stats-label {
   color: #ccc;
@@ -1008,92 +1188,48 @@ export default {
 .stats-value {
   color: #ffd700;
   font-weight: bold;
+  font-size: 16px;
 }
 /* 微信二维码 */
 .wechat-qrcode {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 20px;
 }
 .qrcode-img {
-  width: 120px;
-  height: 120px;
-  border-radius: 8px;
+  width: 140px;
+  height: 140px;
+  border-radius: 10px;
   border: 2px solid #b3e5fc;
 }
 .qrcode-tip {
-  font-size: 12px;
+  font-size: 13px;
   color: #b3e5fc!important;
   text-align: center;
+  line-height: 1.8;
 }
 
-/* 底部区域 */
+/* 底部区域（隐藏） */
 .blog-footer {
-  width: 100%;
-  padding: 30px 20px;
-  background-color: rgba(17, 40, 65, 0.9);
-  color: #eee;
-  border-top: 1px solid rgba(255, 107, 139, 0.3);
-  margin-top: 50px;
-  position: relative;
-  z-index: 2;
-  margin-bottom: 0 !important;
-  padding-bottom: 30px;
-}
-.footer-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-.update-time {
-  font-size: 14px;
-  color: #f8c687;
-  margin: 0;
-}
-.social-links {
-  display: flex;
-  gap: 30px;
-}
-.social-link {
-  color: #ff6b8b;
-  text-decoration: none;
-  font-size: 14px;
-  transition: all 0.3s ease;
-}
-.social-link:hover {
-  color: #f8c687;
-  transform: translateX(5px);
-}
-
-/* 版权声明 */
-.copyright {
-  font-size: 12px;
-  color: #ccc;
-  text-align: center;
-  margin: 0;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: none;
 }
 
 /* 回到顶部按钮 */
 .back-to-top {
   position: fixed;
-  right: 30px;
-  bottom: 30px;
-  padding: 12px 20px;
+  right: 40px;
+  bottom: 40px;
+  padding: 15px 25px;
   z-index: 9999;
   opacity: 1;
   visibility: visible;
   background-color: #ff6b8b;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: none !important;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   box-shadow: 0 4px 12px rgba(255, 107, 139, 0.4);
   transition: all 0.2s ease;
@@ -1105,91 +1241,144 @@ export default {
   box-shadow: 0 6px 16px rgba(255, 107, 139, 0.6);
 }
 
-/* 响应式适配（移动端纵向布局） */
-@media (max-width: 992px) {
+/* 微信二维码样式优化 */
+.wechat-qrcode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 0;
+}
+.qrcode-img {
+  width: 160px;
+  height: 160px;
+  border-radius: 10px;
+  border: 2px solid #ff6b8b;
+  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2);
+  transition: all 0.3s ease;
+}
+.qrcode-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(255, 107, 139, 0.3);
+}
+.qrcode-tip {
+  font-size: 14px;
+  color: #f8c687;
+  text-align: center;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* 响应式适配 */
+@media (max-width: 1800px) {
   .bg-container {
-    padding: 30px 20px;
+    max-width: 95%;
+  }
+}
+@media (max-width: 1600px) {
+  .stat-card {
+    flex: 1 1 calc(25% - 30px);
+  }
+}
+@media (max-width: 1400px) {
+  .bg-container {
+    gap: 40px;
+    padding: 0 40px;
   }
   .left-middle-wrapper {
-    flex-direction: column;
-    width: 100%;
+    gap: 40px;
   }
-  .profile-card {
+}
+@media (max-width: 1200px) {
+  .stat-card {
+    flex: 1 1 calc(33.33% - 30px);
+  }
+  .blog-sidebar.sticky-sidebar {
+    width: 300px;
+  }
+}
+@media (max-width: 992px) {
+  .bg-container {
+    padding: 20px 30px;
+    flex-direction: column;
+    height: auto;
+    gap: 40px;
+  }
+  .main-content {
+    height: auto;
+    overflow: auto;
+  }
+  .profile-card.sticky-card {
+    position: relative;
+    top: auto;
+    height: auto;
     width: 100%;
-    max-width: 400px;
+    max-width: 450px;
     margin: 0 auto;
   }
-  .main-content-inner {
-    width: 100%;
+  .main-content-inner.scrollable-content {
+    max-height: none;
+    overflow-y: visible;
   }
-  /* 移动端取消绝对定位，改为正常布局 */
-  .blog-sidebar {
-    position: static;
+  .blog-sidebar.sticky-sidebar {
+    position: relative;
+    top: auto;
+    height: auto;
     width: 100%;
-    margin-top: 20px;
-    transform: translateX(0);
-  }
-  .right-profile-card {
-    width: 100%;
-    max-width: 400px;
+    max-width: 450px;
     margin: 0 auto;
   }
-  .stats-container {
-    flex-direction: column;
+  .welcome-text h1 {
+    font-size: 70px;
+  }
+  .welcome-text h2 {
+    font-size: 50px;
+  }
+}
+@media (max-width: 768px) {
+  .stat-card {
+    flex: 1 1 100%;
+  }
+  .welcome-text h1 {
+    font-size: 50px;
+  }
+  .welcome-text h2 {
+    font-size: 35px;
+  }
+  .nav-container {
+    padding: 0 25px;
+  }
+  .nav-right {
+    gap: 20px;
+  }
+  .nav-item {
+    font-size: 15px;
+  }
+}
+@media (max-width: 576px) {
+  .bg-container {
+    padding: 20px 20px;
+  }
+  .nav-container {
+    padding: 0 20px;
+  }
+  .nav-right {
+    gap: 15px;
+  }
+  .nav-item {
+    font-size: 14px;
   }
   .welcome-text h1 {
     font-size: 40px;
   }
   .welcome-text h2 {
-    font-size: 30px;
-  }
-  .snow-cursor {
-    font-size: 20px;
-    filter: drop-shadow(0 0 4px rgba(179, 229, 252, 0.9)) drop-shadow(0 0 8px rgba(100, 181, 246, 0.7));
-  }
-  .blog-footer {
-    padding: 20px 20px;
-    margin-bottom: 0 !important;
-  }
-  .footer-info {
-    flex-direction: column;
-    align-items: flex-start;
+    font-size: 28px;
   }
   .back-to-top {
     right: 20px;
     bottom: 20px;
-    padding: 10px 16px;
-    font-size: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
   }
-}
-/* 微信二维码容器 */
-.wechat-qrcode {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-}
-/* 二维码图片样式 */
-.qrcode-img {
-  width: 150px; /* 增大尺寸，更易扫描 */
-  height: 150px;
-  border-radius: 8px;
-  border: 2px solid #ff6b8b; /* 粉色边框，匹配整体风格 */
-  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2); /* 轻微阴影 */
-  transition: all 0.3s ease;
-}
-/* 鼠标hover时轻微放大 */
-.qrcode-img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 12px rgba(255, 107, 139, 0.3);
-}
-/* 提示文字 */
-.qrcode-tip {
-  font-size: 13px;
-  color: #f8c687; /* 暖黄色，更醒目 */
-  text-align: center;
-  line-height: 1.5;
-  margin: 0;
 }
 </style>
