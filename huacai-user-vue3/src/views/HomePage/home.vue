@@ -298,7 +298,7 @@
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
-// import { SnowEffect } from '@/utils' // 若未实现该工具类，可注释
+import { SnowEffect } from '@/utils' // 启用雪花特效工具类
 
 export default {
   name: 'HomePage',
@@ -336,9 +336,9 @@ export default {
     let animState = 0
     let lastStateChange = Date.now()
 
-    // 雪花特效（注释掉避免报错，若有实现可取消注释）
+    // 雪花特效（启用）
     const snowCanvas = ref(null)
-    // let snowEffectInstance = null
+    let snowEffectInstance = null // 声明雪花特效实例
 
     // 我的故事列表（初始5个）
     const storiesList = ref(Array(5).fill({}))
@@ -482,11 +482,11 @@ export default {
 
     // 挂载生命周期
     onMounted(() => {
-      // 初始化雪花特效（注释掉避免报错）
-      // if (snowCanvas.value) {
-      //   snowEffectInstance = new SnowEffect(snowCanvas.value)
-      //   snowEffectInstance.init()
-      // }
+      // 初始化雪花特效（启用）
+      if (snowCanvas.value) {
+        snowEffectInstance = new SnowEffect(snowCanvas.value)
+        snowEffectInstance.init() // 初始化雪花特效
+      }
 
       // 初始化雪花鼠标
       if (boneElement.value) {
@@ -516,15 +516,18 @@ export default {
 
       // 回到顶部按钮逻辑
       const backToTopBtn = document.getElementById('backToTop')
-      backToTopBtn.addEventListener('click', backToTop)
+      if (backToTopBtn) { // 增加判空，避免元素不存在时报错
+        backToTopBtn.addEventListener('click', backToTop)
+      }
     })
 
     // 卸载生命周期
     onUnmounted(() => {
-      // 销毁雪花特效（注释掉避免报错）
-      // if (snowEffectInstance && snowEffectInstance.destroy) {
-      //   snowEffectInstance.destroy()
-      // }
+      // 销毁雪花特效（启用）
+      if (snowEffectInstance && typeof snowEffectInstance.destroy === 'function') {
+        snowEffectInstance.destroy() // 销毁雪花特效实例
+        snowEffectInstance = null // 清空实例引用，避免内存泄漏
+      }
 
       // 清除动画帧
       if (animationId) cancelAnimationFrame(animationId)
@@ -591,7 +594,7 @@ export default {
   cursor: none !important;
 }
 
-/* 页面容器 */
+/* 页面容器 - 恢复正常尺寸 */
 .home-page {
   width: 100vw;
   min-height: 100vh;
@@ -599,10 +602,9 @@ export default {
   color: #fff;
   position: relative;
   overflow-x: hidden;
-  overflow-y: hidden; /* 禁止页面整体滚动 */
 }
 
-/* 雪花鼠标样式 */
+/* 雪花鼠标样式 - 保留 */
 .snow-cursor {
   position: fixed;
   top: 0;
@@ -628,7 +630,7 @@ export default {
   height: 100%;
 }
 
-/* 雪花Canvas样式 */
+/* 雪花Canvas样式 - 保留 */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -640,7 +642,7 @@ export default {
   mix-blend-mode: screen;
 }
 
-/* 导航栏样式 */
+/* 导航栏样式 - 保留 */
 .nav-bar {
   width: 100%;
   height: 70px;
@@ -689,42 +691,30 @@ export default {
   color: #ffd700;
 }
 
-/* 主内容区域 */
+/* 主内容区域 - 修复布局 */
 .main-content {
   padding-top: 80px;
   width: 100%;
-  margin: 0 auto;
-  height: calc(100vh - 80px);
-  overflow: hidden;
-}
-
-/* 背景容器 */
-.bg-container {
-  width: 100%;
-  height: 100%;
-  background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
-  background-size: cover;
-  position: relative;
-  padding: 0 50px;
-  z-index: 1;
-  display: flex;
-  gap: 60px;
-  justify-content: center;
   max-width: 1800px;
   margin: 0 auto;
-  align-items: flex-start;
+  padding-bottom: 50px;
+  position: relative;
+  z-index: 1;
 }
 
-/* 左中容器 */
-.left-middle-wrapper {
+/* 背景容器 - 三列对称布局 */
+.bg-container {
+  width: 100%;
   display: flex;
-  gap: 50px;
-  flex: 1;
-  min-width: 0;
-  align-items: flex-start;
+  gap: 30px; /* 缩小间距，保证对称 */
+  justify-content: center;
+  padding: 20px 20px; /* 增加内边距 */
+  position: relative;
+  background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
+  background-size: cover;
 }
 
-/* 背景遮罩 */
+/* 背景遮罩 - 保留 */
 .bg-overlay {
   position: absolute;
   top: 0;
@@ -735,39 +725,53 @@ export default {
   z-index: 0;
 }
 
-/* 通用滚动卡片样式（隐藏滚动条） */
+/* 左中容器 - 左栏+中栏组合 */
+.left-middle-wrapper {
+  display: flex;
+  gap: 30px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 通用滚动卡片 - 隐藏滚动条但保留滚动功能 */
 .scrollable-card {
   width: 100%;
-  height: 100%;
-  overflow-y: auto;
+  max-height: calc(100vh - 120px); /* 固定高度，超出滚动 */
+  overflow-y: auto !important; /* 强制开启滚动 */
   overflow-x: hidden;
   /* 隐藏滚动条 - 兼容所有浏览器 */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE/Edge */
 }
+/* Chrome/Safari 隐藏滚动条 */
 .scrollable-card::-webkit-scrollbar {
-  width: 0;
-  height: 0; /* Chrome/Safari */
+  width: 0 !important;
+  height: 0 !important;
+}
+/* 彻底隐藏滚动条轨道和滑块（可选） */
+.scrollable-card::-webkit-scrollbar-track,
+.scrollable-card::-webkit-scrollbar-thumb {
+  background: transparent;
+  display: none;
 }
 
-/* 左侧个人信息卡片（固定+独立滚动） */
+/* 左侧个人信息卡片 - 对称宽度+固定 */
 .profile-card.sticky-card {
-  width: 340px;
+  width: 320px; /* 和右侧宽度一致，保证对称 */
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   position: sticky;
   top: 20px;
-  z-index: 2;
-  transition: all 0.3s ease;
+  align-self: flex-start;
   overflow: hidden;
   flex-shrink: 0;
-  height: calc(100vh - 120px); /* 固定高度 */
+  transition: all 0.3s ease;
 }
 .profile-card-inner {
-  padding: 50px 40px;
+  padding: 30px 20px; /* 调整内边距，保证内容全显示 */
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 25px; /* 缩小内部间距 */
 }
 .profile-card:hover {
   transform: translateY(-5px);
@@ -788,48 +792,48 @@ export default {
   opacity: 1;
 }
 
-/* 头像区域 */
+/* 头像区域 - 调整间距 */
 .avatar-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
+  gap: 10px;
 }
 .avatar {
-  width: 110px;
-  height: 110px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #ff6b8b;
 }
 .profile-name {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
 }
 .profile-desc {
-  font-size: 15px;
+  font-size: 14px;
   color: #ccc;
 }
 .profile-icons {
   display: flex;
-  gap: 20px;
-  margin-top: 10px;
-  font-size: 18px;
+  gap: 15px;
+  margin-top: 5px;
+  font-size: 16px;
 }
 
-/* 个人信息列表 */
+/* 个人信息列表 - 调整间距 */
 .profile-info {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 0 10px;
+  gap: 15px;
+  padding: 0 5px;
 }
 .info-item {
   display: flex;
   justify-content: space-between;
-  font-size: 15px;
+  font-size: 14px;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 5px;
 }
 .info-item .label {
   color: #ccc;
@@ -838,16 +842,16 @@ export default {
   font-weight: 500;
 }
 
-/* 联系按钮 */
+/* 联系按钮 - 调整尺寸 */
 .contact-btn {
-  width: 80%;
-  height: 45px;
+  width: 90%;
+  height: 40px;
   margin: 0 auto;
   background-color: #ff6b8b;
   color: #fff;
   border: none;
-  border-radius: 25px;
-  font-size: 17px;
+  border-radius: 20px;
+  font-size: 16px;
   font-weight: 500;
   cursor: none !important;
   transition: all 0.3s ease;
@@ -876,11 +880,11 @@ export default {
   opacity: 1;
 }
 
-/* 小狗容器 */
+/* 小狗容器 - 保留动画 */
 .dog-container {
   width: 100%;
-  height: 120px;
-  margin-top: 15px;
+  height: 100px;
+  margin-top: 10px;
   text-align: center;
   z-index: 3;
   overflow: visible;
@@ -888,8 +892,8 @@ export default {
 .dog {
   display: inline-block;
   position: relative;
-  width: 90px;
-  height: 90px;
+  width: 80px;
+  height: 80px;
   transition: all 0.1s ease;
   user-select: none;
 }
@@ -902,47 +906,54 @@ export default {
   border-color: transparent;
 }
 .dog-status {
-  font-size: 13px;
+  font-size: 12px;
   color: #f8c687;
-  margin-top: 8px;
+  margin-top: 5px;
   font-family: "Microsoft YaHei", sans-serif;
   letter-spacing: 1px;
   opacity: 0.8;
   transition: all 0.3s ease;
 }
 
-/* 中间主内容区域（独立滚动+无滚动条） */
+/* 中间主内容区域 - 独立滚动 */
 .main-content-inner.scrollable-content {
   flex: 1;
   min-width: 0;
   position: relative;
   z-index: 2;
-  padding: 20px 30px;
-  max-height: calc(100vh - 80px);
+  padding: 20px 20px;
+  max-height: calc(100vh - 120px);
   overflow-y: auto;
   overflow-x: hidden;
-  /* 隐藏滚动条 */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  /* 隐藏滚动条 - 兼容所有浏览器 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
 }
+/* Chrome/Safari 隐藏滚动条 */
 .main-content-inner.scrollable-content::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  width: 0 !important;
+  height: 0 !important;
+}
+/* 彻底隐藏滚动条轨道和滑块（可选） */
+.main-content-inner.scrollable-content::-webkit-scrollbar-track,
+.main-content-inner.scrollable-content::-webkit-scrollbar-thumb {
+  background: transparent;
+  display: none;
 }
 
-/* 欢迎区域 */
+/* 欢迎区域 - 调整尺寸 */
 .welcome-box {
-  margin-bottom: 60px;
+  margin-bottom: 40px;
 }
 .welcome-text h1 {
-  font-size: 90px;
+  font-size: 70px;
   color: #fff;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
   position: relative;
   transition: all 0.5s ease;
 }
 .welcome-text h2 {
-  font-size: 60px;
+  font-size: 45px;
   color: #eee;
   position: relative;
   transition: all 0.5s ease;
@@ -956,19 +967,19 @@ export default {
   transform: translateX(8px);
 }
 
-/* 了解一下按钮 */
+/* 了解一下按钮 - 调整尺寸 */
 .know-more-btn {
-  margin-top: 25px;
-  padding: 10px 25px;
+  margin-top: 20px;
+  padding: 8px 20px;
   background-color: transparent;
   border: 1px solid #fff;
   color: #fff;
-  border-radius: 25px;
+  border-radius: 20px;
   cursor: none !important;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  font-size: 17px;
+  font-size: 16px;
 }
 .know-more-btn:hover {
   background-color: #fff;
@@ -991,20 +1002,20 @@ export default {
   opacity: 1;
 }
 
-/* 统计卡片容器 */
+/* 统计卡片容器 - 调整间距 */
 .stats-container {
   display: flex;
-  gap: 30px;
-  margin-top: 30px;
+  gap: 20px;
+  margin-top: 20px;
   flex-wrap: wrap;
   justify-content: flex-start;
 }
 .stat-card {
-  flex: 1 1 calc(20% - 30px);
-  min-width: 160px;
+  flex: 1 1 calc(20% - 20px);
+  min-width: 140px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 40px 25px;
+  padding: 30px 20px;
   text-align: center;
   transition: all 0.3s ease;
   position: relative;
@@ -1030,53 +1041,53 @@ export default {
   opacity: 1;
 }
 .stat-number {
-  font-size: 40px;
+  font-size: 35px;
   font-weight: bold;
   color: #ff6b8b;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 .stat-desc {
-  font-size: 17px;
+  font-size: 15px;
   color: #ccc;
 }
 
-/* 故事模块容器 */
+/* 故事模块容器 - 保留 */
 .stories-wrapper {
   width: 100%;
 }
 
-/* 故事区域 */
+/* 故事区域 - 调整间距 */
 .story-section {
-  margin-top: 60px;
+  margin-top: 40px;
   width: 100%;
 }
 .section-header {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: bold;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
   position: relative;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
 }
 .section-header::after {
   content: "";
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 120px;
+  width: 100px;
   height: 3px;
   background-color: #ff6b8b;
 }
 .section-num {
   color: #ccc;
-  font-size: 20px;
-  margin-left: 15px;
+  font-size: 18px;
+  margin-left: 10px;
 }
 .story-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 35px;
-  font-size: 17px;
-  line-height: 1.8;
+  padding: 30px;
+  font-size: 16px;
+  line-height: 1.7;
   color: #eee;
   transition: all 0.3s ease;
   position: relative;
@@ -1102,85 +1113,82 @@ export default {
   opacity: 1;
 }
 
-/* 加载提示 */
+/* 加载提示 - 调整尺寸 */
 .loading-tip {
   text-align: center;
-  padding: 40px 0;
-  font-size: 18px;
+  padding: 30px 0;
+  font-size: 16px;
   color: #ff6b8b;
 }
 
-/* 右侧侧边栏（固定+独立滚动） */
+/* 右侧侧边栏 - 和左侧宽度一致，对称布局 */
 .blog-sidebar.sticky-sidebar {
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  top: 20px;
-  z-index: 2;
-  flex-shrink: 0;
-  height: calc(100vh - 120px); /* 固定高度 */
+  width: 320px; /* 和左侧宽度一致 */
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
+  position: sticky;
+  top: 20px;
+  align-self: flex-start;
   overflow: hidden;
+  flex-shrink: 0;
   transition: all 0.3s ease;
 }
 .blog-sidebar:hover {
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
 }
 .sidebar-inner {
-  padding: 35px;
+  padding: 30px 20px; /* 调整内边距，保证内容全显示 */
   display: flex;
   flex-direction: column;
-  gap: 35px;
+  gap: 25px; /* 缩小内部间距 */
 }
 .sidebar-module {
   width: 100%;
   transition: all 0.3s ease;
 }
 .module-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
   color: #ff6b8b;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 107, 139, 0.3);
 }
-/* 最近文章列表 */
+/* 最近文章列表 - 调整间距 */
 .article-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
 }
 .article-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 .article-link {
   color: #b3e5fc;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 14px;
   transition: color 0.3s ease;
 }
 .article-link:hover {
   color: #ff6b8b;
 }
 .article-date {
-  font-size: 13px;
+  font-size: 12px;
   color: #ccc;
 }
-/* 访客量统计 */
+/* 访客量统计 - 调整间距 */
 .visitor-stats {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 .stats-item {
   display: flex;
   justify-content: space-between;
-  font-size: 15px;
+  font-size: 14px;
 }
 .stats-label {
   color: #ccc;
@@ -1188,34 +1196,42 @@ export default {
 .stats-value {
   color: #ffd700;
   font-weight: bold;
-  font-size: 16px;
+  font-size: 15px;
 }
-/* 微信二维码 */
+/* 微信二维码 - 调整尺寸 */
 .wechat-qrcode {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
+  padding: 10px 0;
 }
 .qrcode-img {
   width: 140px;
   height: 140px;
   border-radius: 10px;
-  border: 2px solid #b3e5fc;
+  border: 2px solid #ff6b8b;
+  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2);
+  transition: all 0.3s ease;
+}
+.qrcode-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(255, 107, 139, 0.3);
 }
 .qrcode-tip {
   font-size: 13px;
-  color: #b3e5fc!important;
+  color: #f8c687;
   text-align: center;
-  line-height: 1.8;
+  line-height: 1.7;
+  margin: 0;
 }
 
-/* 底部区域（隐藏） */
+/* 底部区域（隐藏） - 保留 */
 .blog-footer {
   display: none;
 }
 
-/* 回到顶部按钮 */
+/* 回到顶部按钮 - 保留 */
 .back-to-top {
   position: fixed;
   right: 40px;
@@ -1241,35 +1257,7 @@ export default {
   box-shadow: 0 6px 16px rgba(255, 107, 139, 0.6);
 }
 
-/* 微信二维码样式优化 */
-.wechat-qrcode {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  padding: 15px 0;
-}
-.qrcode-img {
-  width: 160px;
-  height: 160px;
-  border-radius: 10px;
-  border: 2px solid #ff6b8b;
-  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2);
-  transition: all 0.3s ease;
-}
-.qrcode-img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 12px rgba(255, 107, 139, 0.3);
-}
-.qrcode-tip {
-  font-size: 14px;
-  color: #f8c687;
-  text-align: center;
-  line-height: 1.8;
-  margin: 0;
-}
-
-/* 响应式适配 */
+/* 响应式适配 - 保留 */
 @media (max-width: 1800px) {
   .bg-container {
     max-width: 95%;
@@ -1277,24 +1265,27 @@ export default {
 }
 @media (max-width: 1600px) {
   .stat-card {
-    flex: 1 1 calc(25% - 30px);
+    flex: 1 1 calc(25% - 20px);
   }
 }
 @media (max-width: 1400px) {
   .bg-container {
-    gap: 40px;
-    padding: 0 40px;
+    gap: 20px;
+    padding: 0 20px;
   }
   .left-middle-wrapper {
-    gap: 40px;
+    gap: 20px;
   }
 }
 @media (max-width: 1200px) {
   .stat-card {
-    flex: 1 1 calc(33.33% - 30px);
+    flex: 1 1 calc(33.33% - 20px);
   }
   .blog-sidebar.sticky-sidebar {
-    width: 300px;
+    width: 280px;
+  }
+  .profile-card.sticky-card {
+    width: 280px;
   }
 }
 @media (max-width: 992px) {
@@ -1329,10 +1320,10 @@ export default {
     margin: 0 auto;
   }
   .welcome-text h1 {
-    font-size: 70px;
+    font-size: 50px;
   }
   .welcome-text h2 {
-    font-size: 50px;
+    font-size: 35px;
   }
 }
 @media (max-width: 768px) {
@@ -1340,10 +1331,10 @@ export default {
     flex: 1 1 100%;
   }
   .welcome-text h1 {
-    font-size: 50px;
+    font-size: 40px;
   }
   .welcome-text h2 {
-    font-size: 35px;
+    font-size: 28px;
   }
   .nav-container {
     padding: 0 25px;
@@ -1369,10 +1360,10 @@ export default {
     font-size: 14px;
   }
   .welcome-text h1 {
-    font-size: 40px;
+    font-size: 30px;
   }
   .welcome-text h2 {
-    font-size: 28px;
+    font-size: 22px;
   }
   .back-to-top {
     right: 20px;
