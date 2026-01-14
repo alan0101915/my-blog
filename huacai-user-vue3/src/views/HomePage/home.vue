@@ -17,6 +17,8 @@
           <a href="#" class="nav-item">经验</a>
           <a href="#" class="nav-item">联系</a>
           <a href="#" class="nav-item">博客</a>
+          <!-- 新增：技能导航项 -->
+          <a href="#" class="nav-item" @click.prevent="toSkillPage">技能</a>
           <a href="#" class="nav-item">其他</a>
           <span class="theme-toggle">●</span>
         </div>
@@ -98,9 +100,9 @@
                 <div class="stat-number">敬请期待</div>
                 <div class="stat-desc">我的博客系统</div>
               </div>
-              <div class="stat-card">
+              <div class="stat-card" @click="toSkillPage">
                 <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">我的简历</div>
+                <div class="stat-desc">我的技能</div>
               </div>
               <div class="stat-card">
                 <div class="stat-number">敬请期待</div>
@@ -110,7 +112,8 @@
                 <div class="stat-number">敬请期待</div>
                 <div class="stat-desc">前端技能</div>
               </div>
-              <div class="stat-card">
+              <!-- 修改：后端技能卡片添加跳转 -->
+              <div class="stat-card" @click="toSkillPage">
                 <div class="stat-number">敬请期待</div>
                 <div class="stat-desc">后端技能</div>
               </div>
@@ -169,9 +172,9 @@
             <h3 class="module-title">微信交流</h3>
             <div class="wechat-qrcode">
               <img src="../../assets/images/wechat-qrcode.jpg"
-                  alt="微信二维码"
-                  onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
-                  class="qrcode-img"
+                   alt="微信二维码"
+                   onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
+                   class="qrcode-img"
               >
               <p class="qrcode-tip">扫码添加博主微信<br>备注：技术交流</p>
             </div>
@@ -217,6 +220,15 @@ export default {
       router.push({ name: 'BlogList' }).catch(err => {
         if (!err.message.includes('Avoided redundant navigation')) {
           console.error('跳转博客失败:', err)
+        }
+      })
+    }
+
+    // 新增：跳转技能页面逻辑
+    const toSkillPage = () => {
+      router.push({ name: 'skillPage' }).catch(err => {
+        if (!err.message.includes('Avoided redundant navigation')) {
+          console.error('跳转技能页面失败:', err)
         }
       })
     }
@@ -383,6 +395,7 @@ export default {
     return {
       snowCanvas,
       tomyblog,
+      toSkillPage, // 导出跳转技能页面方法
       boneElement,
       dog,
       dogStatus
@@ -392,6 +405,7 @@ export default {
 </script>
 
 <style scoped>
+/* 原有样式保持不变，无需修改 */
 /* 全局样式重置 */
 * {
   margin: 0;
@@ -786,6 +800,7 @@ export default {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  cursor: none !important; /* 保证鼠标样式统一 */
 }
 .stat-card:hover {
   transform: scale(1.05);
@@ -1123,5 +1138,4 @@ export default {
   line-height: 1.5;
   margin: 0;
 }
-
 </style>
