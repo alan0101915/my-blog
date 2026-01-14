@@ -129,54 +129,57 @@
 
         <!-- 右侧侧边栏（强制贴最右） -->
         <div class="blog-sidebar">
-          <!-- 1. 最近更新文章 -->
-          <div class="sidebar-module">
-            <h3 class="module-title">最近更新</h3>
-            <ul class="article-list">
-              <li class="article-item">
-                <a href="#" class="article-link">Vue3组合式API实战教程</a>
-                <span class="article-date">2026-01-10</span>
-              </li>
-              <li class="article-item">
-                <a href="#" class="article-link">JavaScript异步编程全解析</a>
-                <span class="article-date">2026-01-05</span>
-              </li>
-              <li class="article-item">
-                <a href="#" class="article-link">前端性能优化实战技巧</a>
-                <span class="article-date">2026-01-01</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- 2. 访客量统计 -->
-          <div class="sidebar-module">
-            <h3 class="module-title">博客数据</h3>
-            <div class="visitor-stats">
-              <div class="stats-item">
-                <span class="stats-label">总访客量：</span>
-                <span class="stats-value">12580</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-label">今日访客：</span>
-                <span class="stats-value">89</span>
-              </div>
-              <div class="stats-item">
-                <span class="stats-label">文章总数：</span>
-                <span class="stats-value">28</span>
+          <!-- 新增：右侧大卡片容器（和左侧样式一致） -->
+          <div class="right-profile-card">
+            <!-- 1. 博客数据（调整到上方） -->
+            <div class="sidebar-module">
+              <h3 class="module-title">博客数据</h3>
+              <div class="visitor-stats">
+                <div class="stats-item">
+                  <span class="stats-label">总访客量：</span>
+                  <span class="stats-value">12580</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">今日访客：</span>
+                  <span class="stats-value">89</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">文章总数：</span>
+                  <span class="stats-value">28</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- 3. 微信二维码 -->
-          <div class="sidebar-module">
-            <h3 class="module-title">微信交流</h3>
-            <div class="wechat-qrcode">
-              <img src="../../assets/images/wechat-qrcode.jpg"
-                   alt="微信二维码"
-                   onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
-                   class="qrcode-img"
-              >
-              <p class="qrcode-tip">扫码添加博主微信<br>备注：技术交流</p>
+            <!-- 2. 最近更新（调整到下方） -->
+            <div class="sidebar-module">
+              <h3 class="module-title">最近更新</h3>
+              <ul class="article-list">
+                <li class="article-item">
+                  <a href="#" class="article-link">Vue3组合式API实战教程</a>
+                  <span class="article-date">2026-01-10</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">JavaScript异步编程全解析</a>
+                  <span class="article-date">2026-01-05</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">前端性能优化实战技巧</a>
+                  <span class="article-date">2026-01-01</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 3. 微信二维码 -->
+            <div class="sidebar-module">
+              <h3 class="module-title">微信交流</h3>
+              <div class="wechat-qrcode">
+                <img src="../../assets/images/wechat-qrcode.jpg"
+                     alt="微信二维码"
+                     onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
+                     class="qrcode-img"
+                >
+                <p class="qrcode-tip">扫码添加博主微信<br>备注：技术交流</p>
+              </div>
             </div>
           </div>
         </div>
@@ -897,19 +900,64 @@ export default {
   z-index: 2;
   /* 核心：手动调整右侧偏移，精准匹配你想要的位置 */
   margin-left: auto; /* 让侧边栏靠右侧 */
-  transform: translateX(300px); /* 微调向右的偏移量，可根据实际情况修改 */
-  margin-top: -850px;
-
+  transform: translateX(350px); /* 微调向右的偏移量，可根据实际情况修改 */
+  margin-top: -780px;
 }
-.sidebar-module {
+
+/* 新增：右侧大卡片容器（和左侧样式完全一致） */
+.right-profile-card {
+  width: 320px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 20px;
+  padding: 50px 30px; /* 和左侧内边距一致 */
+  position: relative;
+  z-index: 2;
   transition: all 0.3s ease;
+  overflow: hidden;
 }
+
+/* 右侧大卡片hover效果（和左侧一致） */
+.right-profile-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
+}
+
+.right-profile-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.right-profile-card:hover::after {
+  opacity: 1;
+}
+
+/* 右侧子模块调整（仅调整间距，保留原有样式） */
+.sidebar-module {
+  background-color: transparent; /* 取消子模块原有背景，继承大卡片背景 */
+  border-radius: 0; /* 取消子模块圆角 */
+  padding: 0; /* 取消子模块内边距，由大卡片统一控制 */
+  transition: all 0.3s ease;
+  margin-bottom: 55px; /* 子模块之间的间距 */
+  width: 100%; /* 子模块占满大卡片宽度 */
+}
+
+/* 最后一个子模块取消底部间距 */
+.sidebar-module:last-child {
+  margin-bottom: 0;
+}
+
+/* 子模块hover效果优化 */
 .sidebar-module:hover {
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
+  box-shadow: none; /* 取消子模块单独的阴影，由大卡片统一展示 */
 }
+
 .module-title {
   font-size: 18px;
   font-weight: bold;
@@ -1079,6 +1127,12 @@ export default {
     position: static;
     width: 100%;
     margin-top: 20px;
+    transform: translateX(0);
+  }
+  .right-profile-card {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
   }
   .stats-container {
     flex-direction: column;
