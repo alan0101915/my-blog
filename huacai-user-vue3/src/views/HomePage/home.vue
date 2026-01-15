@@ -15,7 +15,7 @@
           <a href="#" class="nav-item active">主页</a>
           <a href="#" class="nav-item">项目</a>
           <a href="#" class="nav-item">经验</a>
-          <a href="#" class="nav-item">联系</a>
+          <a href="#" class="nav-item" @click.prevent="toggleQrModal">联系</a>
           <a href="#" class="nav-item">博客</a>
           <a href="#" class="nav-item" @click.prevent="toSkillPage">技能</a>
           <a href="#" class="nav-item">其他</a>
@@ -71,7 +71,7 @@
                 <!-- 新增测试内容，用于展示左侧滚动效果 -->
                 <div class="info-item">
                   <span class="label">个人标签</span>
-                  <span class="value">Vue3、React、Node.js、Python</span>
+                  <span class="value">Vue3、React、Node.js</span>
                 </div>
                 <div class="info-item">
                   <span class="label">兴趣爱好</span>
@@ -83,11 +83,12 @@
                 </div>
                 <div class="info-item">
                   <span class="label">个人格言</span>
-                  <span class="value">道阻且长，行则将至；行而不辍，未来可期</span>
+                  <span class="value">道阻且长，行则将至</span>
                 </div>
               </div>
 
-              <button class="contact-btn">联系我</button>
+              <!-- 联系我按钮 - 添加点击事件 -->
+              <button class="contact-btn" @click="toggleQrModal">联系我</button>
 
               <!-- 小狗容器 -->
               <div class="dog-container">
@@ -120,7 +121,7 @@
               </div>
               <div class="stat-card" @click="toSkillPage">
                 <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">我的技能</div>
+                <div class="stat-desc">我的技术栈</div>
               </div>
               <div class="stat-card">
                 <div class="stat-number">敬请期待</div>
@@ -136,24 +137,14 @@
               </div>
             </div>
 
-            <!-- 我的故事模块（循环渲染 + 无限加载） -->
-            <div
-                class="stories-wrapper"
-                ref="storiesWrapper"
-            >
-              <div
-                  class="story-section"
-                  v-for="(story, index) in storiesList"
-                  :key="index"
-              >
-                <div class="section-header">我的故事 <span class="section-num">从入门到入土 {{ index + 1 }}</span></div>
+            <!-- 我的故事模块（只保留1个内容，去掉无限加载） -->
+            <div class="stories-wrapper">
+              <div class="story-section">
+                <div class="section-header">我的故事 <span class="section-num">从入门到入土 1</span></div>
                 <div class="story-card">
                   <p>In the quiet embrace of dawn, the world unfolds in soft hues of pink and gold, as sunlight filters through the delicate leaves of ancient oak trees. A gentle breeze carries the sweet scent of blooming jasmine, weaving through the narrow cobblestone streets lined with cozy cottages, each adorned with vibrant flower boxes overflowing with marigolds and lavender. Birds chirp melodiously from hidden perches, their songs blending with the distant murmur of a flowing stream that meanders through the lush green meadow nearby. A lone butterfly, with wings painted in shades of orange and black, flutters lazily from one blossom to another, savoring the nectar of the early morning blooms. People begin to stir, opening their windows to greet the new day, their voices light and cheerful as they exchange warm greetings with passing neighbors. This peaceful moment, captured in the quiet beauty of the morning, feels like a precious gift, a fleeting reminder of the simple joys that make life truly meaningful.</p>
                 </div>
               </div>
-
-              <!-- 加载提示 -->
-              <div class="loading-tip" v-if="isLoading">加载中...</div>
             </div>
           </div>
         </div>
@@ -161,7 +152,53 @@
         <!-- 右侧侧边栏（固定+独立滚动） -->
         <div class="blog-sidebar sticky-sidebar">
           <div class="sidebar-inner scrollable-card">
-            <!-- 1. 最近更新文章 -->
+            <!-- 1. 博客数据（第一位） -->
+            <div class="sidebar-module">
+              <h3 class="module-title">博客数据</h3>
+              <div class="visitor-stats">
+                <div class="stats-item">
+                  <span class="stats-label">总访客量：</span>
+                  <span class="stats-value">12580</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">今日访客：</span>
+                  <span class="stats-value">89</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">文章总数：</span>
+                  <span class="stats-value">28</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">总阅读量：</span>
+                  <span class="stats-value">56890</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 技术导航（第二位） -->
+            <div class="sidebar-module">
+              <h3 class="module-title">技术导航</h3>
+              <ul class="article-list">
+                <li class="article-item">
+                  <a href="#" class="article-link">Vue官方文档</a>
+                  <span class="article-date">常用</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">React官方文档</a>
+                  <span class="article-date">常用</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">GitHub</a>
+                  <span class="article-date">每日访问</span>
+                </li>
+                <li class="article-item">
+                  <a href="#" class="article-link">掘金</a>
+                  <span class="article-date">每日访问</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 3. 最近更新文章（第三位） -->
             <div class="sidebar-module">
               <h3 class="module-title">最近更新</h3>
               <ul class="article-list">
@@ -185,86 +222,6 @@
                   <a href="#" class="article-link">Node.js中间件开发实战</a>
                   <span class="article-date">2025-12-20</span>
                 </li>
-                <li class="article-item">
-                  <a href="#" class="article-link">CSS Grid布局完全指南</a>
-                  <span class="article-date">2025-12-15</span>
-                </li>
-              </ul>
-            </div>
-
-            <!-- 2. 访客量统计 -->
-            <div class="sidebar-module">
-              <h3 class="module-title">博客数据</h3>
-              <div class="visitor-stats">
-                <div class="stats-item">
-                  <span class="stats-label">总访客量：</span>
-                  <span class="stats-value">12580</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">今日访客：</span>
-                  <span class="stats-value">89</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">文章总数：</span>
-                  <span class="stats-value">28</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">总阅读量：</span>
-                  <span class="stats-value">56890</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">点赞总数：</span>
-                  <span class="stats-value">2350</span>
-                </div>
-                <div class="stats-item">
-                  <span class="stats-label">评论总数：</span>
-                  <span class="stats-value">896</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. 微信二维码 -->
-            <div class="sidebar-module">
-              <h3 class="module-title">微信交流</h3>
-              <div class="wechat-qrcode">
-                <img
-                    src="../../assets/images/wechat-qrcode.jpg"
-                    alt="微信二维码"
-                    onerror="this.src='https://via.placeholder.com/120/ffffff/0a1929?text=微信二维码'"
-                    class="qrcode-img"
-                >
-                <p class="qrcode-tip">扫码添加博主微信<br>备注：技术交流</p>
-              </div>
-            </div>
-
-            <!-- 新增测试内容，用于展示右侧滚动效果 -->
-            <div class="sidebar-module">
-              <h3 class="module-title">技术导航</h3>
-              <ul class="article-list">
-                <li class="article-item">
-                  <a href="#" class="article-link">MDN Web文档</a>
-                  <span class="article-date">常用</span>
-                </li>
-                <li class="article-item">
-                  <a href="#" class="article-link">Vue官方文档</a>
-                  <span class="article-date">常用</span>
-                </li>
-                <li class="article-item">
-                  <a href="#" class="article-link">React官方文档</a>
-                  <span class="article-date">常用</span>
-                </li>
-                <li class="article-item">
-                  <a href="#" class="article-link">GitHub</a>
-                  <span class="article-date">每日访问</span>
-                </li>
-                <li class="article-item">
-                  <a href="#" class="article-link">掘金</a>
-                  <span class="article-date">每日访问</span>
-                </li>
-                <li class="article-item">
-                  <a href="#" class="article-link">LeetCode</a>
-                  <span class="article-date">每日刷题</span>
-                </li>
               </ul>
             </div>
           </div>
@@ -272,26 +229,53 @@
       </div>
     </main>
 
-    <!-- 底部区域（隐藏） -->
-    <footer class="blog-footer">
-      <div class="footer-info">
-        <p class="update-time">最后更新：2026-01-10</p>
+    <!-- 统一风格的底部栏 -->
+    <footer class="custom-footer">
+      <div class="footer-top">
+        <!-- 最后更新（带悬停高亮） -->
+        <div class="update-container">
+          <i class="update-icon">📅</i>
+          <span class="update-time">最后更新: 2026-01-10</span>
+        </div>
+        <!-- 社交链接（带图标旋转+文字上移） -->
         <div class="social-links">
-          <a href="https://github.com/你的用户名" target="_blank" class="social-link github">
-            GitHub：@gaoyuxuan
+          <a href="https://github.com/gaoyuxuan" target="_blank" class="social-link">
+            <i class="social-icon">⛄</i>
+            <span class="social-text">GitHub: @gaoyuxuan</span>
           </a>
-          <a href="https://gitee.com/你的用户名" target="_blank" class="social-link gitee">
-            Gitee：@gaoyuxuan
+          <a href="https://gitee.com/gaoyuxuan" target="_blank" class="social-link">
+            <i class="social-icon">🎿</i>
+            <span class="social-text">Gitee: @gaoyuxuan</span>
           </a>
         </div>
       </div>
-      <p class="copyright">© 2026 高宇轩的技术博客 | 保留所有权利</p>
+      <!-- 版权信息（带渐变色动画） -->
+      <div class="footer-bottom">
+        <p class="copyright-text">© 2026 高宇轩的技术博客 | 保留所有权利</p>
+      </div>
     </footer>
 
-    <!-- 回到顶部按钮 -->
-    <button id="backToTop" class="back-to-top" @click="backToTop">
-      ↑ 回到顶部
-    </button>
+    <!-- 微信二维码弹窗 -->
+    <div class="qr-modal-mask" v-if="showQrModal" @click="closeQrModal">
+      <div class="qr-modal-content" @click.stop>
+        <button class="qr-modal-close" @click="closeQrModal">×</button>
+        <div class="qr-modal-header">
+          <h3>扫码添加我的微信</h3>
+          <p>备注：技术交流，我会尽快通过~</p>
+        </div>
+        <div class="qr-modal-body">
+          <img
+              src="../../assets/images/wechat-qrcode.jpg"
+              alt="微信二维码"
+              class="qr-modal-img"
+              onerror="this.src='https://via.placeholder.com/200/ffffff/0a1929?text=微信二维码'"
+          >
+        </div>
+        <div class="qr-modal-footer">
+          <p>也可以通过邮箱联系我：3379435334@qq.com</p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -340,12 +324,25 @@ export default {
     const snowCanvas = ref(null)
     let snowEffectInstance = null // 声明雪花特效实例
 
-    // 我的故事列表（初始5个）
-    const storiesList = ref(Array(5).fill({}))
-    // 加载状态
-    const isLoading = ref(false)
-    // 滚动监听标识
-    let scrollListener = null
+    // 微信二维码弹窗状态
+    const showQrModal = ref(false)
+
+    // 切换二维码弹窗显示/隐藏
+    const toggleQrModal = () => {
+      showQrModal.value = !showQrModal.value
+      // 弹窗显示时禁止页面滚动，隐藏时恢复
+      if (showQrModal.value) {
+        document.body.style.overflow = 'hidden'
+      } else {
+        document.body.style.overflow = ''
+      }
+    }
+
+    // 关闭二维码弹窗
+    const closeQrModal = () => {
+      showQrModal.value = false
+      document.body.style.overflow = ''
+    }
 
     // 小狗待机动画集合
     const dogIdleAnims = [
@@ -438,48 +435,6 @@ export default {
       mouseY = e.clientY
     }
 
-    // 加载更多故事
-    const loadMoreStories = async () => {
-      if (isLoading.value) return
-
-      isLoading.value = true
-      // 模拟接口请求延迟
-      await new Promise(resolve => setTimeout(resolve, 1000))
-
-      // 每次加载3个新的故事模块
-      storiesList.value = [...storiesList.value, ...Array(3).fill({})]
-      isLoading.value = false
-    }
-
-    // 滚动监听：监听中间区域的滚动（实现无限加载）
-    const handleScroll = (e) => {
-      const scrollTop = e.target.scrollTop
-      const scrollHeight = e.target.scrollHeight
-      const clientHeight = e.target.clientHeight
-
-      // 距离中间区域底部200px时加载更多
-      if (scrollHeight - (scrollTop + clientHeight) < 200 && !isLoading.value) {
-        loadMoreStories()
-      }
-    }
-
-    // 回到顶部
-    const backToTop = () => {
-      // 回到中间区域的顶部
-      const scrollableContent = document.querySelector('.scrollable-content')
-      if (scrollableContent) {
-        scrollableContent.scrollTo({
-          top: 0,
-          behavior: 'smooth'
-        })
-      }
-      // 可选：同时回到左右区域顶部
-      const leftScroll = document.querySelector('.profile-card .scrollable-card')
-      const rightScroll = document.querySelector('.blog-sidebar .scrollable-card')
-      if (leftScroll) leftScroll.scrollTo(0, 0)
-      if (rightScroll) rightScroll.scrollTo(0, 0)
-    }
-
     // 挂载生命周期
     onMounted(() => {
       // 初始化雪花特效（启用）
@@ -506,19 +461,6 @@ export default {
 
       // 监听鼠标移动
       window.addEventListener('mousemove', handleMouseMove, { passive: true })
-
-      // 监听中间区域的滚动（实现无限加载）
-      const scrollableContent = document.querySelector('.scrollable-content')
-      if (scrollableContent) {
-        scrollListener = handleScroll
-        scrollableContent.addEventListener('scroll', scrollListener, { passive: true })
-      }
-
-      // 回到顶部按钮逻辑
-      const backToTopBtn = document.getElementById('backToTop')
-      if (backToTopBtn) { // 增加判空，避免元素不存在时报错
-        backToTopBtn.addEventListener('click', backToTop)
-      }
     })
 
     // 卸载生命周期
@@ -536,38 +478,15 @@ export default {
       // 移除事件监听
       window.removeEventListener('mousemove', handleMouseMove)
 
-      // 移除中间区域的滚动监听
-      const scrollableContent = document.querySelector('.scrollable-content')
-      if (scrollableContent && scrollListener) {
-        scrollableContent.removeEventListener('scroll', scrollListener)
-      }
-
       if (dog.value) {
         dog.value.removeEventListener('mouseenter', handleDogHover)
         dog.value.removeEventListener('click', handleDogClick)
       }
-
-      // 移除回到顶部监听
-      const backToTopBtn = document.getElementById('backToTop')
-      if (backToTopBtn) {
-        backToTopBtn.removeEventListener('click', backToTop)
-      }
     })
 
     // 组件激活/失活时处理滚动监听
-    onActivated(() => {
-      const scrollableContent = document.querySelector('.scrollable-content')
-      if (scrollableContent && scrollListener) {
-        scrollableContent.addEventListener('scroll', scrollListener, { passive: true })
-      }
-    })
-
-    onDeactivated(() => {
-      const scrollableContent = document.querySelector('.scrollable-content')
-      if (scrollableContent && scrollListener) {
-        scrollableContent.removeEventListener('scroll', scrollListener)
-      }
-    })
+    onActivated(() => {})
+    onDeactivated(() => {})
 
     return {
       snowCanvas,
@@ -576,9 +495,9 @@ export default {
       boneElement,
       dog,
       dogStatus,
-      storiesList,
-      isLoading,
-      backToTop
+      showQrModal,
+      toggleQrModal,
+      closeQrModal
     }
   }
 }
@@ -591,7 +510,7 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
-  cursor: none !important;
+  cursor: none !important; /* 全局雪花鼠标 */
 }
 
 /* 页面容器 - 恢复正常尺寸 */
@@ -604,14 +523,14 @@ export default {
   overflow-x: hidden;
 }
 
-/* 雪花鼠标样式 - 保留 */
+/* 雪花鼠标样式 - 提高z-index */
 .snow-cursor {
   position: fixed;
   top: 0;
   left: 0;
   font-size: 24px;
   pointer-events: none;
-  z-index: 999999;
+  z-index: 1000000; /* 改为比弹窗更高的层级 */
   transform: translateZ(0);
   backface-visibility: hidden;
   will-change: transform;
@@ -660,23 +579,23 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 40px;
-  max-width: 1800px;
+  padding: 0 20px; /* 缩小导航栏内边距 */
+  max-width: 1400px; /* 缩小导航栏最大宽度 */
 }
 .nav-left {
-  font-size: 20px;
+  font-size: 18px; /* 缩小导航栏左侧文字 */
   font-weight: bold;
   color: #fff;
 }
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 35px;
+  gap: 25px; /* 缩小导航栏右侧间距 */
 }
 .nav-item {
   color: #ccc;
   text-decoration: none;
-  font-size: 16px;
+  font-size: 14px; /* 缩小导航栏选项文字 */
   transition: color 0.3s;
 }
 .nav-item.active {
@@ -691,13 +610,13 @@ export default {
   color: #ffd700;
 }
 
-/* 主内容区域 - 修复布局 */
+/* 主内容区域 - 调整尺寸和底部内边距 */
 .main-content {
   padding-top: 80px;
   width: 100%;
-  max-width: 1800px;
+  max-width: 1600px; /* 缩小主内容最大宽度 */
   margin: 0 auto;
-  padding-bottom: 50px;
+  padding-bottom: 80px; /* 增加底部内边距，给底部栏留出空间 */
   position: relative;
   z-index: 1;
 }
@@ -706,9 +625,9 @@ export default {
 .bg-container {
   width: 100%;
   display: flex;
-  gap: 30px; /* 缩小间距，保证对称 */
-  justify-content: center;
-  padding: 20px 20px; /* 增加内边距 */
+  gap: 25px; /* 缩小列间距 */
+  justify-content:space-between;
+  padding: 15px 10px; /* 缩小内边距 */
   position: relative;
   background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
   background-size: cover;
@@ -728,7 +647,7 @@ export default {
 /* 左中容器 - 左栏+中栏组合 */
 .left-middle-wrapper {
   display: flex;
-  gap: 30px;
+  gap: 20px; /* 缩小左中容器间距 */
   flex: 1;
   min-width: 0;
 }
@@ -755,9 +674,9 @@ export default {
   display: none;
 }
 
-/* 左侧个人信息卡片 - 对称宽度+固定 */
+/* 左侧个人信息卡片 - 缩小宽度 */
 .profile-card.sticky-card {
-  width: 320px; /* 和右侧宽度一致，保证对称 */
+  width: 280px; /* 缩小左侧卡片宽度 */
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   position: sticky;
@@ -766,12 +685,13 @@ export default {
   overflow: hidden;
   flex-shrink: 0;
   transition: all 0.3s ease;
+  margin-right: 50px;
 }
 .profile-card-inner {
-  padding: 30px 20px; /* 调整内边距，保证内容全显示 */
+  padding: 5px 10px; /* 缩小左侧卡片内边距 */
   display: flex;
   flex-direction: column;
-  gap: 25px; /* 缩小内部间距 */
+  gap: 40px; /* 缩小左侧卡片内部间距 */
 }
 .profile-card:hover {
   transform: translateY(-5px);
@@ -792,46 +712,46 @@ export default {
   opacity: 1;
 }
 
-/* 头像区域 - 调整间距 */
+/* 头像区域 - 缩小尺寸 */
 .avatar-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .avatar {
-  width: 90px;
-  height: 90px;
+  width: 80px; /* 缩小头像尺寸 */
+  height: 80px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #ff6b8b;
 }
 .profile-name {
-  font-size: 18px;
+  font-size: 16px; /* 缩小姓名文字 */
   font-weight: bold;
 }
 .profile-desc {
-  font-size: 14px;
+  font-size: 13px; /* 缩小描述文字 */
   color: #ccc;
 }
 .profile-icons {
   display: flex;
-  gap: 15px;
+  gap: 12px;
   margin-top: 5px;
-  font-size: 16px;
+  font-size: 14px;
 }
 
-/* 个人信息列表 - 调整间距 */
+/* 个人信息列表 - 缩小间距 */
 .profile-info {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
   padding: 0 5px;
 }
 .info-item {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 13px; /* 缩小信息文字 */
   flex-wrap: wrap;
   gap: 5px;
 }
@@ -842,16 +762,16 @@ export default {
   font-weight: 500;
 }
 
-/* 联系按钮 - 调整尺寸 */
+/* 联系按钮 - 缩小尺寸 */
 .contact-btn {
   width: 90%;
-  height: 40px;
+  height: 36px; /* 缩小按钮高度 */
   margin: 0 auto;
   background-color: #ff6b8b;
   color: #fff;
   border: none;
   border-radius: 20px;
-  font-size: 16px;
+  font-size: 14px; /* 缩小按钮文字 */
   font-weight: 500;
   cursor: none !important;
   transition: all 0.3s ease;
@@ -880,10 +800,10 @@ export default {
   opacity: 1;
 }
 
-/* 小狗容器 - 保留动画 */
+/* 小狗容器 - 缩小尺寸 */
 .dog-container {
   width: 100%;
-  height: 100px;
+  height: 90px; /* 缩小小狗容器高度 */
   margin-top: 10px;
   text-align: center;
   z-index: 3;
@@ -892,8 +812,8 @@ export default {
 .dog {
   display: inline-block;
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 70px; /* 缩小小狗图片尺寸 */
+  height: 70px;
   transition: all 0.1s ease;
   user-select: none;
 }
@@ -906,7 +826,7 @@ export default {
   border-color: transparent;
 }
 .dog-status {
-  font-size: 12px;
+  font-size: 11px; /* 缩小小狗状态文字 */
   color: #f8c687;
   margin-top: 5px;
   font-family: "Microsoft YaHei", sans-serif;
@@ -921,7 +841,7 @@ export default {
   min-width: 0;
   position: relative;
   z-index: 2;
-  padding: 20px 20px;
+  padding: 15px 15px; /* 缩小中间内容内边距 */
   max-height: calc(100vh - 120px);
   overflow-y: auto;
   overflow-x: hidden;
@@ -941,19 +861,19 @@ export default {
   display: none;
 }
 
-/* 欢迎区域 - 调整尺寸 */
+/* 欢迎区域 - 缩小尺寸 */
 .welcome-box {
-  margin-bottom: 40px;
+  margin-bottom: 30px;
 }
 .welcome-text h1 {
-  font-size: 70px;
+  font-size: 60px; /* 缩小欢迎文字 */
   color: #fff;
   margin-bottom: 10px;
   position: relative;
   transition: all 0.5s ease;
 }
 .welcome-text h2 {
-  font-size: 45px;
+  font-size: 38px; /* 缩小欢迎文字 */
   color: #eee;
   position: relative;
   transition: all 0.5s ease;
@@ -967,10 +887,10 @@ export default {
   transform: translateX(8px);
 }
 
-/* 了解一下按钮 - 调整尺寸 */
+/* 了解一下按钮 - 缩小尺寸 */
 .know-more-btn {
   margin-top: 20px;
-  padding: 8px 20px;
+  padding: 7px 18px; /* 缩小按钮内边距 */
   background-color: transparent;
   border: 1px solid #fff;
   color: #fff;
@@ -979,7 +899,7 @@ export default {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 14px; /* 缩小按钮文字 */
 }
 .know-more-btn:hover {
   background-color: #fff;
@@ -1002,20 +922,20 @@ export default {
   opacity: 1;
 }
 
-/* 统计卡片容器 - 调整间距 */
+/* 统计卡片容器 - 缩小间距 */
 .stats-container {
   display: flex;
-  gap: 20px;
+  gap: 15px;
   margin-top: 20px;
   flex-wrap: wrap;
   justify-content: flex-start;
 }
 .stat-card {
-  flex: 1 1 calc(20% - 20px);
-  min-width: 140px;
+  flex: 1 1 calc(20% - 15px);
+  min-width: 120px; /* 缩小统计卡片最小宽度 */
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 30px 20px;
+  padding: 20px 15px; /* 缩小统计卡片内边距 */
   text-align: center;
   transition: all 0.3s ease;
   position: relative;
@@ -1041,13 +961,13 @@ export default {
   opacity: 1;
 }
 .stat-number {
-  font-size: 35px;
+  font-size: 28px; /* 缩小统计数字 */
   font-weight: bold;
   color: #ff6b8b;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .stat-desc {
-  font-size: 15px;
+  font-size: 13px; /* 缩小统计描述 */
   color: #ccc;
 }
 
@@ -1056,15 +976,15 @@ export default {
   width: 100%;
 }
 
-/* 故事区域 - 调整间距 */
+/* 故事区域 - 缩小间距 */
 .story-section {
-  margin-top: 40px;
+  margin-top: 30px;
   width: 100%;
 }
 .section-header {
-  font-size: 24px;
+  font-size: 20px; /* 缩小故事标题 */
   font-weight: bold;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   position: relative;
   padding-bottom: 6px;
 }
@@ -1073,20 +993,20 @@ export default {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 100px;
+  width: 80px; /* 缩小下划线长度 */
   height: 3px;
   background-color: #ff6b8b;
 }
 .section-num {
   color: #ccc;
-  font-size: 18px;
+  font-size: 16px; /* 缩小故事序号 */
   margin-left: 10px;
 }
 .story-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
-  padding: 30px;
-  font-size: 16px;
+  padding: 20px; /* 缩小故事卡片内边距 */
+  font-size: 14px; /* 缩小故事文字 */
   line-height: 1.7;
   color: #eee;
   transition: all 0.3s ease;
@@ -1113,17 +1033,9 @@ export default {
   opacity: 1;
 }
 
-/* 加载提示 - 调整尺寸 */
-.loading-tip {
-  text-align: center;
-  padding: 30px 0;
-  font-size: 16px;
-  color: #ff6b8b;
-}
-
-/* 右侧侧边栏 - 和左侧宽度一致，对称布局 */
+/* 右侧侧边栏 - 缩小宽度 */
 .blog-sidebar.sticky-sidebar {
-  width: 320px; /* 和左侧宽度一致 */
+  width: 280px; /* 缩小右侧侧边栏宽度 */
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   position: sticky;
@@ -1132,34 +1044,35 @@ export default {
   overflow: hidden;
   flex-shrink: 0;
   transition: all 0.3s ease;
+  margin-left: 50px; /* 🔴 新增这一行，让右侧侧边栏自动向右靠 */
 }
 .blog-sidebar:hover {
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
 }
 .sidebar-inner {
-  padding: 30px 20px; /* 调整内边距，保证内容全显示 */
+  padding: 20px 15px; /* 缩小侧边栏内边距 */
   display: flex;
   flex-direction: column;
-  gap: 25px; /* 缩小内部间距 */
+  gap: 20px; /* 缩小侧边栏内部间距 */
 }
 .sidebar-module {
   width: 100%;
   transition: all 0.3s ease;
 }
 .module-title {
-  font-size: 18px;
+  font-size: 16px; /* 缩小模块标题 */
   font-weight: bold;
   color: #ff6b8b;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 107, 139, 0.3);
 }
-/* 最近文章列表 - 调整间距 */
+/* 最近文章列表 - 缩小间距 */
 .article-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
 }
 .article-item {
   display: flex;
@@ -1169,26 +1082,26 @@ export default {
 .article-link {
   color: #b3e5fc;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px; /* 缩小文章链接文字 */
   transition: color 0.3s ease;
 }
 .article-link:hover {
   color: #ff6b8b;
 }
 .article-date {
-  font-size: 12px;
+  font-size: 11px; /* 缩小文章日期 */
   color: #ccc;
 }
-/* 访客量统计 - 调整间距 */
+/* 访客量统计 - 缩小间距 */
 .visitor-stats {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 .stats-item {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 13px; /* 缩小统计文字 */
 }
 .stats-label {
   color: #ccc;
@@ -1196,180 +1109,275 @@ export default {
 .stats-value {
   color: #ffd700;
   font-weight: bold;
-  font-size: 15px;
+  font-size: 14px; /* 缩小统计数值 */
 }
-/* 微信二维码 - 调整尺寸 */
-.wechat-qrcode {
+
+/* 统一风格的底部栏样式 */
+.custom-footer {
+  width: 100%;
+  background-color: #0a1929;
+  border-top: 1px solid rgba(255, 107, 139, 0.3);
+  padding: 15px 20px;
+  position: relative;
+  z-index: 2;
+  transition: all 0.3s ease;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* 顶部区域 */
+.footer-top {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  padding: 10px 0;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.qrcode-img {
-  width: 140px;
-  height: 140px;
-  border-radius: 10px;
-  border: 2px solid #ff6b8b;
-  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2);
+
+/* 最后更新容器 - 带悬停高亮 */
+.update-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
   transition: all 0.3s ease;
 }
-.qrcode-img:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 12px rgba(255, 107, 139, 0.3);
-}
-.qrcode-tip {
-  font-size: 13px;
-  color: #f8c687;
-  text-align: center;
-  line-height: 1.7;
-  margin: 0;
-}
-
-/* 底部区域（隐藏） - 保留 */
-.blog-footer {
-  display: none;
-}
-
-/* 回到顶部按钮 - 保留 */
-.back-to-top {
-  position: fixed;
-  right: 40px;
-  bottom: 40px;
-  padding: 15px 25px;
-  z-index: 9999;
-  opacity: 1;
-  visibility: visible;
-  background-color: #ff6b8b;
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  cursor: none !important;
-  font-size: 15px;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.4);
-  transition: all 0.2s ease;
-  user-select: none;
-}
-.back-to-top:hover {
-  background-color: #ff4757;
+.update-container:hover {
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(255, 107, 139, 0.6);
+}
+.update-icon {
+  font-size: 16px;
+  color: #f8c687;
+  transition: transform 0.3s ease;
+}
+.update-container:hover .update-icon {
+  transform: rotate(15deg);
+}
+.update-time {
+  color: #f8c687;
+  font-size: 14px;
+  transition: color 0.3s ease;
+}
+.update-container:hover .update-time {
+  color: #fff;
 }
 
-/* 响应式适配 - 保留 */
-@media (max-width: 1800px) {
-  .bg-container {
-    max-width: 95%;
-  }
+/* 社交链接 - 带图标旋转+文字上移 */
+.social-links {
+  display: flex;
+  gap: 20px;
 }
-@media (max-width: 1600px) {
-  .stat-card {
-    flex: 1 1 calc(25% - 20px);
-  }
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ccc;
+  text-decoration: none;
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
 }
-@media (max-width: 1400px) {
-  .bg-container {
-    gap: 20px;
-    padding: 0 20px;
-  }
-  .left-middle-wrapper {
-    gap: 20px;
-  }
+.social-link:hover {
+  color:  #b3e5fc;
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
+  transform: translateY(-2px);
 }
-@media (max-width: 1200px) {
-  .stat-card {
-    flex: 1 1 calc(33.33% - 20px);
-  }
-  .blog-sidebar.sticky-sidebar {
-    width: 280px;
-  }
-  .profile-card.sticky-card {
-    width: 280px;
-  }
+.social-icon {
+  font-size: 16px;
+  transition: transform 0.3s ease;
 }
-@media (max-width: 992px) {
-  .bg-container {
-    padding: 20px 30px;
-    flex-direction: column;
-    height: auto;
-    gap: 40px;
-  }
-  .main-content {
-    height: auto;
-    overflow: auto;
-  }
-  .profile-card.sticky-card {
-    position: relative;
-    top: auto;
-    height: auto;
-    width: 100%;
-    max-width: 450px;
-    margin: 0 auto;
-  }
-  .main-content-inner.scrollable-content {
-    max-height: none;
-    overflow-y: visible;
-  }
-  .blog-sidebar.sticky-sidebar {
-    position: relative;
-    top: auto;
-    height: auto;
-    width: 100%;
-    max-width: 450px;
-    margin: 0 auto;
-  }
-  .welcome-text h1 {
-    font-size: 50px;
-  }
-  .welcome-text h2 {
-    font-size: 35px;
-  }
+.social-link:hover .social-icon {
+  transform: rotate(360deg); /* 旋转动画 */
 }
+.social-text {
+  transition: transform 0.3s ease;
+}
+.social-link:hover .social-text {
+  transform: translateY(-2px); /* 文字上移 */
+}
+
+/* 底部版权 - 渐变色动画 */
+.footer-bottom {
+  text-align: center;
+  padding-top: 10px;
+}
+.copyright-text {
+  background: linear-gradient(90deg, #ff6b8b, #74c0fc, #ffd700);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% auto;
+  animation: gradientShift 3s ease infinite;
+  font-size: 12px;
+}
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 微信二维码弹窗样式 - 继承全局雪花鼠标 */
+.qr-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(10, 25, 41, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.qr-modal-content {
+  background-color: rgba(17, 40, 65, 0.95);
+  border-radius: 15px;
+  padding: 30px;
+  width: 100%;
+  max-width: 320px;
+  border: 2px solid #ff6b8b;
+  box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4);
+  animation: scaleIn 0.3s ease;
+  position: relative;
+}
+
+/* 恢复最初的关闭按钮样式 */
+.qr-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  border: none;
+  color: #ccc;
+  font-size: 24px;
+  transition: all 0.2s ease;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-modal-close:hover {
+  color: #ff6b8b;
+  transform: scale(1.1);
+}
+
+.qr-modal-header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255, 107, 139, 0.2);
+}
+
+.qr-modal-header h3 {
+  font-size: 20px;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+.qr-modal-header p {
+  font-size: 14px;
+  color: #f8c687;
+}
+
+.qr-modal-body {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.qr-modal-img {
+  width: 200px;
+  height: 200px;
+  border-radius: 10px;
+  border: 2px solid #ff6b8b;
+  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.3);
+}
+
+.qr-modal-footer {
+  text-align: center;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 107, 139, 0.2);
+}
+
+.qr-modal-footer p {
+  font-size: 14px;
+  color: #ccc;
+  line-height: 1.6;
+}
+
+/* 弹窗动画保持不变 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 响应式适配 */
 @media (max-width: 768px) {
-  .stat-card {
-    flex: 1 1 100%;
+  /* 底部栏响应式 */
+  .footer-top {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
   }
-  .welcome-text h1 {
-    font-size: 40px;
+  .social-links {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
   }
-  .welcome-text h2 {
-    font-size: 28px;
+  .social-link {
+    justify-content: center;
   }
-  .nav-container {
-    padding: 0 25px;
+
+  /* 弹窗响应式 */
+  .qr-modal-content {
+    max-width: 280px;
+    padding: 20px;
   }
-  .nav-right {
-    gap: 20px;
+  .qr-modal-img {
+    width: 180px;
+    height: 180px;
   }
-  .nav-item {
-    font-size: 15px;
+  .qr-modal-close {
+    width: 25px;
+    height: 25px;
+    font-size: 20px;
   }
 }
+
 @media (max-width: 576px) {
-  .bg-container {
-    padding: 20px 20px;
+  /* 底部栏响应式 */
+  .update-container {
+    width: 100%;
+    justify-content: center;
   }
-  .nav-container {
-    padding: 0 20px;
+
+  /* 弹窗响应式 */
+  .qr-modal-content {
+    max-width: 250px;
+    padding: 15px;
   }
-  .nav-right {
-    gap: 15px;
+  .qr-modal-img {
+    width: 160px;
+    height: 160px;
   }
-  .nav-item {
-    font-size: 14px;
-  }
-  .welcome-text h1 {
-    font-size: 30px;
-  }
-  .welcome-text h2 {
-    font-size: 22px;
-  }
-  .back-to-top {
-    right: 20px;
-    bottom: 20px;
-    padding: 12px 20px;
-    font-size: 14px;
+  .qr-modal-close {
+    width: 20px;
+    height: 20px;
+    font-size: 18px;
   }
 }
 </style>
