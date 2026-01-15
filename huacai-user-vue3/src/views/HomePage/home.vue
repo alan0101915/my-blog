@@ -686,12 +686,15 @@ export default {
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin-right: 50px;
+  border: 1px solid rgba(255, 107, 139, 0.2);
 }
 .profile-card-inner {
   padding: 5px 10px; /* 缩小左侧卡片内边距 */
   display: flex;
   flex-direction: column;
   gap: 40px; /* 缩小左侧卡片内部间距 */
+  position: relative;
+  z-index: 2;
 }
 .profile-card:hover {
   transform: translateY(-5px);
@@ -707,6 +710,8 @@ export default {
   background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
   opacity: 0;
   transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
 }
 .profile-card:hover::after {
   opacity: 1;
@@ -1033,7 +1038,7 @@ export default {
   opacity: 1;
 }
 
-/* 右侧侧边栏 - 缩小宽度 */
+/* 右侧侧边栏 - 完整动画效果（和左侧卡片一致） */
 .blog-sidebar.sticky-sidebar {
   width: 280px; /* 缩小右侧侧边栏宽度 */
   background-color: rgba(17, 40, 65, 0.9);
@@ -1044,17 +1049,47 @@ export default {
   overflow: hidden;
   flex-shrink: 0;
   transition: all 0.3s ease;
-  margin-left: 50px; /* 🔴 新增这一行，让右侧侧边栏自动向右靠 */
+  margin-left: 50px;
+  border: 1px solid rgba(255, 107, 139, 0.2); /* 和左侧卡片一致的边框 */
 }
-.blog-sidebar:hover {
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
+
+/* 右侧侧边栏悬浮动画 */
+.blog-sidebar.sticky-sidebar:hover {
+  transform: translateY(-5px); /* 向上浮动，和左侧一致 */
+  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3); /* 增强阴影，和左侧一致 */
 }
+
+/* 右侧侧边栏渐变遮罩 */
+.blog-sidebar.sticky-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 悬浮时显示渐变遮罩 */
+.blog-sidebar.sticky-sidebar:hover::after {
+  opacity: 1;
+}
+
+/* 确保侧边栏内容在遮罩上层 */
 .sidebar-inner {
   padding: 20px 15px; /* 缩小侧边栏内边距 */
   display: flex;
   flex-direction: column;
   gap: 20px; /* 缩小侧边栏内部间距 */
+  position: relative; /* 新增 */
+  z-index: 2; /* 确保内容在遮罩上层 */
 }
+
+/* 侧边栏模块样式 */
 .sidebar-module {
   width: 100%;
   transition: all 0.3s ease;
