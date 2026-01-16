@@ -174,13 +174,7 @@
             <canvas ref="radarCanvas" width="400" height="400"></canvas>
           </div>
         </div>
-        <!-- 技能占比饼状图 -->
-        <div class="skill-pie-container">
-          <h2 class="pie-title">技能占比分布</h2>
-          <div class="pie-chart">
-            <canvas ref="pieCanvas" width="400" height="400"></canvas>
-          </div>
-        </div>
+
         <!-- 学习规划 -->
         <div class="learning-plan">
           <h3 class="plan-title">学习规划</h3>
@@ -726,7 +720,7 @@ export default {
     let tooltipElement = null
 
 // 创建/更新提示框
-// 创建/更新提示框（修复层级和样式）
+    // 创建/更新提示框（修复层级和样式）
     const createTooltip = (text, x, y) => {
       // 如果提示框已存在，更新内容和位置
       if (tooltipElement) {
@@ -767,6 +761,7 @@ export default {
         }
       }, 10)
     }
+
 // 销毁提示框
     const destroyTooltip = () => {
       if (tooltipElement) {
@@ -1100,252 +1095,8 @@ export default {
           radarCanvasEl.removeEventListener('mousemove', handleRadarMouseMove)
         })
       }
-      // 饼图鼠标交互监听
-      const pieCanvasEl = pieCanvas.value
-      if (pieCanvasEl) {
-        const handlePieMouseMove = (e) => {
-          const rect = pieCanvasEl.getBoundingClientRect()
-          const mouseXInCanvas = e.clientX - rect.left
-          const mouseYInCanvas = e.clientY - rect.top
-
-          // 检测是否hover在某个扇区上
-          let hoveredCategory = null
-          piePoints.value.forEach(point => {
-            const distance = Math.sqrt(
-                Math.pow(mouseXInCanvas - point.x, 2) +
-                Math.pow(mouseYInCanvas - point.y, 2)
-            )
-
-            if (distance < 60) { // 检测半径
-              hoveredCategory = point
-            }
-          })
-
-          // 显示/隐藏提示框
-          if (hoveredCategory) {
-            createTooltip(
-                `${hoveredCategory.name}：${hoveredCategory.value}%`,
-                e.clientX,
-                e.clientY
-            )
-          } else {
-            destroyTooltip()
-          }
-        }
-
-        // 绑定饼图事件
-        pieCanvasEl.addEventListener('mousemove', handlePieMouseMove)
-        pieCanvasEl.addEventListener('mouseleave', () => {
-          destroyTooltip()
-        })
-
-        // 组件卸载时移除监听
-        onUnmounted(() => {
-          pieCanvasEl.removeEventListener('mousemove', handlePieMouseMove)
-        })
-      }
-
-      // 更新resize处理
-      const handleResize = () => {
-        drawRadarChart()
-        drawPieChart() // 新增
-      }
-      window.addEventListener('resize', handleResize)
     })
 
-// 在 radarCanvas 声明后添加
-    const pieCanvas = ref(null)
-    let pieChartInstance = null
-    const piePoints = ref([]) // 存储饼图扇区中心点坐标，用于hover检测
-
-// 绘制技能占比饼状图
-    const drawPieChart = () => {
-      if (!pieCanvas.value) return
-
-      const ctx = pieCanvas.value.getContext('2d')
-      let animationProgress = 0
-      const animationSpeed = 0.02
-
-      // 技能分类数据
-      const skillCategories = [
-        { name: '前端基础', value: 30, color: '#ff6b8b' },
-        { name: '前端框架', value: 25, color: '#ff8e53' },
-        { name: '后端开发', value: 20, color: '#1dd1a1' },
-        { name: '数据库', value: 15, color: '#5f27cd' },
-        { name: '工具/其他', value: 10, color: '#00d2d3' }
-      ]
-
-      const centerX = pieCanvas.value.width / 2
-      const centerY = pieCanvas.value.height / 2
-      const radius = 150
-      const totalValue = skillCategories.reduce((sum, item) => sum + item.value, 0)
-
-      // 动画绘制函数
-      const animateDraw = () => {
-        ctx.clearRect(0, 0, pieCanvas.value.width, pieCanvas.value.height)
-
-        let startAngle = -Math.PI / 2 // 从顶部开始
-        const currentPoints = [] // 存储当前动画阶段的扇区中心点
-
-        // 绘制饼图
-        skillCategories.forEach((category, index) => {
-          const ratio = category.value / totalValue * animationProgress
-          const endAngle = startAngle + 2 * Math.PI * ratio
-
-          // 绘制扇区
-          ctx.beginPath()
-          ctx.moveTo(centerX, centerY)
-          ctx.arc(centerX, centerY, radius, startAngle, endAngle)
-          ctx.closePath()
-
-          // 创建渐变填充
-          const gradient = ctx.createRadialGradient(
-              centerX, centerY, 0,
-              centerX, centerY, radius
-          )
-          gradient.addColorStop(0, category.color)
-          gradient.addColorStop(1, `${category.color}80`) // 半透明
-          ctx.fillStyle = gradient
-          ctx.fill()
-
-          // 绘制边框
-          ctx.strokeStyle = '#0a1929'
-          ctx.lineWidth = 2
-          ctx.stroke()
-
-          // 计算扇区中心点（用于hover检测和文字标注）
-          const midAngle = startAngle + (endAngle - startAngle) / 2
-          const pointRadius = radius * 0.7
-          const pointX = centerX + Math.cos(midAngle) * pointRadius
-          const pointY = centerY + Math.sin(midAngle) * pointRadius
-
-          currentPoints.push({
-            x: pointX,
-            y: pointY,
-            name: category.name,
-            value: category.value,
-            color: category.color,
-            startAngle,
-            endAngle
-          })
-
-          // 更新起始角度
-          startAngle = endAngle
-        })
-
-        // 实时更新饼图坐标点
-        piePoints.value = currentPoints
-
-        // 绘制中心空白圆
-        ctx.beginPath()
-        ctx.arc(centerX, centerY, radius * 0.3, 0, Math.PI * 2)
-        ctx.fillStyle = '#0a1929'
-        ctx.fill()
-
-        // 绘制中心文字
-        ctx.fillStyle = '#fff'
-        ctx.font = '16px Microsoft YaHei'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('技能分布', centerX, centerY - 10)
-        ctx.font = '12px Microsoft YaHei'
-        ctx.fillText(`${Math.round(animationProgress * 100)}%`, centerX, centerY + 10)
-
-        // 动画进度控制
-        animationProgress += animationSpeed
-        if (animationProgress < 1) {
-          requestAnimationFrame(animateDraw)
-        } else {
-          drawFinalPieChart()
-        }
-      }
-
-      // 绘制最终状态
-      const drawFinalPieChart = () => {
-        ctx.clearRect(0, 0, pieCanvas.value.width, pieCanvas.value.height)
-
-        let startAngle = -Math.PI / 2
-        const finalPoints = []
-
-        // 绘制最终饼图
-        skillCategories.forEach((category, index) => {
-          const ratio = category.value / totalValue
-          const endAngle = startAngle + 2 * Math.PI * ratio
-
-          // 绘制扇区
-          ctx.beginPath()
-          ctx.moveTo(centerX, centerY)
-          ctx.arc(centerX, centerY, radius, startAngle, endAngle)
-          ctx.closePath()
-
-          // 创建渐变填充
-          const gradient = ctx.createRadialGradient(
-              centerX, centerY, 0,
-              centerX, centerY, radius
-          )
-          gradient.addColorStop(0, category.color)
-          gradient.addColorStop(1, `${category.color}80`)
-          ctx.fillStyle = gradient
-          ctx.fill()
-
-          // 绘制边框
-          ctx.strokeStyle = '#0a1929'
-          ctx.lineWidth = 2
-          ctx.stroke()
-
-          // 计算扇区中心点
-          const midAngle = startAngle + (endAngle - startAngle) / 2
-          const pointRadius = radius * 0.7
-          const pointX = centerX + Math.cos(midAngle) * pointRadius
-          const pointY = centerY + Math.sin(midAngle) * pointRadius
-
-          finalPoints.push({
-            x: pointX,
-            y: pointY,
-            name: category.name,
-            value: category.value,
-            color: category.color,
-            startAngle,
-            endAngle
-          })
-
-          // 绘制分类文字
-          const textRadius = radius * 0.85
-          const textX = centerX + Math.cos(midAngle) * textRadius
-          const textY = centerY + Math.sin(midAngle) * textRadius
-
-          ctx.fillStyle = '#fff'
-          ctx.font = '14px Microsoft YaHei'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText(`${category.name} ${category.value}%`, textX, textY)
-
-          // 更新起始角度
-          startAngle = endAngle
-        })
-
-        // 更新最终坐标点
-        piePoints.value = finalPoints
-
-        // 绘制中心空白圆
-        ctx.beginPath()
-        ctx.arc(centerX, centerY, radius * 0.3, 0, Math.PI * 2)
-        ctx.fillStyle = '#0a1929'
-        ctx.fill()
-
-        // 绘制中心文字
-        ctx.fillStyle = '#fff'
-        ctx.font = '16px Microsoft YaHei'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('技能分布', centerX, centerY - 10)
-        ctx.font = '12px Microsoft YaHei'
-        ctx.fillText('100%', centerX, centerY + 10)
-      }
-
-      // 启动动画
-      animateDraw()
-    }
 
     // 监听卡片展开状态变化，添加动画效果
     watch([() => expandedCards.value.frontend, () => expandedCards.value.backend, () => expandedCards.value.other], () => {
@@ -1358,7 +1109,6 @@ export default {
       radarCanvas,
       expandedCards,
       showQrModal,
-      pieCanvas,
       toHomePage,
       toProjectDetail,
       toggleSkillCard,
@@ -2136,59 +1886,6 @@ export default {
 .skill-tag:hover {
   transform: scale(1.1);
   box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-}
-/* 技能占比饼状图 */
-.skill-pie-container {
-  text-align: center;
-  margin-top: 60px;
-  position: relative;
-  z-index: 2;
-}
-
-.pie-title {
-  font-size: 28px;
-  color: #fff;
-  margin-bottom: 25px;
-  display: inline-block;
-  position: relative;
-}
-
-.pie-title::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 3px;
-  background-color: #1dd1a1;
-  border-radius: 2px;
-}
-
-.pie-chart {
-  display: flex;
-  justify-content: center;
-  padding: 20px;
-  background-color: rgba(17, 40, 65, 0.8);
-  border-radius: 15px;
-  max-width: 400px;
-  height: auto;
-  margin: 0 auto;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
-}
-
-/* 响应式适配 */
-@media (max-width: 768px) {
-  .pie-chart {
-    max-width: 100%;
-    padding: 10px;
-  }
-
-  .pie-chart canvas {
-    width: 100% !important;
-    height: auto !important;
-    max-width: 400px;
-  }
 }
 /* 优化后的底部栏样式（带交互效果） */
 .custom-footer {
