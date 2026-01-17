@@ -40,7 +40,7 @@
               <span class="stats-text">博客文章</span>
             </div>
             <div class="stats-item">
-              <span class="stats-num">8</span>
+              <span class="stats-num">{{ categoryList.length }}</span>
               <span class="stats-text">技术分类</span>
             </div>
             <div class="stats-item">
@@ -51,47 +51,28 @@
           <button class="subscribe-btn">订阅博客</button>
         </div>
 
-        <!-- 分类导航 -->
+        <!-- 分类导航（动态渲染） -->
         <div class="category-box">
           <div class="box-header">技术分类</div>
-          <ul class="category-list">
+          <ul class="category-list" v-if="categoryList.length > 0">
+            <!-- 全部分类 -->
             <li class="category-item" :class="{active: currentCategory === ''}" @click="handleCategoryClick('')">
               <a href="javascript:;">全部</a>
               <span class="count">{{ totalArticle }}</span>
             </li>
-            <li class="category-item" :class="{active: currentCategory === 'java'}" @click="handleCategoryClick('java')">
-              <a href="javascript:;">Java后端</a>
-              <span class="count">8</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'vue'}" @click="handleCategoryClick('vue')">
-              <a href="javascript:;">Vue前端</a>
-              <span class="count">6</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'mysql'}" @click="handleCategoryClick('mysql')">
-              <a href="javascript:;">MySQL数据库</a>
-              <span class="count">3</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'redis'}" @click="handleCategoryClick('redis')">
-              <a href="javascript:;">Redis缓存</a>
-              <span class="count">2</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'interview'}" @click="handleCategoryClick('interview')">
-              <a href="javascript:;">面试经验</a>
-              <span class="count">5</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'project'}" @click="handleCategoryClick('project')">
-              <a href="javascript:;">项目实战</a>
-              <span class="count">4</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'note'}" @click="handleCategoryClick('note')">
-              <a href="javascript:;">学习笔记</a>
-              <span class="count">7</span>
-            </li>
-            <li class="category-item" :class="{active: currentCategory === 'other'}" @click="handleCategoryClick('other')">
-              <a href="javascript:;">其他杂谈</a>
-              <span class="count">3</span>
+            <!-- 动态分类列表 -->
+            <li class="category-item"
+                v-for="category in categoryList"
+                :key="category.id"
+                :class="{active: currentCategory === category.id}"
+                @click="handleCategoryClick(category.id)">
+              <a href="javascript:;">{{ category.name }}</a>
+              <span class="count">{{ category.articleCount || 0 }}</span>
             </li>
           </ul>
+          <div class="empty-tip" v-else>
+            加载分类中...
+          </div>
         </div>
 
         <!-- 标签云 -->
@@ -198,12 +179,17 @@
 
 <script>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
-// 导入你的真实接口（路径已匹配你的接口文件）
+import router from '@/router'
+// 导入分类API
+import { getCategoryList } from '@/api/blog/category'
+// 导入文章API
 import { getArticleList, getHotArticles, getArticleDetail } from '@/api/blog/article'
 
 export default {
   name: 'BlogHomePage',
   setup() {
+    // 分类列表（从后端获取）
+    const categoryList = ref([])
     // 搜索和筛选参数
     const searchKeyword = ref('')
     const currentCategory = ref('')
@@ -229,18 +215,6 @@ export default {
     const hotArticles = ref([])
     const hotLoading = ref(false)
 
-    // 分类名称映射
-    const categoryMap = {
-      'java': 'Java后端',
-      'vue': 'Vue前端',
-      'mysql': 'MySQL数据库',
-      'redis': 'Redis缓存',
-      'interview': '面试经验',
-      'project': '项目实战',
-      'note': '学习笔记',
-      'other': '其他杂谈'
-    }
-
     // 格式化日期
     const formatDate = (date) => {
       if (!date) return '未知时间'
@@ -248,9 +222,11 @@ export default {
       return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`
     }
 
-    // 获取分类名称
+    // 获取分类名称（从动态列表匹配）
     const getCategoryName = (categoryId) => {
-      return categoryMap[categoryId] || '未知分类'
+      if (!categoryId) return '未知分类'
+      const target = categoryList.value.find(item => item.id === categoryId)
+      return target ? target.name : '未知分类'
     }
 
     // 计算总页数
@@ -269,7 +245,7 @@ export default {
       })
     }
 
-    // 获取文章列表（完全适配你的接口参数）
+    // 获取文章列表（适配后端接口参数）
     const fetchArticleList = async (isLoadMore = false) => {
       // 防止重复请求
       if ((isLoadMore && (loadingMore.value || !hasMore.value)) || (!isLoadMore && listLoading.value)) {
@@ -284,11 +260,11 @@ export default {
           pageNum: pagination.currentPage,
           pageSize: pagination.pageSize,
           title: searchKeyword.value,
-          categoryId: currentCategory.value || undefined, // 空分类时不传参，避免接口接收空字符串
-          isPublish: 1
+          categoryId: currentCategory.value || undefined, // 空分类时不传参
+          isPublish: 1 // 只查已发布文章
         }
 
-        // 调用你的真实文章列表接口
+        // 调用后端文章列表接口
         const res = await getArticleList(params)
 
         if (res.code === 200) {
@@ -314,7 +290,6 @@ export default {
             }
           })
         } else {
-          // 接口返回非200状态时的提示
           console.error('文章列表加载失败：', res.msg || '接口返回异常')
           hasMore.value = false
         }
@@ -332,7 +307,7 @@ export default {
       }
     }
 
-    // 初始化IntersectionObserver（核心修复逻辑保留）
+    // 初始化IntersectionObserver（无限滚动）
     const initIntersectionObserver = () => {
       // 销毁旧实例
       if (observer) {
@@ -361,6 +336,20 @@ export default {
       observer.observe(loadTrigger.value)
     }
 
+    // 获取分类列表（含文章数量）
+    const fetchCategoryList = async () => {
+      try {
+        const res = await getCategoryList()
+        if (res.code === 200) {
+          categoryList.value = res.rows || []
+        } else {
+          console.error('分类列表加载失败：', res.msg)
+        }
+      } catch (error) {
+        console.error('获取分类异常：', error)
+      }
+    }
+
     // 分类点击事件
     const handleCategoryClick = (categoryId) => {
       currentCategory.value = categoryId
@@ -381,15 +370,13 @@ export default {
       fetchArticleList()
     }
 
-    // 跳转到文章详情（调用真实的详情接口）
+    // 跳转到文章详情
     const goToArticleDetail = async (id) => {
       try {
-        // 调用你的文章详情接口（自动增加阅读量）
         const res = await getArticleDetail(id)
         if (res.code === 200) {
-          // 这里可以添加路由跳转逻辑，示例：
-          // router.push({ path: '/article/detail', query: { id } })
-          console.log('文章详情数据：', res.data)
+          // 跳转到文章详情页（需提前配置路由）
+          router.push({ path: '/article/detail', query: { id } })
         } else {
           console.error('获取文章详情失败：', res.msg)
         }
@@ -398,11 +385,11 @@ export default {
       }
     }
 
-    // 获取热门文章（适配你的接口，传入limit参数）
+    // 获取热门文章
     const fetchHotArticles = async () => {
       try {
         hotLoading.value = true
-        // 调用你的热门文章接口，指定返回5条（默认值）
+        // 调用热门文章接口，指定返回5条
         const res = await getHotArticles(5)
         if (res.code === 200) {
           hotArticles.value = res.rows || []
@@ -420,7 +407,9 @@ export default {
 
     // 初始化
     onMounted(async () => {
-      // 先加载热门文章
+      // 先加载分类
+      await fetchCategoryList()
+      // 加载热门文章
       await fetchHotArticles()
       // 加载第一页文章
       await fetchArticleList()
@@ -439,6 +428,7 @@ export default {
       searchKeyword,
       currentCategory,
       totalArticle,
+      categoryList,
       articleList,
       listLoading,
       loadingMore,
@@ -460,7 +450,7 @@ export default {
 </script>
 
 <style scoped>
-/* 样式部分完全保留，适配透明滚动条和交互效果 */
+/* 样式部分完全保留，和你原有样式一致 */
 * {
   margin: 0;
   padding: 0;
