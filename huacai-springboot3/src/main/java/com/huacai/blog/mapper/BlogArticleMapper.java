@@ -84,4 +84,21 @@ public interface BlogArticleMapper
      * @return 文章列表
      */
     public List<BlogArticle> selectArticleListByCategoryName(String categoryName, Long isPublish);
+
+    // ========== 新增标签查询方法 ==========
+    /**
+     * 根据标签ID查询文章列表（关联中间表blog_article_tag）
+     * @param tagId 标签ID
+     * @param isPublish 发布状态
+     * @return 文章列表
+     */
+    public List<BlogArticle> selectArticleListByTagId(String tagId, Long isPublish);
+
+    /**
+     * 根据标签名称模糊查询文章列表（关联标签表+中间表）
+     * @param tagName 标签名称
+     * @param isPublish 发布状态
+     * @return 文章列表
+     */
+    public List<BlogArticle> selectArticleListByTagName(String tagName, Long isPublish);
 }

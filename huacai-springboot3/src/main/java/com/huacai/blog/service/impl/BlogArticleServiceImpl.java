@@ -196,4 +196,14 @@ public class BlogArticleServiceImpl implements IBlogArticleService
         return blogArticleMapper.selectArticleListByCategoryName(categoryName, isPublish);
     }
 
+    // ========== 新增标签查询实现 ==========
+    @Override
+    public List<BlogArticle> selectArticleListByTagId(String tagId, Long isPublish) {
+        return blogArticleMapper.selectArticleListByTagId(tagId, isPublish);
+    }
+
+    @Override
+    public List<BlogArticle> selectArticleListByTagName(String tagName, Long isPublish) {
+        return blogArticleMapper.selectArticleListByTagName(tagName, isPublish);
+    }
 }

@@ -150,4 +150,29 @@ public class BlogArticleController extends BaseController
         List<BlogArticle> list = blogArticleService.selectArticleListByCategoryName(categoryName, isPublish);
         return getDataTable(list);
     }
+
+    // ========== 新增标签查询接口 ==========
+    /**
+     * 根据标签ID查询文章列表（支持分页+发布状态筛选）
+     */
+    @GetMapping("/tag/{tagId}")
+    public TableDataInfo listByTagId(
+            @PathVariable String tagId,
+            @RequestParam(required = false) Long isPublish) {
+        startPage();
+        List<BlogArticle> list = blogArticleService.selectArticleListByTagId(tagId, isPublish);
+        return getDataTable(list);
+    }
+
+    /**
+     * 根据标签名称模糊查询文章列表（支持分页+发布状态筛选）
+     */
+    @GetMapping("/tag/name/{tagName}")
+    public TableDataInfo listByTagName(
+            @PathVariable String tagName,
+            @RequestParam(required = false) Long isPublish) {
+        startPage();
+        List<BlogArticle> list = blogArticleService.selectArticleListByTagName(tagName, isPublish);
+        return getDataTable(list);
+    }
 }
