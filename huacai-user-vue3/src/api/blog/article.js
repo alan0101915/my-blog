@@ -122,3 +122,46 @@ export function downloadArticleTemplate() {
         responseType: 'blob'
     })
 }
+
+// ========== 新增标签查询接口 ==========
+/**
+ * 根据标签ID查询文章列表
+ * @param {Object} params 查询参数
+ * @param {String} params.tagId 标签ID
+ * @param {Number} params.isPublish 发布状态（1-发布，0-草稿）
+ * @param {Number} params.pageNum 当前页
+ * @param {Number} params.pageSize 每页条数
+ * @returns {Promise} 分页结果
+ */
+export function getArticleListByTagId(params) {
+    return request({
+        url: `/blog/article/tag/${params.tagId}`,
+        method: 'get',
+        params: {
+            isPublish: params.isPublish,
+            pageNum: params.pageNum,
+            pageSize: params.pageSize
+        }
+    })
+}
+
+/**
+ * 根据标签名称查询文章列表
+ * @param {Object} params 查询参数
+ * @param {String} params.tagName 标签名称
+ * @param {Number} params.isPublish 发布状态（1-发布，0-草稿）
+ * @param {Number} params.pageNum 当前页
+ * @param {Number} params.pageSize 每页条数
+ * @returns {Promise} 分页结果
+ */
+export function getArticleListByTagName(params) {
+    return request({
+        url: `/blog/article/tag/name/${params.tagName}`,
+        method: 'get',
+        params: {
+            isPublish: params.isPublish,
+            pageNum: params.pageNum,
+            pageSize: params.pageSize
+        }
+    })
+}

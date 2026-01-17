@@ -79,18 +79,18 @@
         <div class="tag-cloud-box">
           <div class="box-header">标签云</div>
           <div class="tag-list">
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('SpringBoot')">SpringBoot</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('Vue3')">Vue3</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('MySQL优化')">MySQL优化</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('Redis')">Redis</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('多线程')">多线程</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('JVM')">JVM</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('面试')">面试</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('项目实战')">项目实战</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('微服务')">微服务</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('Linux')">Linux</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('Git')">Git</a>
-            <a href="javascript:;" class="tag-item" @click="handleTagClick('算法')">算法</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'SpringBoot'}" @click="handleTagClick('SpringBoot')">SpringBoot</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Vue3'}" @click="handleTagClick('Vue3')">Vue3</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'MySQL优化'}" @click="handleTagClick('MySQL优化')">MySQL优化</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Redis'}" @click="handleTagClick('Redis')">Redis</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '多线程'}" @click="handleTagClick('多线程')">多线程</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'JVM'}" @click="handleTagClick('JVM')">JVM</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '面试'}" @click="handleTagClick('面试')">面试</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '项目实战'}" @click="handleTagClick('项目实战')">项目实战</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '微服务'}" @click="handleTagClick('微服务')">微服务</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Linux'}" @click="handleTagClick('Linux')">Linux</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Git'}" @click="handleTagClick('Git')">Git</a>
+            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '算法'}" @click="handleTagClick('算法')">算法</a>
           </div>
         </div>
 
@@ -182,8 +182,13 @@ import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
 // 导入分类API
 import { getCategoryList } from '@/api/blog/category'
-// 导入文章API
-import { getArticleList, getHotArticles, getArticleDetail } from '@/api/blog/article'
+// 导入文章API（包含新增的标签查询接口）
+import {
+  getArticleList,
+  getHotArticles,
+  getArticleDetail,
+  getArticleListByTagName // 新增标签名称查询接口
+} from '@/api/blog/article'
 
 export default {
   name: 'BlogHomePage',
@@ -193,6 +198,7 @@ export default {
     // 搜索和筛选参数
     const searchKeyword = ref('')
     const currentCategory = ref('')
+    const currentTag = ref('') // 新增：当前选中的标签名称
     const totalArticle = ref(0)
 
     // 文章列表相关
@@ -245,7 +251,7 @@ export default {
       })
     }
 
-    // 获取文章列表（适配后端接口参数）
+    // 重构：获取文章列表（兼容分类/标签/搜索/全部）
     const fetchArticleList = async (isLoadMore = false) => {
       // 防止重复请求
       if ((isLoadMore && (loadingMore.value || !hasMore.value)) || (!isLoadMore && listLoading.value)) {
@@ -256,16 +262,40 @@ export default {
         if (isLoadMore) loadingMore.value = true
         else listLoading.value = true
 
-        const params = {
-          pageNum: pagination.currentPage,
-          pageSize: pagination.pageSize,
-          title: searchKeyword.value,
-          categoryId: currentCategory.value || undefined, // 空分类时不传参
-          isPublish: 1 // 只查已发布文章
+        let res;
+        // 优先级：分类 > 标签 > 搜索 > 全部
+        if (currentCategory.value) {
+          // 按分类查
+          res = await getArticleList({
+            pageNum: pagination.currentPage,
+            pageSize: pagination.pageSize,
+            categoryId: currentCategory.value,
+            isPublish: 1
+          })
+        } else if (currentTag.value) {
+          // 按标签名称查（调用专属接口）
+          res = await getArticleListByTagName({
+            tagName: currentTag.value,
+            isPublish: 1,
+            pageNum: pagination.currentPage,
+            pageSize: pagination.pageSize
+          })
+        } else if (searchKeyword.value) {
+          // 按关键词搜索
+          res = await getArticleList({
+            pageNum: pagination.currentPage,
+            pageSize: pagination.pageSize,
+            title: searchKeyword.value,
+            isPublish: 1
+          })
+        } else {
+          // 查全部
+          res = await getArticleList({
+            pageNum: pagination.currentPage,
+            pageSize: pagination.pageSize,
+            isPublish: 1
+          })
         }
-
-        // 调用后端文章列表接口
-        const res = await getArticleList(params)
 
         if (res.code === 200) {
           const newList = res.rows || []
@@ -353,19 +383,28 @@ export default {
     // 分类点击事件
     const handleCategoryClick = (categoryId) => {
       currentCategory.value = categoryId
+      currentTag.value = '' // 清空标签选中状态
+      searchKeyword.value = '' // 清空搜索框
       resetArticleList()
       fetchArticleList()
     }
 
-    // 标签点击事件
-    const handleTagClick = (tag) => {
-      searchKeyword.value = tag
+    // 标签点击事件（重构：专属逻辑）
+    const handleTagClick = (tagName) => {
+      currentTag.value = tagName
+      currentCategory.value = '' // 清空分类选中状态
+      searchKeyword.value = '' // 清空搜索框
       resetArticleList()
       fetchArticleList()
     }
 
     // 搜索事件
     const handleSearch = () => {
+      searchKeyword.value = searchKeyword.value.trim()
+      if (!searchKeyword.value) return
+
+      currentCategory.value = '' // 清空分类
+      currentTag.value = '' // 清空标签
       resetArticleList()
       fetchArticleList()
     }
@@ -427,6 +466,7 @@ export default {
     return {
       searchKeyword,
       currentCategory,
+      currentTag, // 新增：返回标签选中状态
       totalArticle,
       categoryList,
       articleList,
@@ -450,7 +490,7 @@ export default {
 </script>
 
 <style scoped>
-/* 样式部分完全保留，和你原有样式一致 */
+/* 原有样式全部保留，仅新增标签激活样式 */
 * {
   margin: 0;
   padding: 0;
@@ -741,6 +781,12 @@ export default {
   font-size: 12px;
   transition: all 0.3s ease;
   cursor: pointer;
+}
+
+/* 新增：标签激活样式 */
+.tag-item.active {
+  background-color: rgba(255, 107, 139, 0.2);
+  color: #ff6b8b;
 }
 
 .tag-item:hover {
