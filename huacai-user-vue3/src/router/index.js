@@ -82,6 +82,12 @@ export const constantRoutes = [
             hidden: true,
           },
           {
+            path: 'blog-detail',
+            name: 'BlogDetail', // 核心：给博客详情页加命名路由（最常用）
+            component: () => import('@/views/blog/blog-detail.vue'),
+            hidden: true,
+          },
+          {
             path: 'skill-page',
             name: 'skillPage', // 核心：给个人技能页加命名路由（最常用）
             component: () => import('@/views/skill/skill-page.vue'),

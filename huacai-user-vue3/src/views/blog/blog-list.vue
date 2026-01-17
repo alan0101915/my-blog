@@ -208,7 +208,7 @@ import {
 } from '@/api/blog/article'
 
 export default {
-  name: 'BlogHomePage',
+  name: 'BlogList', // 匹配路由中的name: BlogList
   setup() {
     // 雪花特效相关
     const snowCanvas = ref(null)
@@ -253,8 +253,13 @@ export default {
     // 格式化日期
     const formatDate = (date) => {
       if (!date) return '未知时间'
-      const d = new Date(date)
-      return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`
+      try {
+        const d = new Date(date)
+        if (isNaN(d.getTime())) return '未知时间'
+        return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`
+      } catch (e) {
+        return '未知时间'
+      }
     }
 
     // 获取分类名称
@@ -465,18 +470,18 @@ export default {
       fetchArticleList()
     }
 
-    // 跳转到文章详情
-    const goToArticleDetail = async (id) => {
-      try {
-        const res = await getArticleDetail(id)
-        if (res.code === 200) {
-          router.push({ path: '/article/detail', query: { id } })
-        } else {
-          console.error('获取文章详情失败：', res.msg)
-        }
-      } catch (error) {
-        console.error('获取文章详情异常：', error)
+    // 跳转到文章详情（核心适配你的路由）
+    const goToArticleDetail = (id) => {
+      if (!id) {
+        console.error('文章ID不能为空');
+        alert('文章ID不存在，无法跳转');
+        return;
       }
+      // 使用命名路由跳转，匹配你的路由配置
+      router.push({
+        name: 'BlogDetail',
+        query: { id }
+      });
     }
 
     // 获取热门文章
