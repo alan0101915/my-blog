@@ -190,4 +190,10 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     {
         return blogArticleMapper.incrementViewCount(id);
     }
+
+    @Override
+    public List<BlogArticle> selectArticleListByCategoryName(String categoryName, Long isPublish) {
+        return blogArticleMapper.selectArticleListByCategoryName(categoryName, isPublish);
+    }
+
 }

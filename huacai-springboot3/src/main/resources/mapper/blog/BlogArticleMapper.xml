@@ -54,6 +54,20 @@
         where id = #{id}
     </select>
 
+    <!-- 关联分类表，根据分类名称模糊查询文章 -->
+    <select id="selectArticleListByCategoryName" resultMap="BlogArticleResult">
+        select a.id, a.title, a.content, a.category_id, a.view_count, a.is_publish, a.create_time, a.update_time
+        from blog_article a
+        left join blog_category c on a.category_id = c.id
+        <where>
+            c.name like concat('%', #{categoryName}, '%')
+            <if test="isPublish != null">
+                and a.is_publish = #{isPublish}
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+
     <!-- 新增文章 -->
     <insert id="insertBlogArticle" parameterType="com.huacai.blog.domain.BlogArticle" useGeneratedKeys="true" keyProperty="id">
         insert into blog_article

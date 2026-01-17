@@ -76,4 +76,12 @@ public interface BlogArticleMapper
      * @return 结果
      */
     public int incrementViewCount(String id);
+
+    /**
+     * 根据分类名称模糊查询文章列表（关联分类表）
+     * @param categoryName 分类名称
+     * @param isPublish 发布状态
+     * @return 文章列表
+     */
+    public List<BlogArticle> selectArticleListByCategoryName(String categoryName, Long isPublish);
 }

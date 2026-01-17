@@ -121,4 +121,33 @@ public class BlogArticleController extends BaseController
     {
         return toAjax(blogArticleService.deleteBlogArticleByIds(ids));
     }
+
+    /**
+     * 根据分类ID查询文章列表（支持分页+发布状态筛选）
+     */
+    @GetMapping("/category/{categoryId}")
+    public TableDataInfo listByCategoryId(
+            @PathVariable String categoryId,
+            @RequestParam(required = false) Long isPublish) {
+        // 构造查询条件
+        BlogArticle blogArticle = new BlogArticle();
+        blogArticle.setCategoryId(categoryId);
+        blogArticle.setIsPublish(isPublish); // 可选：筛选已发布/草稿
+
+        startPage(); // 启用分页（和现有list接口一致）
+        List<BlogArticle> list = blogArticleService.selectBlogArticleList(blogArticle);
+        return getDataTable(list); // 返回分页数据
+    }
+
+    /**
+     * 根据分类名称模糊查询文章列表（关联分类表，支持分页）
+     */
+    @GetMapping("/category/name/{categoryName}")
+    public TableDataInfo listByCategoryName(
+            @PathVariable String categoryName,
+            @RequestParam(required = false) Long isPublish) {
+        startPage();
+        List<BlogArticle> list = blogArticleService.selectArticleListByCategoryName(categoryName, isPublish);
+        return getDataTable(list);
+    }
 }

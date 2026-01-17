@@ -25,5 +25,10 @@ public class BlogCategory extends BaseEntity
     @Excel(name = "分类名称")
     private String name;
 
+    @Excel(name = "文章数量")
+    private Long articleCount;
+
+// 记得加get/set（Lombok的@Data会自动生成）
+
 
 }
