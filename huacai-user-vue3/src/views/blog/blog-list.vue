@@ -130,13 +130,16 @@
         <div class="search-box">
           <input
               type="text"
-              placeholder="搜索文章/标签/分类..."
+              placeholder="搜索文章/分类/标签..."
               class="search-input"
               v-model="searchKeyword"
               @keyup.enter="handleSearch"
           >
           <button class="search-btn" @click="handleSearch">搜索</button>
         </div>
+
+        <!-- 搜索结果提示 -->
+        <div v-if="searchTip" class="search-tip">{{ searchTip }}</div>
 
         <!-- 博客列表（底部添加加载触发标记） -->
         <div class="blog-list" v-if="articleList.length > 0">
@@ -150,7 +153,7 @@
               'loading-more': article.isLoadingMore
             }"
           >
-            <!-- 新增：卡片装饰元素 -->
+            <!-- 卡片装饰元素 -->
             <div class="card-decoration"></div>
 
             <div class="blog-header">
@@ -173,7 +176,7 @@
               <span class="comment-btn">💬 {{ article.commentCount || 0 }}</span>
             </div>
           </div>
-          <!-- 无限滚动触发标记（用于IntersectionObserver） -->
+          <!-- 无限滚动触发标记 -->
           <div ref="loadTrigger" class="load-trigger"></div>
         </div>
         <div class="empty-tip" v-else>
@@ -196,36 +199,38 @@ import router from '@/router'
 import SnowEffect from '@/utils/snowEffect'
 // 导入分类API
 import { getCategoryList } from '@/api/blog/category'
-// 导入文章API（包含新增的标签查询接口）
+// 导入文章API
 import {
   getArticleList,
   getHotArticles,
   getArticleDetail,
-  getArticleListByTagName // 新增标签名称查询接口
+  getArticleListByTagName
 } from '@/api/blog/article'
 
 export default {
   name: 'BlogHomePage',
   setup() {
     // 雪花特效相关
-    const snowCanvas = ref(null) // 获取canvas元素的ref
-    let snowEffectInstance = null // 雪花特效实例
+    const snowCanvas = ref(null)
+    let snowEffectInstance = null
 
     // 分类列表（从后端获取）
     const categoryList = ref([])
     // 搜索和筛选参数
     const searchKeyword = ref('')
     const currentCategory = ref('')
-    const currentTag = ref('') // 新增：当前选中的标签名称
+    const currentTag = ref('')
     const totalArticle = ref(0)
+    // 搜索提示
+    const searchTip = ref('')
 
     // 文章列表相关
     const articleList = ref([])
     const listLoading = ref(false)
     const loadingMore = ref(false)
     const hasMore = ref(true)
-    const loadTrigger = ref(null) // 滚动触发标记的ref
-    let observer = null // IntersectionObserver实例
+    const loadTrigger = ref(null)
+    let observer = null
 
     // 分页参数
     const pagination = reactive({
@@ -239,6 +244,12 @@ export default {
     const hotArticles = ref([])
     const hotLoading = ref(false)
 
+    // 所有标签列表（和标签云保持一致）
+    const allTags = ref([
+      'SpringBoot', 'Vue3', 'MySQL优化', 'Redis', '多线程',
+      'JVM', '面试', '项目实战', '微服务', 'Linux', 'Git', '算法'
+    ])
+
     // 格式化日期
     const formatDate = (date) => {
       if (!date) return '未知时间'
@@ -246,7 +257,7 @@ export default {
       return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`
     }
 
-    // 获取分类名称（从动态列表匹配）
+    // 获取分类名称
     const getCategoryName = (categoryId) => {
       if (!categoryId) return '未知分类'
       const target = categoryList.value.find(item => item.id === categoryId)
@@ -263,15 +274,14 @@ export default {
       articleList.value = []
       pagination.currentPage = 1
       hasMore.value = true
-      // 重置后立即重新监听
+      searchTip.value = ''
       nextTick(() => {
         initIntersectionObserver()
       })
     }
 
-    // 重构：获取文章列表（兼容分类/标签/搜索/全部）
+    // 获取文章列表（兼容分类/标签/搜索/全部）
     const fetchArticleList = async (isLoadMore = false) => {
-      // 防止重复请求
       if ((isLoadMore && (loadingMore.value || !hasMore.value)) || (!isLoadMore && listLoading.value)) {
         return
       }
@@ -291,7 +301,7 @@ export default {
             isPublish: 1
           })
         } else if (currentTag.value) {
-          // 按标签名称查（调用专属接口）
+          // 按标签名称查
           res = await getArticleListByTagName({
             tagName: currentTag.value,
             isPublish: 1,
@@ -321,21 +331,17 @@ export default {
           pagination.totalPage = Math.ceil(pagination.total / pagination.pageSize)
           totalArticle.value = res.total || 0
 
-          // 合并列表数据（添加加载更多标记）
           if (!isLoadMore) {
             articleList.value = newList
           } else {
-            // 加载更多时标记新数据，用于动画优化
             articleList.value = [...articleList.value, ...newList.map(item => ({
               ...item,
               isLoadingMore: true
             }))]
           }
 
-          // 判断是否还有更多数据
           hasMore.value = pagination.currentPage < pagination.totalPage
 
-          // 加载完成后，确保触发标记存在并重新监听
           nextTick(() => {
             if (hasMore.value) {
               initIntersectionObserver()
@@ -359,36 +365,31 @@ export default {
       }
     }
 
-    // 初始化IntersectionObserver（无限滚动）
+    // 初始化无限滚动监听
     const initIntersectionObserver = () => {
-      // 销毁旧实例
       if (observer) {
         observer.disconnect()
         observer = null
       }
 
-      // 如果没有触发标记或没有更多数据，直接返回
       if (!loadTrigger.value || !hasMore.value) return
 
-      // 新实例：监听触发标记是否进入视口
       observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-          // 只有当标记进入视口、不在加载中、还有更多数据时才触发
           if (entry.isIntersecting && !loadingMore.value && hasMore.value) {
             pagination.currentPage += 1
             fetchArticleList(true)
           }
         })
       }, {
-        threshold: 0.1, // 进入视口10%时触发
-        rootMargin: '50px' // 提前50px触发，提升体验
+        threshold: 0.1,
+        rootMargin: '50px'
       })
 
-      // 开始监听触发标记
       observer.observe(loadTrigger.value)
     }
 
-    // 获取分类列表（含文章数量）
+    // 获取分类列表
     const fetchCategoryList = async () => {
       try {
         const res = await getCategoryList()
@@ -405,29 +406,62 @@ export default {
     // 分类点击事件
     const handleCategoryClick = (categoryId) => {
       currentCategory.value = categoryId
-      currentTag.value = '' // 清空标签选中状态
-      searchKeyword.value = '' // 清空搜索框
+      currentTag.value = ''
+      searchKeyword.value = ''
+      searchTip.value = ''
       resetArticleList()
       fetchArticleList()
     }
 
-    // 标签点击事件（重构：专属逻辑）
+    // 标签点击事件
     const handleTagClick = (tagName) => {
       currentTag.value = tagName
-      currentCategory.value = '' // 清空分类选中状态
-      searchKeyword.value = '' // 清空搜索框
+      currentCategory.value = ''
+      searchKeyword.value = ''
+      searchTip.value = ''
       resetArticleList()
       fetchArticleList()
     }
 
-    // 搜索事件
+    // 搜索事件（支持分类/标签/标题）
     const handleSearch = () => {
-      searchKeyword.value = searchKeyword.value.trim()
-      if (!searchKeyword.value) return
+      const keyword = searchKeyword.value.trim()
+      if (!keyword) {
+        searchTip.value = ''
+        return
+      }
 
-      currentCategory.value = '' // 清空分类
-      currentTag.value = '' // 清空标签
+      // 清空原有筛选
+      currentCategory.value = ''
+      currentTag.value = ''
       resetArticleList()
+
+      // 1. 优先匹配分类
+      const matchedCategory = categoryList.value.find(item =>
+          item.name.toLowerCase().includes(keyword.toLowerCase())
+      )
+
+      if (matchedCategory) {
+        currentCategory.value = matchedCategory.id
+        searchTip.value = `已筛选【${matchedCategory.name}】分类下的文章`
+        fetchArticleList()
+        return
+      }
+
+      // 2. 匹配标签
+      const matchedTag = allTags.value.find(tag =>
+          tag.toLowerCase().includes(keyword.toLowerCase())
+      )
+
+      if (matchedTag) {
+        currentTag.value = matchedTag
+        searchTip.value = `已筛选【${matchedTag}】标签下的文章`
+        fetchArticleList()
+        return
+      }
+
+      // 3. 标题搜索
+      searchTip.value = `正在搜索包含「${keyword}」的文章`
       fetchArticleList()
     }
 
@@ -436,7 +470,6 @@ export default {
       try {
         const res = await getArticleDetail(id)
         if (res.code === 200) {
-          // 跳转到文章详情页（需提前配置路由）
           router.push({ path: '/article/detail', query: { id } })
         } else {
           console.error('获取文章详情失败：', res.msg)
@@ -450,7 +483,6 @@ export default {
     const fetchHotArticles = async () => {
       try {
         hotLoading.value = true
-        // 调用热门文章接口，指定返回5条
         const res = await getHotArticles(5)
         if (res.code === 200) {
           hotArticles.value = res.rows || []
@@ -468,26 +500,26 @@ export default {
 
     // 初始化
     onMounted(async () => {
-      // 先加载所有数据
+      // 加载基础数据
       await fetchCategoryList()
       await fetchHotArticles()
       await fetchArticleList()
 
-      // 数据加载完成后初始化雪花（避免主线程阻塞）
+      // 初始化雪花和滚动监听
       nextTick(() => {
         initIntersectionObserver()
 
-        // ✅ 修复：补全雪花初始化（调用init方法）
+        // 初始化雪花特效
         if (snowCanvas.value) {
           snowEffectInstance = new SnowEffect(snowCanvas.value)
-          snowEffectInstance.init() // 关键：调用初始化方法
+          snowEffectInstance.init()
         }
       })
     })
 
     // 销毁
     onUnmounted(() => {
-      // 销毁雪花特效实例，防止内存泄漏
+      // 销毁雪花特效
       if (snowEffectInstance) {
         snowEffectInstance.destroy()
         snowEffectInstance = null
@@ -498,10 +530,10 @@ export default {
     })
 
     return {
-      snowCanvas, // 返回canvas的ref
+      snowCanvas,
       searchKeyword,
       currentCategory,
-      currentTag, // 新增：返回标签选中状态
+      currentTag,
       totalArticle,
       categoryList,
       articleList,
@@ -518,14 +550,15 @@ export default {
       handleCategoryClick,
       handleTagClick,
       handleSearch,
-      goToArticleDetail
+      goToArticleDetail,
+      searchTip
     }
   }
 }
 </script>
 
 <style scoped>
-/* 原有样式全部保留，仅新增标签激活样式和动画样式 */
+/* 全局样式重置 */
 * {
   margin: 0;
   padding: 0;
@@ -541,6 +574,7 @@ export default {
   position: relative;
 }
 
+/* 雪花Canvas样式 */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -551,6 +585,7 @@ export default {
   z-index: 0;
 }
 
+/* 导航栏样式 */
 .nav-bar {
   width: 100%;
   height: 60px;
@@ -605,6 +640,7 @@ export default {
   color: #ffd700;
 }
 
+/* 主容器样式 */
 .main-container {
   max-width: 1200px;
   min-height: calc(100vh - 60px);
@@ -616,7 +652,7 @@ export default {
   z-index: 1;
 }
 
-/* 左侧固定侧边栏 + CSDN风格透明滚动条 */
+/* 左侧侧边栏样式 */
 .sidebar {
   width: 300px;
   height: calc(100vh - 80px);
@@ -626,12 +662,12 @@ export default {
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
-  /* CSDN风格透明滚动条 - Firefox */
+  /* 透明滚动条 - Firefox */
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 107, 139, 0.3) transparent;
 }
 
-/* 左侧滚动条 - Chrome/Safari */
+/* 透明滚动条 - Chrome/Safari */
 .sidebar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -648,6 +684,7 @@ export default {
   background-color: rgba(255, 107, 139, 0.5);
 }
 
+/* 右侧内容区样式 */
 .content-area {
   flex: 1;
   display: flex;
@@ -655,6 +692,7 @@ export default {
   gap: 20px;
 }
 
+/* 博主信息卡片 */
 .profile-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
@@ -744,6 +782,7 @@ export default {
   box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4);
 }
 
+/* 分类/标签/热门文章盒子通用样式 */
 .category-box, .tag-cloud-box, .hot-article-box {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
@@ -758,6 +797,7 @@ export default {
   border-bottom: 2px solid #ff6b8b;
 }
 
+/* 分类列表样式 */
 .category-list {
   list-style: none;
   display: flex;
@@ -801,6 +841,7 @@ export default {
   border-radius: 8px;
 }
 
+/* 标签云样式 */
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -818,7 +859,6 @@ export default {
   cursor: pointer;
 }
 
-/* 新增：标签激活样式 */
 .tag-item.active {
   background-color: rgba(255, 107, 139, 0.2);
   color: #ff6b8b;
@@ -830,6 +870,7 @@ export default {
   transform: scale(1.03);
 }
 
+/* 热门文章样式 */
 .hot-article-list {
   list-style: none;
   display: flex;
@@ -881,6 +922,7 @@ export default {
   color: #ff6b8b;
 }
 
+/* 搜索框样式 */
 .search-box {
   display: flex;
   gap: 10px;
@@ -927,28 +969,39 @@ export default {
   box-shadow: 0 0 10px rgba(255, 107, 139, 0.3);
 }
 
+/* 搜索提示样式 */
+.search-tip {
+  font-size: 12px;
+  color: #ff6b8b;
+  padding: 8px 10px;
+  background-color: rgba(255, 107, 139, 0.1);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+}
+
+/* 博客列表样式 */
 .blog-list {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-/* 博客卡片样式 + 动画基础设置 - 重点优化 */
+/* 博客卡片样式 */
 .blog-card {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 12px;
   padding: 24px;
-  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 更丝滑的弹性缓动 */
+  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   overflow: hidden;
   position: relative;
-  /* 动画初始状态 */
   opacity: 0;
   transform: translateY(20px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* 新增：卡片装饰元素 - 渐变光效 */
+/* 卡片装饰元素 */
 .card-decoration {
   position: absolute;
   top: 0;
@@ -968,7 +1021,7 @@ export default {
   pointer-events: none;
 }
 
-/* 渐入上浮动画定义 */
+/* 渐入上浮动画 */
 @keyframes fadeInUp {
   0% {
     opacity: 0;
@@ -980,19 +1033,16 @@ export default {
   }
 }
 
-/* 触发入场动画 */
 .blog-card.animate-in {
   animation: fadeInUp 0.8s ease forwards;
-  /* 根据索引延迟入场，每个卡片延迟0.1s */
   animation-delay: calc(var(--animation-delay) * 0.1s);
 }
 
-/* 加载更多时的动画优化（更快的动画） */
 .blog-card.loading-more {
   animation-duration: 0.5s;
 }
 
-/* 通过data-index设置延迟变量 */
+/* 卡片索引延迟 */
 .blog-card[data-index="0"] { --animation-delay: 0; }
 .blog-card[data-index="1"] { --animation-delay: 1; }
 .blog-card[data-index="2"] { --animation-delay: 2; }
@@ -1004,30 +1054,26 @@ export default {
 .blog-card[data-index="8"] { --animation-delay: 8; }
 .blog-card[data-index="9"] { --animation-delay: 9; }
 
-/* 鼠标悬浮浮动特效 - 全面优化 */
+/* 卡片悬浮效果 */
 .blog-card:hover {
-  transform: translateY(-10px) scale(1.02); /* 更大的上浮和缩放效果 */
+  transform: translateY(-10px) scale(1.02);
   box-shadow: 0 20px 40px rgba(255, 107, 139, 0.25),
-  0 0 0 1px rgba(255, 107, 139, 0.1); /* 双层阴影+微光边框 */
-  background-color: rgba(17, 40, 65, 0.95); /* 略微提亮背景 */
+  0 0 0 1px rgba(255, 107, 139, 0.1);
+  background-color: rgba(17, 40, 65, 0.95);
 
-  /* 激活装饰光效 */
   .card-decoration {
     opacity: 1;
     animation: gradientFlow 3s ease infinite;
   }
 
-  /* 标题文字放大 */
   .blog-title {
     transform: translateX(-4px);
   }
 
-  /* 元信息轻微上浮 */
   .blog-meta {
     transform: translateY(-2px);
   }
 
-  /* 按钮微缩放 */
   .like-btn, .comment-btn {
     transform: scale(1.1);
   }
@@ -1046,6 +1092,7 @@ export default {
   }
 }
 
+/* 博客卡片内容样式 */
 .blog-title {
   font-size: 18px;
   margin-bottom: 12px;
@@ -1062,7 +1109,6 @@ export default {
   position: relative;
 }
 
-/* 标题文字hover特效 */
 .blog-title a::after {
   content: '';
   position: absolute;
@@ -1156,13 +1202,13 @@ export default {
   background-color: rgba(255, 107, 139, 0.1);
 }
 
-/* 无限滚动触发标记（不可见） */
+/* 无限滚动触发标记 */
 .load-trigger {
   height: 1px;
   margin-top: 10px;
 }
 
-/* 加载提示 */
+/* 空提示/加载提示样式 */
 .empty-tip, .load-more-tip {
   padding: 15px;
   text-align: center;
@@ -1178,7 +1224,7 @@ export default {
   color: #eee;
 }
 
-/* 侧边栏底部页脚样式 */
+/* 侧边栏页脚样式 */
 .sidebar-footer {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
@@ -1234,7 +1280,6 @@ export default {
     margin-top: 20px;
   }
 
-  /* 移动端弱化悬浮效果，提升体验 */
   .blog-card {
     padding: 20px;
   }
@@ -1245,7 +1290,7 @@ export default {
   }
 
   .card-decoration {
-    display: none; /* 移动端关闭渐变光效，提升性能 */
+    display: none;
   }
 }
 
