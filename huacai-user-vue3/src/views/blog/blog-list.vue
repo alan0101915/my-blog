@@ -192,6 +192,8 @@
 <script>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
+// 导入雪花特效工具类
+import SnowEffect from '@/utils/snowEffect'
 // 导入分类API
 import { getCategoryList } from '@/api/blog/category'
 // 导入文章API（包含新增的标签查询接口）
@@ -205,6 +207,10 @@ import {
 export default {
   name: 'BlogHomePage',
   setup() {
+    // 雪花特效相关
+    const snowCanvas = ref(null) // 获取canvas元素的ref
+    let snowEffectInstance = null // 雪花特效实例
+
     // 分类列表（从后端获取）
     const categoryList = ref([])
     // 搜索和筛选参数
@@ -462,24 +468,37 @@ export default {
 
     // 初始化
     onMounted(async () => {
-      // 先加载分类
+      // 先加载所有数据
       await fetchCategoryList()
-      // 加载热门文章
       await fetchHotArticles()
-      // 加载第一页文章
       await fetchArticleList()
-      // 确保DOM渲染完成后初始化监听
+
+      // 数据加载完成后初始化雪花（避免主线程阻塞）
       nextTick(() => {
         initIntersectionObserver()
+
+        // ✅ 修复：补全雪花初始化（调用init方法）
+        if (snowCanvas.value) {
+          snowEffectInstance = new SnowEffect(snowCanvas.value)
+          snowEffectInstance.init() // 关键：调用初始化方法
+        }
       })
     })
 
     // 销毁
     onUnmounted(() => {
+      // 销毁雪花特效实例，防止内存泄漏
+      if (snowEffectInstance) {
+        snowEffectInstance.destroy()
+        snowEffectInstance = null
+      }
+
+      // 销毁滚动监听
       if (observer) observer.disconnect()
     })
 
     return {
+      snowCanvas, // 返回canvas的ref
       searchKeyword,
       currentCategory,
       currentTag, // 新增：返回标签选中状态
