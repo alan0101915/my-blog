@@ -140,7 +140,19 @@
 
         <!-- 博客列表（底部添加加载触发标记） -->
         <div class="blog-list" v-if="articleList.length > 0">
-          <div class="blog-card" v-for="article in articleList" :key="article.id">
+          <div
+              class="blog-card"
+              v-for="(article, index) in articleList"
+              :key="article.id"
+              :data-index="index"
+              :class="{
+              'animate-in': articleList.length > 0,
+              'loading-more': article.isLoadingMore
+            }"
+          >
+            <!-- 新增：卡片装饰元素 -->
+            <div class="card-decoration"></div>
+
             <div class="blog-header">
               <h3 class="blog-title">
                 <a href="javascript:;" @click="goToArticleDetail(article.id)">{{ article.title }}</a>
@@ -303,11 +315,15 @@ export default {
           pagination.totalPage = Math.ceil(pagination.total / pagination.pageSize)
           totalArticle.value = res.total || 0
 
-          // 合并列表数据
+          // 合并列表数据（添加加载更多标记）
           if (!isLoadMore) {
             articleList.value = newList
           } else {
-            articleList.value = [...articleList.value, ...newList]
+            // 加载更多时标记新数据，用于动画优化
+            articleList.value = [...articleList.value, ...newList.map(item => ({
+              ...item,
+              isLoadingMore: true
+            }))]
           }
 
           // 判断是否还有更多数据
@@ -490,7 +506,7 @@ export default {
 </script>
 
 <style scoped>
-/* 原有样式全部保留，仅新增标签激活样式 */
+/* 原有样式全部保留，仅新增标签激活样式和动画样式 */
 * {
   margin: 0;
   padding: 0;
@@ -553,7 +569,7 @@ export default {
   color: #ccc;
   text-decoration: none;
   font-size: 16px;
-  transition: color 0.3s;
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nav-item.active {
@@ -607,7 +623,7 @@ export default {
 .sidebar::-webkit-scrollbar-thumb {
   background-color: rgba(255, 107, 139, 0.3);
   border-radius: 3px;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .sidebar::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 107, 139, 0.5);
@@ -624,7 +640,7 @@ export default {
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
   padding: 20px;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .profile-card:hover {
@@ -700,7 +716,7 @@ export default {
   border-radius: 18px;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .subscribe-btn:hover {
@@ -733,7 +749,7 @@ export default {
 .category-item {
   padding: 6px 8px;
   border-radius: 5px;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -779,7 +795,7 @@ export default {
   color: #eee;
   text-decoration: none;
   font-size: 12px;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 }
 
@@ -805,7 +821,7 @@ export default {
 .hot-article-item {
   padding: 6px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hot-article-item:last-child {
@@ -862,10 +878,16 @@ export default {
   color: #fff;
   outline: none;
   font-size: 13px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .search-input::placeholder {
   color: #ccc;
+}
+
+.search-input:focus {
+  border-color: rgba(255, 107, 139, 0.5);
+  box-shadow: 0 0 0 2px rgba(255, 107, 139, 0.2);
 }
 
 .search-btn {
@@ -876,13 +898,14 @@ export default {
   border: none;
   border-radius: 19px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 13px;
 }
 
 .search-btn:hover {
   background-color: #ff4757;
   transform: scale(1.03);
+  box-shadow: 0 0 10px rgba(255, 107, 139, 0.3);
 }
 
 .blog-list {
@@ -891,37 +914,154 @@ export default {
   gap: 15px;
 }
 
+/* 博客卡片样式 + 动画基础设置 - 重点优化 */
 .blog-card {
   background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
-  padding: 20px;
-  transition: all 0.3s ease;
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 更丝滑的弹性缓动 */
   overflow: hidden;
   position: relative;
+  /* 动画初始状态 */
+  opacity: 0;
+  transform: translateY(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* 新增：卡片装饰元素 - 渐变光效 */
+.card-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+      120deg,
+      rgba(255, 107, 139, 0) 0%,
+      rgba(255, 107, 139, 0.05) 50%,
+      rgba(255, 107, 139, 0) 100%
+  );
+  background-size: 200% 200%;
+  opacity: 0;
+  transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 渐入上浮动画定义 */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 触发入场动画 */
+.blog-card.animate-in {
+  animation: fadeInUp 0.8s ease forwards;
+  /* 根据索引延迟入场，每个卡片延迟0.1s */
+  animation-delay: calc(var(--animation-delay) * 0.1s);
+}
+
+/* 加载更多时的动画优化（更快的动画） */
+.blog-card.loading-more {
+  animation-duration: 0.5s;
+}
+
+/* 通过data-index设置延迟变量 */
+.blog-card[data-index="0"] { --animation-delay: 0; }
+.blog-card[data-index="1"] { --animation-delay: 1; }
+.blog-card[data-index="2"] { --animation-delay: 2; }
+.blog-card[data-index="3"] { --animation-delay: 3; }
+.blog-card[data-index="4"] { --animation-delay: 4; }
+.blog-card[data-index="5"] { --animation-delay: 5; }
+.blog-card[data-index="6"] { --animation-delay: 6; }
+.blog-card[data-index="7"] { --animation-delay: 7; }
+.blog-card[data-index="8"] { --animation-delay: 8; }
+.blog-card[data-index="9"] { --animation-delay: 9; }
+
+/* 鼠标悬浮浮动特效 - 全面优化 */
 .blog-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.2);
+  transform: translateY(-10px) scale(1.02); /* 更大的上浮和缩放效果 */
+  box-shadow: 0 20px 40px rgba(255, 107, 139, 0.25),
+  0 0 0 1px rgba(255, 107, 139, 0.1); /* 双层阴影+微光边框 */
+  background-color: rgba(17, 40, 65, 0.95); /* 略微提亮背景 */
+
+  /* 激活装饰光效 */
+  .card-decoration {
+    opacity: 1;
+    animation: gradientFlow 3s ease infinite;
+  }
+
+  /* 标题文字放大 */
+  .blog-title {
+    transform: translateX(-4px);
+  }
+
+  /* 元信息轻微上浮 */
+  .blog-meta {
+    transform: translateY(-2px);
+  }
+
+  /* 按钮微缩放 */
+  .like-btn, .comment-btn {
+    transform: scale(1.1);
+  }
+}
+
+/* 渐变流动动画 */
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 .blog-title {
   font-size: 18px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   position: relative;
   z-index: 2;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .blog-title a {
   color: #fff;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   cursor: pointer;
+  position: relative;
+}
+
+/* 标题文字hover特效 */
+.blog-title a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, #ff6b8b, #ff8fa3);
+  transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .blog-title a:hover {
   color: #ff6b8b;
-  text-shadow: 0 0 5px rgba(255, 107, 139, 0.3);
+  text-shadow: 0 0 8px rgba(255, 107, 139, 0.4);
+}
+
+.blog-title a:hover::after {
+  width: 100%;
 }
 
 .blog-meta {
@@ -930,28 +1070,32 @@ export default {
   gap: 12px;
   font-size: 12px;
   color: #ccc;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   position: relative;
   z-index: 2;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .meta-item a {
   color: #ff6b8b;
   text-decoration: none;
   cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .meta-item a:hover {
   text-decoration: underline;
+  color: #ff8fa3;
 }
 
 .blog-excerpt {
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: #eee;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   position: relative;
   z-index: 2;
+  transition: all 0.4s ease;
 }
 
 .read-more {
@@ -960,28 +1104,37 @@ export default {
   font-weight: 500;
   cursor: pointer;
   font-size: 13px;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  padding-left: 4px;
 }
 
 .read-more:hover {
   text-decoration: underline;
+  color: #ff8fa3;
+  padding-left: 8px;
 }
 
 .blog-footer {
   display: flex;
-  gap: 15px;
+  gap: 20px;
   font-size: 13px;
   color: #ccc;
   position: relative;
   z-index: 2;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .like-btn, .comment-btn {
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  padding: 4px 8px;
+  border-radius: 4px;
 }
 
 .like-btn:hover, .comment-btn:hover {
   color: #ff6b8b;
+  background-color: rgba(255, 107, 139, 0.1);
 }
 
 /* 无限滚动触发标记（不可见） */
@@ -998,6 +1151,12 @@ export default {
   font-size: 13px;
   background-color: rgba(17, 40, 65, 0.9);
   border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.empty-tip:hover, .load-more-tip:hover {
+  background-color: rgba(17, 40, 65, 0.95);
+  color: #eee;
 }
 
 /* 侧边栏底部页脚样式 */
@@ -1026,7 +1185,7 @@ export default {
   color: #eee;
   text-decoration: none;
   font-size: 11px;
-  transition: color 0.3s ease;
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar-footer .footer-links a:hover {
@@ -1055,6 +1214,20 @@ export default {
   .sidebar-footer {
     margin-top: 20px;
   }
+
+  /* 移动端弱化悬浮效果，提升体验 */
+  .blog-card {
+    padding: 20px;
+  }
+
+  .blog-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 12px 24px rgba(255, 107, 139, 0.2);
+  }
+
+  .card-decoration {
+    display: none; /* 移动端关闭渐变光效，提升性能 */
+  }
 }
 
 @media (max-width: 576px) {
@@ -1072,6 +1245,10 @@ export default {
 
   .search-btn {
     width: 100%;
+  }
+
+  .blog-card:hover {
+    transform: translateY(-4px) scale(1.005);
   }
 }
 </style>
