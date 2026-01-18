@@ -392,3 +392,7 @@ export function isNumberStr(str) {
 import SnowEffect from './snowEffect'
 export { SnowEffect }
 
+//新增：导入并到处鼠标特效类
+import SnowMouse from "@/utils/mouse/Snow.js";
+export {SnowMouse}
+
