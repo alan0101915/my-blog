@@ -282,7 +282,7 @@
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
-import { SnowEffect } from '@/utils' // 启用雪花特效工具类
+import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
 
 export default {
   name: 'HomePage',
@@ -317,12 +317,11 @@ export default {
       })
     }
 
-    // 雪花鼠标相关
+    // 雪花鼠标相关（仅替换为工具类调用，参数完全不变）
     const boneElement = ref(null)
-    let mouseX = 0, mouseY = 0, boneX = 0, boneY = 0, animationId = null
-    const config = { followSpeed: 0.5, rotateAmplitude: 10 }
+    let snowMouseInstance = null // 雪花鼠标实例
 
-    // 小狗动画相关
+    // 小狗动画相关（完全保留原代码）
     const dog = ref(null)
     const dogStatus = ref("小狗正在摇尾巴～")
     let dogAnimId = null
@@ -353,7 +352,7 @@ export default {
       document.body.style.overflow = ''
     }
 
-    // 小狗待机动画集合
+    // 小狗待机动画集合（完全保留原代码）
     const dogIdleAnims = [
       () => {
         const rotate = Math.sin(Date.now() * 0.005) * 10
@@ -385,7 +384,7 @@ export default {
       }
     ]
 
-    // 执行小狗动画
+    // 执行小狗动画（完全保留原代码）
     const animateDog = () => {
       if (!dog.value) return
       const now = Date.now()
@@ -397,7 +396,7 @@ export default {
       dogAnimId = requestAnimationFrame(animateDog)
     }
 
-    // 小狗hover交互
+    // 小狗hover交互（完全保留原代码）
     const handleDogHover = () => {
       animState = 1
       lastStateChange = Date.now()
@@ -412,7 +411,7 @@ export default {
       }
     }
 
-    // 小狗点击交互
+    // 小狗点击交互（完全保留原代码）
     const handleDogClick = () => {
       if (dog.value) {
         dog.value.style.transition = "all 0.3s ease"
@@ -428,22 +427,6 @@ export default {
       }
     }
 
-    // 雪花鼠标更新
-    const updateBoneCursor = () => {
-      if (!boneElement.value) return
-      boneX += (mouseX - boneX) * config.followSpeed
-      boneY += (mouseY - boneY) * config.followSpeed
-      const rotate = Math.sin(Date.now() * 0.002) * config.rotateAmplitude
-      boneElement.value.style.transform = `translate(${boneX}px, ${boneY}px) rotate(${rotate}deg) translateZ(0)`
-      animationId = requestAnimationFrame(updateBoneCursor)
-    }
-
-    // 鼠标移动监听
-    const handleMouseMove = (e) => {
-      mouseX = e.clientX
-      mouseY = e.clientY
-    }
-
     // 挂载生命周期
     onMounted(() => {
       // 初始化雪花特效（启用）
@@ -452,24 +435,18 @@ export default {
         snowEffectInstance.init() // 初始化雪花特效
       }
 
-      // 初始化雪花鼠标
+      // 初始化雪花鼠标（替换为工具类调用，参数完全不变）
       if (boneElement.value) {
-        mouseX = window.innerWidth / 2
-        mouseY = window.innerHeight / 2
-        boneX = mouseX
-        boneY = mouseY
-        updateBoneCursor()
+        snowMouseInstance = new SnowMouse()
+        snowMouseInstance.init(boneElement.value)
       }
 
-      // 初始化小狗动画
+      // 初始化小狗动画（完全保留原代码）
       if (dog.value) {
         dog.value.addEventListener('mouseenter', handleDogHover)
         dog.value.addEventListener('click', handleDogClick)
         animateDog()
       }
-
-      // 监听鼠标移动
-      window.addEventListener('mousemove', handleMouseMove, { passive: true })
     })
 
     // 卸载生命周期
@@ -480,13 +457,16 @@ export default {
         snowEffectInstance = null // 清空实例引用，避免内存泄漏
       }
 
-      // 清除动画帧
-      if (animationId) cancelAnimationFrame(animationId)
+      // 销毁雪花鼠标（工具类方式）
+      if (snowMouseInstance) {
+        snowMouseInstance.destroy()
+        snowMouseInstance = null
+      }
+
+      // 清除动画帧（完全保留原代码）
       if (dogAnimId) cancelAnimationFrame(dogAnimId)
 
-      // 移除事件监听
-      window.removeEventListener('mousemove', handleMouseMove)
-
+      // 移除事件监听（完全保留原代码）
       if (dog.value) {
         dog.value.removeEventListener('mouseenter', handleDogHover)
         dog.value.removeEventListener('click', handleDogClick)
@@ -533,30 +513,8 @@ export default {
   overflow-x: hidden;
 }
 
-/* 雪花鼠标样式 - 提高z-index */
+/* 雪花鼠标样式 - 工具类已封装，此处仅保留空类 */
 .snow-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  font-size: 24px;
-  pointer-events: none;
-  z-index: 1000000; /* 改为比弹窗更高的层级 */
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform;
-  user-select: none;
-  background: linear-gradient(135deg, #ffffff 0%, #b3e5fc 50%, #ffffff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 6px rgba(179, 229, 252, 0.9)) drop-shadow(0 0 12px rgba(100, 181, 246, 0.7));
-  transition: none !important;
-}
-.snow-cursor::after {
-  content: "❄️";
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 /* 雪花Canvas样式 - 保留 */

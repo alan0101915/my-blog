@@ -2,6 +2,8 @@
   <div class="blog-detail-page">
     <!-- 雪花特效Canvas层 -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
+    <!-- 雪花鼠标DOM元素（供工具类使用） -->
+    <div ref="snowMouseElement" class="snow-mouse"></div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
@@ -69,6 +71,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 // 导入雪花特效工具类
 import SnowEffect from '@/utils/snowEffect'
+// 导入你的雪花鼠标工具类（匹配你的路径）
+import SnowMouse from '@/utils/mouse/Snow'
 // 导入API
 import { getArticleDetail } from '@/api/blog/article'
 import { getCategoryList } from '@/api/blog/category'
@@ -80,6 +84,10 @@ export default {
     const router = useRouter()
     const snowCanvas = ref(null)
     let snowEffectInstance = null
+
+    // 雪花鼠标相关（完全匹配你的工具类）
+    const snowMouseElement = ref(null)
+    let snowMouseInstance = null
 
     // 文章详情数据
     const articleDetail = ref({})
@@ -160,6 +168,14 @@ export default {
         snowEffectInstance = new SnowEffect(snowCanvas.value)
         snowEffectInstance.init()
       }
+
+      // 初始化你的雪花鼠标工具类（100%匹配你的调用方式）
+      if (snowMouseElement.value) {
+        // 1. 创建SnowMouse实例（无参构造）
+        snowMouseInstance = new SnowMouse()
+        // 2. 调用init方法，传入DOM元素
+        snowMouseInstance.init(snowMouseElement.value)
+      }
     })
 
     // 销毁
@@ -169,10 +185,17 @@ export default {
         snowEffectInstance.destroy()
         snowEffectInstance = null
       }
+
+      // 销毁你的雪花鼠标工具类实例
+      if (snowMouseInstance) {
+        snowMouseInstance.destroy()
+        snowMouseInstance = null
+      }
     })
 
     return {
       snowCanvas,
+      snowMouseElement, // 暴露给模板的ref
       articleDetail,
       loading,
       formatDate,
@@ -185,6 +208,9 @@ export default {
 </script>
 
 <style scoped>
+* {
+  cursor: none !important;
+}
 /* 基础样式 */
 .blog-detail-page {
   width: 100%;
@@ -202,6 +228,17 @@ export default {
   height: 100%;
   pointer-events: none;
   z-index: 0;
+}
+
+/* 雪花鼠标容器样式（仅占位，具体样式由你的工具类控制） */
+.snow-mouse {
+  /* 基础占位样式，你的工具类会覆盖这些样式 */
+  display: block;
+}
+
+/* 隐藏原生鼠标（配合雪花鼠标效果） */
+:deep(body) {
+  cursor: none !important;
 }
 
 /* 导航栏样式 */
@@ -407,6 +444,14 @@ export default {
 
 /* 响应式适配 */
 @media (max-width: 768px) {
+  /* 移动端恢复原生鼠标，隐藏雪花鼠标 */
+  .snow-mouse {
+    display: none !important;
+  }
+  :deep(body) {
+    cursor: default !important;
+  }
+
   .article-content {
     padding: 20px;
   }
@@ -425,6 +470,17 @@ export default {
 
   .nav-item {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 576px) {
+  .article-footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .like-btn, .back-btn {
+    width: 100%;
   }
 }
 </style>

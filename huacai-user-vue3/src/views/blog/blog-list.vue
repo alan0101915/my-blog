@@ -2,6 +2,10 @@
   <div class="blog-home-page">
     <!-- 雪花特效Canvas层 -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
+    <!-- 雪花拖尾容器 -->
+    <div class="snow-trail-container" id="snow-trail-container"></div>
+    <!-- 雪花鼠标DOM元素（供工具类使用） -->
+    <div ref="snowMouseElement" class="snow-mouse"></div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
@@ -195,8 +199,7 @@
 <script>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
-// 导入雪花特效工具类
-import SnowEffect from '@/utils/snowEffect'
+import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
 // 导入分类API
 import { getCategoryList } from '@/api/blog/category'
 // 导入文章API
@@ -213,6 +216,10 @@ export default {
     // 雪花特效相关
     const snowCanvas = ref(null)
     let snowEffectInstance = null
+
+    // 雪花鼠标相关（完全匹配你的工具类）
+    const snowMouseElement = ref(null)
+    let snowMouseInstance = null
 
     // 分类列表（从后端获取）
     const categoryList = ref([])
@@ -519,6 +526,14 @@ export default {
           snowEffectInstance = new SnowEffect(snowCanvas.value)
           snowEffectInstance.init()
         }
+
+        // 初始化你的雪花鼠标工具类（100%匹配你的调用方式）
+        if (snowMouseElement.value) {
+          // 1. 创建SnowMouse实例（无参构造，匹配你的代码）
+          snowMouseInstance = new SnowMouse()
+          // 2. 调用init方法，传入DOM元素（完全匹配你的接口）
+          snowMouseInstance.init(snowMouseElement.value)
+        }
       })
     })
 
@@ -532,10 +547,17 @@ export default {
 
       // 销毁滚动监听
       if (observer) observer.disconnect()
+
+      // 销毁你的雪花鼠标工具类实例（匹配你的destroy方法）
+      if (snowMouseInstance) {
+        snowMouseInstance.destroy()
+        snowMouseInstance = null
+      }
     })
 
     return {
       snowCanvas,
+      snowMouseElement, // 暴露给模板的ref
       searchKeyword,
       currentCategory,
       currentTag,
@@ -569,6 +591,7 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
+  cursor: none !important;
 }
 
 .blog-home-page {
@@ -588,6 +611,18 @@ export default {
   height: 100%;
   pointer-events: none;
   z-index: 0;
+}
+
+/* 雪花鼠标容器样式（仅占位，具体样式由你的工具类控制） */
+.snow-mouse {
+  /* 基础占位样式，你的工具类会覆盖这些样式 */
+  display: block;
+  /* 隐藏原生鼠标，配合雪花鼠标显示 */
+}
+
+/* 隐藏原生鼠标（配合雪花鼠标效果） */
+body {
+  cursor: none !important;
 }
 
 /* 导航栏样式 */
@@ -1296,6 +1331,14 @@ export default {
 
   .card-decoration {
     display: none;
+  }
+
+  /* 移动端恢复原生鼠标，隐藏雪花鼠标 */
+  .snow-mouse {
+    display: none !important;
+  }
+  body {
+    cursor: default !important;
   }
 }
 
