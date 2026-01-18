@@ -116,24 +116,24 @@
             </div>
             <div class="stats-container">
               <div class="stat-card" @click="tomyblog">
-                <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">我的博客系统</div>
+                <div class="stat-number">博客系统</div>
+                <div class="stat-desc">点击进入</div>
               </div>
               <div class="stat-card" @click="toSkillPage">
-                <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">我的技术栈</div>
+                <div class="stat-number">技术栈</div>
+                <div class="stat-desc">点击进入</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">实验室</div>
+                <div class="stat-desc">点击进入</div>
+              </div>
+              <div class="stat-card" @click="toResource">
+                <div class="stat-number">我的资源</div>
+                <div class="stat-desc">点击进入</div>
               </div>
               <div class="stat-card">
                 <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">我的实验室</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">前端技能</div>
-              </div>
-              <div class="stat-card" @click="toSkillPage">
-                <div class="stat-number">敬请期待</div>
-                <div class="stat-desc">后端技能</div>
+                <div class="stat-desc">点击进入</div>
               </div>
             </div>
 
@@ -295,6 +295,15 @@ export default {
       router.push({ name: 'BlogList' }).catch(err => {
         if (!err.message.includes('Avoided redundant navigation')) {
           console.error('跳转博客失败:', err)
+        }
+      })
+    }
+
+    //跳转到我的资源页面
+    const toResource = () => {
+      router.push({ name: 'MyResources' }).catch(err => {
+        if (!err.message.includes('Avoided redundant navigation')) {
+          console.error('跳转资源失败:', err)
         }
       })
     }
@@ -492,6 +501,7 @@ export default {
       snowCanvas,
       tomyblog,
       toSkillPage,
+      toResource,
       boneElement,
       dog,
       dogStatus,

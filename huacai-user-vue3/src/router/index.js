@@ -93,6 +93,12 @@ export const constantRoutes = [
             component: () => import('@/views/skill/skill-page.vue'),
             hidden: true,
           },
+          {
+            path: 'my-resources',
+            name: 'MyResources', // 核心：给我的资源页加命名路由（最常用）
+            component: () => import('@/views/resources/my-resources.vue'),
+            hidden: true,
+          },
         ],
         hidden: true
       }
