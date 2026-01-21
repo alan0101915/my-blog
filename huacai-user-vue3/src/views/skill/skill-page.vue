@@ -1,23 +1,49 @@
 <template>
   <div class="skill-page">
-    <!-- 雪花特效Canvas层 -->
+    <!-- 恢复雪花特效Canvas层 -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
-    <!-- 雪花鼠标组件 -->
-    <div ref="boneElement" class="snow-cursor"></div>
+    <!-- 雪花鼠标组件 - 确保ref正确绑定 -->
+    <div ref="snowCursor" class="snow-cursor">❄️</div>
+    <!-- 鼠标轨迹特效 -->
+    <div ref="mouseTrailContainer" class="mouse-trail-container"></div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
       <div class="nav-container">
-        <div class="nav-left">个人简历 | 技能展示</div>
+        <div class="nav-left">
+          <span class="nav-title-text">个人简历 | 技能展示</span>
+          <span class="nav-title-icon">❄️</span>
+        </div>
         <div class="nav-right">
-          <a href="#" class="nav-item" @click.prevent="toHomePage">主页</a>
-          <a href="#" class="nav-item">项目</a>
-          <a href="#" class="nav-item">经验</a>
-          <a href="#" class="nav-item" @click.prevent="toggleQrModal">联系</a>
-          <a href="#" class="nav-item">博客</a>
-          <a href="#" class="nav-item active">技能</a>
-          <a href="#" class="nav-item">其他</a>
-          <span class="theme-toggle">●</span>
+          <a href="#" class="nav-item" @click.prevent="toHomePage">
+            <span class="nav-item-text">主页</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-item-text">项目</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-item-text">经验</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <a href="#" class="nav-item" @click.prevent="toggleQrModal">
+            <span class="nav-item-text">联系</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-item-text">博客</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <a href="#" class="nav-item active">
+            <span class="nav-item-text">技能</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-item-text">其他</span>
+            <span class="nav-item-line"></span>
+          </a>
+          <span class="theme-toggle" @click="toggleTheme">●</span>
         </div>
       </div>
     </nav>
@@ -31,571 +57,45 @@
         <!-- 技能标题区域 -->
         <div class="skill-header">
           <h1 class="skill-title">
-            <span>我的技能栈</span>
+            <span class="title-char" v-for="(char, index) in '我的技能栈'" :key="index" :style="{animationDelay: index * 0.1 + 's'}">
+              {{ char }}
+            </span>
             <div class="title-decoration"></div>
           </h1>
-          <p class="skill-subtitle">持续学习，不断进阶 💪</p>
+          <p class="skill-subtitle">
+            <span class="subtitle-text">持续学习，不断进阶 💪</span>
+          </p>
         </div>
-        <!-- 在技能雷达图容器后添加 -->
-        <div class="skills-tag-cloud" style="position: relative; z-index: 2; margin: 40px 0; text-align: center;">
-          <h2 class="tag-cloud-title" style="font-size: 28px; color: #fff; margin-bottom: 25px; position: relative; display: inline-block;">
-<!--            技术关键词-->
-<!--            <div style="width: 60px; height: 3px; background: #ff6b8b; margin: 10px auto 0; border-radius: 2px;"></div>-->
+
+        <!-- 技术关键词标签云 -->
+        <div class="skills-tag-cloud" style="position: relative; z-index: 2; margin: 40px 0; min-height: 400px;">
+          <h2 class="tag-cloud-title" style="font-size: 28px; color: #fff; margin-bottom: 25px; position: relative; display: inline-block; text-align: center; width: 100%;">
           </h2>
-          <div class="tags-container" style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 20px; background: rgba(17, 40, 65, 0.8); border-radius: 15px;">
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Vue3</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">JavaScript</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3);transition: all 0.3s ease;">HTML5</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">CSS3</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">React</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Node.js</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3);transition: all 0.3s ease;">MySQL</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Vite</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Git</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Element Plus</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Docker</span>
-            <span class="skill-tag" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; background: rgba(179, 229, 252, 0.2); color: #b3e5fc; border: 1px solid rgba(179, 229, 252, 0.3); transition: all 0.3s ease;">Linux</span>
-          </div>
-        </div>
-
-
-        <!-- 技能掌握层级容器（添加flex布局） -->
-        <div class="skill-level-container" style="position: relative; z-index: 2; margin: 40px 0;display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between;">
-          <!-- 精通级技能 -->
-          <div class="skill-level-card master-level" style="background: rgba(17, 40, 65, 0.9); border-radius: 15px; padding: 20px; margin-bottom: 0; border-left: 4px solid #1dd1a1;width: calc(50% - 10px);">
-            <div class="level-header" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-              <div class="level-badge" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(29, 209, 161, 0.2); display: flex; align-items: center; justify-content: center; font-size: 20px;">🏆</div>
-              <h3 class="level-name" style="font-size: 20px; color: #1dd1a1; font-weight: bold;">精通（90%+）</h3>
-              <span class="level-desc" style="color: #ccc; font-size: 14px;">核心技能，可独立落地项目</span>
-            </div>
-            <div class="skill-tags" style="display: flex; flex-wrap: wrap; gap: 12px;">
-              <div class="skill-tag-item" style="background: rgba(29, 209, 161, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #1dd1a1; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">HTML5/CSS3</span>
-                <span style="color: #1dd1a1; font-size: 12px;">95%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(29, 209, 161, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #1dd1a1; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">Git/NPM/Yarn</span>
-                <span style="color: #1dd1a1; font-size: 12px;">90%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(29, 209, 161, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #1dd1a1; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">VS Code/IDEA</span>
-                <span style="color: #1dd1a1; font-size: 12px;">95%</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 掌握级技能 -->
-          <div class="skill-level-card learn-level" style="background: rgba(17, 40, 65, 0.9); border-radius: 15px; padding: 20px; margin-bottom: 0; border-left: 4px solid #ff8e53;width: calc(50% - 10px);">
-            <div class="level-header" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-              <div class="level-badge" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 142, 83, 0.2); display: flex; align-items: center; justify-content: center; font-size: 20px;">📚</div>
-              <h3 class="level-name" style="font-size: 20px; color: #ff8e53; font-weight: bold;">掌握（70%-79%）</h3>
-              <span class="level-desc" style="color: #ccc; font-size: 14px;">学习中技能，可完成基础开发</span>
-            </div>
-            <div class="skill-tags" style="display: flex; flex-wrap: wrap; gap: 12px;">
-              <div class="skill-tag-item" style="background: rgba(255, 142, 83, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #ff8e53; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">TypeScript</span>
-                <span style="color: #ff8e53; font-size: 12px;">70%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(255, 142, 83, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #ff8e53; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">Spring Boot</span>
-                <span style="color: #ff8e53; font-size: 12px;">75%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(255, 142, 83, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #ff8e53; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">React + Redux</span>
-                <span style="color: #ff8e53; font-size: 12px;">65%</span>
-              </div>
-            </div>
-          </div>
-          <!-- 熟练级技能 -->
-          <div class="skill-level-card proficient-level" style="background: rgba(17, 40, 65, 0.9); border-radius: 15px; padding: 20px; margin-bottom: 0; border-left: 4px solid #ff6b8b;width: calc(50% - 10px);">
-            <div class="level-header" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-              <div class="level-badge" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 107, 139, 0.2); display: flex; align-items: center; justify-content: center; font-size: 20px;">⭐</div>
-              <h3 class="level-name" style="font-size: 20px; color: #ff6b8b; font-weight: bold;">熟练（80%-89%）</h3>
-              <span class="level-desc" style="color: #ccc; font-size: 14px;">常用技能，可独立开发功能</span>
-            </div>
-            <div class="skill-tags" style="display: flex; flex-wrap: wrap; gap: 12px;">
-              <div class="skill-tag-item" style="background: rgba(255, 107, 139, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #ff6b8b; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">JavaScript/ES6+</span>
-                <span style="color: #ff6b8b; font-size: 12px;">85%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(255, 107, 139, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #ff6b8b; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">Vue3 + Pinia</span>
-                <span style="color: #ff6b8b; font-size: 12px;">88%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(255, 107, 139, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #ff6b8b; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">Webpack/Vite</span>
-                <span style="color: #ff6b8b; font-size: 12px;">80%</span>
-              </div>
-            </div>
-          </div>
-
-
-
-          <!-- 了解级技能 -->
-          <div class="skill-level-card know-level" style="background: rgba(17, 40, 65, 0.9); border-radius: 15px; padding: 20px; border-left: 4px solid #74c0fc;width: calc(50% - 10px);">
-            <div class="level-header" style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-              <div class="level-badge" style="width: 40px; height: 40px; border-radius: 50%; background: rgba(116, 192, 252, 0.2); display: flex; align-items: center; justify-content: center; font-size: 20px;">📖</div>
-              <h3 class="level-name" style="font-size: 20px; color: #74c0fc; font-weight: bold;">了解（50%-69%）</h3>
-              <span class="level-desc" style="color: #ccc; font-size: 14px;">入门级技能，可配合完成开发</span>
-            </div>
-            <div class="skill-tags" style="display: flex; flex-wrap: wrap; gap: 12px;">
-              <div class="skill-tag-item" style="background: rgba(116, 192, 252, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #74c0fc; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">MySQL</span>
-                <span style="color: #74c0fc; font-size: 12px;">70%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(116, 192, 252, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #74c0fc; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">Docker</span>
-                <span style="color: #74c0fc; font-size: 12px;">45%</span>
-              </div>
-              <div class="skill-tag-item" style="background: rgba(116, 192, 252, 0.1); padding: 10px 20px; border-radius: 8px; display: flex; align-items: center; gap: 8px;">
-                <span style="color: #74c0fc; font-size: 16px;">★</span>
-                <span style="color: #fff; font-size: 14px;">微信小程序/uni-app</span>
-                <span style="color: #74c0fc; font-size: 12px;">50%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 技能雷达图 -->
-        <div class="skill-radar-container">
-          <h2 class="radar-title">技能雷达图</h2>
-          <div class="radar-chart">
-            <canvas ref="radarCanvas" width="400" height="400"></canvas>
-          </div>
-        </div>
-
-        <!-- 学习规划 -->
-        <div class="learning-plan">
-          <h3 class="plan-title">学习规划</h3>
-          <div class="plan-timeline">
-            <div class="plan-item">
-              <div class="plan-period">2026 Q1</div>
-              <div class="plan-content">
-                <span class="plan-status">📚 进行中</span>
-                <span class="plan-desc">深入学习React生态，完成1个实战项目</span>
-              </div>
-            </div>
-            <div class="plan-item">
-              <div class="plan-period">2026 Q2</div>
-              <div class="plan-content">
-                <span class="plan-status">🎯 计划中</span>
-                <span class="plan-desc">学习微前端架构，掌握qiankun框架</span>
-              </div>
-            </div>
-            <div class="plan-item">
-              <div class="plan-period">2026 全年</div>
-              <div class="plan-content">
-                <span class="plan-status">🌟 长期目标</span>
-                <span class="plan-desc">成为全栈开发工程师，掌握云原生部署</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- 技能卡片容器 -->
-      <div class="skills-container">
-        <!-- 前端技能模块 -->
-        <div class="skill-card">
-          <div class="skill-card-header" @click="toggleSkillCard('frontend')">
-            <div class="skill-icon">
-              <span>🖥️</span>
-            </div>
-            <h2 class="skill-category">前端开发</h2>
-            <div class="toggle-icon" :class="{ rotated: expandedCards.frontend }">+</div>
-          </div>
-          <div class="skill-card-body" v-show="expandedCards.frontend">
-            <!-- 基础技能 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">基础技能</h3>
-              <div class="skill-items">
-                <!-- HTML -->
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">HTML5</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★★</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 95%"></div>
-                    </div>
-                    <span class="percent">95%</span>
-                  </div>
-                </div>
-
-                <!-- CSS -->
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">CSS3/LESS/SCSS</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 90%"></div>
-                    </div>
-                    <span class="percent">90%</span>
-                  </div>
-                </div>
-
-                <!-- JavaScript -->
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">JavaScript/ES6+</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 85%"></div>
-                    </div>
-                    <span class="percent">85%</span>
-                  </div>
-                </div>
-
-                <!-- TypeScript -->
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">TypeScript</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 70%"></div>
-                    </div>
-                    <span class="percent">70%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 框架技能 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">框架与库</h3>
-              <div class="skill-items">
-                <!-- Vue -->
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Vue3 + Vue Router + Pinia</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 88%"></div>
-                    </div>
-                    <span class="percent">88%</span>
-                  </div>
-                </div>
-
-                <!-- React -->
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">React + React Router + Redux</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 65%"></div>
-                    </div>
-                    <span class="percent">65%</span>
-                  </div>
-                </div>
-
-                <!-- UI框架 -->
-
-              </div>
-            </div>
-
-            <!-- 工程化工具 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">工程化与工具</h3>
-              <div class="skill-items">
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Webpack/Vite</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 80%"></div>
-                    </div>
-                    <span class="percent">80%</span>
-                  </div>
-                </div>
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Git/NPM/Yarn</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★★</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 90%"></div>
-                    </div>
-                    <span class="percent">90%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 关联项目 -->
-            <div class="related-projects">
-              <h3 class="project-title">关联项目</h3>
-              <div class="project-cards">
-                <div class="project-card" @click="toProjectDetail('blog-frontend')">
-                  <div class="project-icon">📝</div>
-                  <div class="project-info">
-                    <h4 class="project-name">个人博客前台</h4>
-                    <p class="project-desc">基于Vue3 + Element Plus开发的响应式博客前台</p>
-                    <div class="project-tech">Vue3 / Vite / Pinia</div>
-                  </div>
-                  <div class="project-arrow">→</div>
-                </div>
-                <div class="project-card" @click="toProjectDetail('resume-site')">
-                  <div class="project-icon">👤</div>
-                  <div class="project-info">
-                    <h4 class="project-name">个人简历网站</h4>
-                    <p class="project-desc">包含雪花特效、交互动画的个性化简历展示网站</p>
-                    <div class="project-tech">Vue3 / CSS动画 / Canvas</div>
-                  </div>
-                  <div class="project-arrow">→</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 后端技能模块 -->
-        <div class="skill-card">
-          <div class="skill-card-header" @click="toggleSkillCard('backend')">
-            <div class="skill-icon">
-              <span>⚙️</span>
-            </div>
-            <h2 class="skill-category">后端开发</h2>
-            <div class="toggle-icon" :class="{ rotated: expandedCards.backend }">+</div>
-          </div>
-          <div class="skill-card-body" v-show="expandedCards.backend">
-            <!-- 框架技能 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">后端框架</h3>
-              <div class="skill-items">
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Spring Boot</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 75%"></div>
-                    </div>
-                    <span class="percent">75%</span>
-                  </div>
-                </div>
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Node.js / Express</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 80%"></div>
-                    </div>
-                    <span class="percent">80%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 数据库技能 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">数据库</h3>
-              <div class="skill-items">
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">MySQL</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 70%"></div>
-                    </div>
-                    <span class="percent">70%</span>
-                  </div>
-                </div>
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Redis</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★☆☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 50%"></div>
-                    </div>
-                    <span class="percent">50%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 部署与运维 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">部署与运维</h3>
-              <div class="skill-items">
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Docker</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★☆☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 45%"></div>
-                    </div>
-                    <span class="percent">45%</span>
-                  </div>
-                </div>
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Nginx</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★☆☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 55%"></div>
-                    </div>
-                    <span class="percent">55%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 关联项目 -->
-            <div class="related-projects">
-              <h3 class="project-title">关联项目</h3>
-              <div class="project-cards">
-                <div class="project-card" @click="toProjectDetail('blog-backend')">
-                  <div class="project-icon">🔧</div>
-                  <div class="project-info">
-                    <h4 class="project-name">博客系统后端</h4>
-                    <p class="project-desc">基于Spring Boot开发的博客接口服务</p>
-                    <div class="project-tech">Spring Boot / MySQL / MyBatis</div>
-                  </div>
-                  <div class="project-arrow">→</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 其他技能模块 -->
-        <div class="skill-card">
-          <div class="skill-card-header" @click="toggleSkillCard('other')">
-            <div class="skill-icon">
-              <span>🌟</span>
-            </div>
-            <h2 class="skill-category">其他技能</h2>
-            <div class="toggle-icon" :class="{ rotated: expandedCards.other }">+</div>
-          </div>
-          <div class="skill-card-body" v-show="expandedCards.other">
-            <!-- 其他技能 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">跨平台/小程序</h3>
-              <div class="skill-items">
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">微信小程序</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 65%"></div>
-                    </div>
-                    <span class="percent">65%</span>
-                  </div>
-                </div>
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">uni-app</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★☆☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 40%"></div>
-                    </div>
-                    <span class="percent">40%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 工具与软技能 -->
-            <div class="skill-group">
-              <h3 class="skill-group-title">工具与软技能</h3>
-              <div class="skill-items">
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">VS Code/IDEA</span>
-                    <span class="skill-status mastered">已掌握</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★★★★</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 95%"></div>
-                    </div>
-                    <span class="percent">95%</span>
-                  </div>
-                </div>
-                <div class="skill-item">
-                  <div class="skill-info">
-                    <span class="skill-name">Linux基础</span>
-                    <span class="skill-status learning">学习中</span>
-                  </div>
-                  <div class="skill-rating">
-                    <span class="stars">★★☆☆☆</span>
-                    <div class="progress-bar">
-                      <div class="progress-fill" style="width: 50%"></div>
-                    </div>
-                    <span class="percent">50%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="tags-container" style="position: relative; min-height: 400px; max-width: 900px; margin: 0 auto;">
+            <span class="skill-tag tag-1" data-skill="95">Vue3</span>
+            <span class="skill-tag tag-2" data-skill="90">JavaScript</span>
+            <span class="skill-tag tag-3" data-skill="88">HTML5</span>
+            <span class="skill-tag tag-4" data-skill="85">CSS3</span>
+            <span class="skill-tag tag-5" data-skill="75">React</span>
+            <span class="skill-tag tag-6" data-skill="80">Node.js</span>
+            <span class="skill-tag tag-7" data-skill="70">MySQL</span>
+            <span class="skill-tag tag-8" data-skill="85">Vite</span>
+            <span class="skill-tag tag-9" data-skill="88">Git</span>
+            <span class="skill-tag tag-10" data-skill="82">Element Plus</span>
+            <span class="skill-tag tag-11" data-skill="65">Docker</span>
+            <span class="skill-tag tag-12" data-skill="70">Linux</span>
           </div>
         </div>
       </div>
     </main>
 
-    <!-- 优化后的底部栏（带交互效果） -->
+    <!-- 底部栏 -->
     <footer class="custom-footer">
       <div class="footer-top">
-        <!-- 最后更新（带悬停高亮） -->
         <div class="update-container">
           <i class="update-icon">📅</i>
           <span class="update-time">最后更新: 2026-01-14</span>
         </div>
-        <!-- 社交链接（带图标旋转+文字上移） -->
         <div class="social-links">
           <a href="https://github.com/gaoyuxuan" target="_blank" class="social-link">
             <i class="social-icon">⛄</i>
@@ -607,14 +107,13 @@
           </a>
         </div>
       </div>
-      <!-- 版权信息（带渐变色动画） -->
       <div class="footer-bottom">
         <p class="copyright-text">© 2026 高宇轩的技术博客 | 保留所有权利</p>
       </div>
     </footer>
 
     <!-- 回到顶部按钮 -->
-    <button class="back-to-top" @click="backToTop">
+    <button class="back-to-top" @click="backToTop" ref="backToTopBtn">
       <span class="bow-left"></span>
       <span class="bow-right"></span>
       <span class="bow-string"></span>
@@ -649,13 +148,18 @@
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted, watch } from 'vue'
+// 恢复雪花特效工具类（若项目中有该文件，取消注释）
 import { SnowEffect } from '@/utils'
 
 export default {
   name: 'SkillPage',
   setup() {
-    // 路由实例
     const router = useRouter()
+    const isDarkTheme = ref(true)
+    const backToTopBtn = ref(null)
+    const mouseTrailContainer = ref(null)
+    let trailElements = []
+    let trailAnimationId = null
 
     // 跳转首页
     const toHomePage = () => {
@@ -666,31 +170,31 @@ export default {
       })
     }
 
-    // 跳转项目详情
-    const toProjectDetail = (projectId) => {
-      console.log('跳转到项目详情:', projectId)
-      // router.push({ name: 'ProjectDetail', params: { id: projectId } })
+    // 切换主题
+    const toggleTheme = () => {
+      isDarkTheme.value = !isDarkTheme.value
+      document.documentElement.classList.toggle('light-theme', !isDarkTheme.value)
+      document.documentElement.classList.toggle('dark-theme', isDarkTheme.value)
+
+      // 主题切换动画
+      const skillPage = document.querySelector('.skill-page')
+      skillPage.classList.add('theme-transition')
+      setTimeout(() => {
+        skillPage.classList.remove('theme-transition')
+      }, 500)
     }
 
-    // 雪花特效
+    // 雪花特效（恢复初始化）
     const snowCanvas = ref(null)
     let snowEffectInstance = null
 
-    // 雪花鼠标
-    const boneElement = ref(null)
-    let mouseX = 0, mouseY = 0, boneX = 0, boneY = 0, animationId = null
-    const config = { followSpeed: 0.5, rotateAmplitude: 10 }
-
-    // 技能卡片展开状态
-    const expandedCards = ref({
-      frontend: false,
-      backend: false,
-      other: false
-    })
-
-    // 切换技能卡片展开/收起
-    const toggleSkillCard = (cardType) => {
-      expandedCards.value[cardType] = !expandedCards.value[cardType]
+    // 雪花鼠标 - 修复核心问题：ref名称统一为snowCursor
+    const snowCursor = ref(null) // 修正ref名称
+    let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0, cursorAnimationId = null
+    const cursorConfig = {
+      followSpeed: 0.08,  // 降低跟随速度，更跟手
+      rotateAmplitude: 15,
+      floatAmplitude: 3
     }
 
     // 微信二维码弹窗
@@ -698,6 +202,17 @@ export default {
     const toggleQrModal = () => {
       showQrModal.value = !showQrModal.value
       document.body.style.overflow = showQrModal.value ? 'hidden' : ''
+
+      // 弹窗动画增强
+      if (showQrModal.value) {
+        const modal = document.querySelector('.qr-modal-content')
+        modal.style.transform = 'scale(0.8) rotate(-5deg)'
+        modal.style.opacity = '0'
+        setTimeout(() => {
+          modal.style.transform = 'scale(1) rotate(0)'
+          modal.style.opacity = '1'
+        }, 50)
+      }
     }
     const closeQrModal = () => {
       showQrModal.value = false
@@ -706,415 +221,509 @@ export default {
 
     // 回到顶部
     const backToTop = () => {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
+      // 增强回到顶部动画
+      const scrollToTop = () => {
+        const currentPosition = window.pageYOffset
+        if (currentPosition > 0) {
+          window.scrollTo(0, currentPosition - Math.max(30, currentPosition / 10))
+          requestAnimationFrame(scrollToTop)
+        }
+      }
+      scrollToTop()
+
+      // 按钮动画
+      if (backToTopBtn.value) {
+        backToTopBtn.value.classList.add('btn-active')
+        setTimeout(() => {
+          backToTopBtn.value.classList.remove('btn-active')
+        }, 300)
+      }
+    }
+
+    // 更新雪花鼠标位置 - 修复核心逻辑
+    const updateSnowCursor = () => {
+      if (!snowCursor.value) return
+
+      // 平滑跟随鼠标（修复居中偏移）
+      cursorX += (mouseX - cursorX - 14) * cursorConfig.followSpeed // 适配28px尺寸的居中偏移
+      cursorY += (mouseY - cursorY - 14) * cursorConfig.followSpeed
+
+      // 添加浮动和旋转效果
+      const time = Date.now() * 0.001
+      const rotate = Math.sin(time * 2) * cursorConfig.rotateAmplitude
+      const floatY = Math.sin(time * 1.5) * cursorConfig.floatAmplitude
+
+      // 应用变换
+      snowCursor.value.style.transform = `translate(${cursorX}px, ${cursorY + floatY}px) rotate(${rotate}deg)`
+
+      cursorAnimationId = requestAnimationFrame(updateSnowCursor)
+    }
+
+    // 监听滚动显示/隐藏回到顶部按钮
+    const handleScroll = () => {
+      if (backToTopBtn.value) {
+        const scrollY = window.pageYOffset
+        backToTopBtn.value.style.opacity = scrollY > 300 ? '1' : '0'
+        backToTopBtn.value.style.pointerEvents = scrollY > 300 ? 'auto' : 'none'
+      }
+
+      // 视差滚动效果
+      const bgContainer = document.querySelector('.bg-container')
+      if (bgContainer) {
+        bgContainer.style.transform = `translateY(${scrollY * 0.1}px)`
+      }
+
+      // 标签云视差
+      const tagsContainer = document.querySelector('.tags-container')
+      if (tagsContainer) {
+        tagsContainer.style.transform = `translateY(${scrollY * 0.05}px)`
+      }
+    }
+
+    // 创建鼠标轨迹（修复轨迹缺失）
+    const createMouseTrail = (x, y) => {
+      if (!mouseTrailContainer.value) return
+
+      // 限制轨迹数量（增加数量，更明显）
+      if (trailElements.length > 30) {
+        const oldest = trailElements.shift()
+        if (oldest && oldest.parentNode) {
+          mouseTrailContainer.value.removeChild(oldest)
+        }
+      }
+
+      const trail = document.createElement('div')
+      trail.className = 'mouse-trail'
+      trail.style.left = `${x - 10}px` // 轨迹偏移，避免和主光标重叠
+      trail.style.top = `${y - 10}px`
+
+      // 随机雪花样式（确保显示完整的雪花字符）
+      const snowChars = ['❄️', '❅', '❆', '☃️']
+      trail.textContent = snowChars[Math.floor(Math.random() * snowChars.length)]
+
+      // 随机大小和透明度（调整范围，更清晰）
+      const size = Math.random() * 12 + 8
+      trail.style.fontSize = `${size}px`
+      trail.style.opacity = Math.random() * 0.8 + 0.2
+
+      // 随机颜色（增强对比度）
+      const colors = ['#ffffff', '#b3e5fc', '#74c0fc', '#66a3e5']
+      trail.style.color = colors[Math.floor(Math.random() * colors.length)]
+
+      mouseTrailContainer.value.appendChild(trail)
+      trailElements.push(trail)
+
+      // 轨迹动画（调整速度，更流畅）
+      let opacity = parseFloat(trail.style.opacity)
+      let scale = 1
+      let posX = x - 10
+      let posY = y - 10
+      const speed = Math.random() * 0.5 + 0.3
+
+      const animateTrail = () => {
+        opacity -= 0.008
+        scale += 0.015
+        posY += speed
+        posX += (Math.random() - 0.5) * 1.5
+
+        trail.style.opacity = opacity
+        trail.style.transform = `scale(${scale})`
+        trail.style.left = `${posX}px`
+        trail.style.top = `${posY}px`
+
+        if (opacity <= 0) {
+          if (trail.parentNode) {
+            mouseTrailContainer.value.removeChild(trail)
+          }
+          const index = trailElements.indexOf(trail)
+          if (index > -1) {
+            trailElements.splice(index, 1)
+          }
+          return false
+        }
+        return true
+      }
+
+      const trailUpdate = () => {
+        if (animateTrail()) {
+          requestAnimationFrame(trailUpdate)
+        }
+      }
+      trailUpdate()
+    }
+
+    // 标签躲避逻辑
+    let tags = []
+    let tagAnimationId = null
+    const tagConfig = {
+      avoidRadius: 80,
+      avoidSpeed: 5,
+      returnSpeed: 0.1,
+      container: null,
+      collisionPadding: 10, // 标签之间的额外间距
+      collisionSpeed: 3 // 碰撞分离速度
+    }
+
+    // 初始化标签
+    const initTags = () => {
+      const container = document.querySelector('.tags-container')
+      if (!container) return
+      tagConfig.container = container
+      const containerRect = container.getBoundingClientRect()
+
+      const tagElements = document.querySelectorAll('.skill-tag')
+      tags = Array.from(tagElements).map(tag => {
+        const rect = tag.getBoundingClientRect()
+        // 获取技能熟练度
+        const skillLevel = parseInt(tag.dataset.skill || 80)
+
+        // 随机生成初始位置
+        let initX, initY
+        let attempts = 0
+        const maxAttempts = 50
+
+        // 初始位置也避免重叠
+        do {
+          initX = Math.random() * (containerRect.width - rect.width)
+          initY = Math.random() * (containerRect.height - rect.height)
+          attempts++
+        } while (checkInitialCollision(initX, initY, rect.width, rect.height) && attempts < maxAttempts)
+
+        // 添加熟练度进度条
+        const progressBar = document.createElement('div')
+        progressBar.className = 'skill-progress'
+        progressBar.style.width = '0%'
+        progressBar.style.opacity = '0'
+        tag.appendChild(progressBar)
+
+        // 入场动画后显示进度条
+        setTimeout(() => {
+          progressBar.style.width = `${skillLevel}%`
+          progressBar.style.opacity = '1'
+        }, 1000)
+
+        return {
+          element: tag,
+          initX: initX,  // 保存随机初始位置
+          initY: initY,
+          currentX: initX,
+          currentY: initY,
+          width: rect.width,
+          height: rect.height,
+          velocityX: (Math.random() - 0.5) * 0.5, // 随机初始微小速度
+          velocityY: (Math.random() - 0.5) * 0.5,
+          skillLevel: skillLevel,
+          pulseTimer: null
+        }
+      })
+
+      // 应用随机初始位置到DOM
+      tags.forEach((tag, index) => {
+        // 标签入场动画
+        tag.element.style.left = `${tag.currentX}px`
+        tag.element.style.top = `${tag.currentY}px`
+        tag.element.style.opacity = '0'
+        tag.element.style.transform = 'scale(0) rotate(180deg)'
+
+        setTimeout(() => {
+          tag.element.style.opacity = '1'
+          tag.element.style.transform = 'scale(1) rotate(0)'
+        }, 300 + index * 100)
+
+        // 添加交互效果
+        tag.element.addEventListener('mouseenter', () => {
+          tag.element.style.transform = 'scale(1.2) translateY(-10px) rotate(5deg)'
+          tag.element.style.zIndex = 10
+          tag.element.style.background = 'rgba(179, 229, 252, 0.4)'
+          tag.element.style.color = '#fff'
+          tag.element.style.boxShadow = '0 10px 25px rgba(179, 229, 252, 0.8)'
+
+          // 脉冲效果
+          tag.pulseTimer = setInterval(() => {
+            tag.element.style.boxShadow = tag.element.style.boxShadow.includes('0 15px 30px')
+                ? '0 10px 25px rgba(179, 229, 252, 0.8)'
+                : '0 15px 30px rgba(179, 229, 252, 0.9)'
+          }, 300)
+        })
+
+        tag.element.addEventListener('mouseleave', () => {
+          tag.element.style.transform = ''
+          tag.element.style.zIndex = 1
+          tag.element.style.background = ''
+          tag.element.style.color = ''
+          tag.element.style.boxShadow = ''
+
+          // 清除脉冲效果
+          if (tag.pulseTimer) {
+            clearInterval(tag.pulseTimer)
+            tag.pulseTimer = null
+          }
+        })
+
+        // 点击效果
+        tag.element.addEventListener('click', () => {
+          tag.element.style.transform = 'scale(1.3) rotate(10deg)'
+          tag.element.style.boxShadow = '0 15px 30px rgba(255, 107, 139, 0.8)'
+
+          // 震动效果
+          let shakeCount = 0
+          const shakeInterval = setInterval(() => {
+            const shakeX = (Math.random() - 0.5) * 10
+            const shakeY = (Math.random() - 0.5) * 10
+            tag.element.style.transform = `scale(1.3) rotate(10deg) translate(${shakeX}px, ${shakeY}px)`
+            shakeCount++
+            if (shakeCount > 5) {
+              clearInterval(shakeInterval)
+              setTimeout(() => {
+                tag.element.style.transform = ''
+                tag.element.style.boxShadow = ''
+              }, 100)
+            }
+          }, 50)
+        })
       })
     }
 
-    // 技能雷达图
-    const radarCanvas = ref(null)
-    let radarChartInstance = null
-
-    // 悬浮提示框管理（单例模式，避免重复创建）
-    let tooltipElement = null
-
-// 创建/更新提示框
-    // 创建/更新提示框（修复层级和样式）
-    const createTooltip = (text, x, y) => {
-      // 如果提示框已存在，更新内容和位置
-      if (tooltipElement) {
-        tooltipElement.innerText = text
-        tooltipElement.style.left = `${x + 10}px`
-        tooltipElement.style.top = `${y + 10}px`
-        return
-      }
-
-      // 首次创建提示框（优化样式，确保可见）
-      tooltipElement = document.createElement('div')
-      tooltipElement.style.cssText = `
-    position: fixed; /* 固定定位，避免滚动偏移 */
-    background: rgba(10, 25, 41, 0.95);
-    color: #fff;
-    font-size: 14px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid #ff6b8b;
-    box-shadow: 0 4px 12px rgba(255, 107, 139, 0.5); /* 增强阴影，更容易看见 */
-    pointer-events: none;
-    z-index: 99999; /* 提高层级，避免被遮挡 */
-    transition: opacity 0.2s ease;
-    opacity: 0;
-    font-family: "Microsoft YaHei", sans-serif;
-    backdrop-filter: blur(2px); /* 增加毛玻璃效果，更醒目 */
-  `
-      tooltipElement.innerText = text
-      // 位置偏移10px，避免遮挡鼠标
-      tooltipElement.style.left = `${x + 10}px`
-      tooltipElement.style.top = `${y + 10}px`
-      document.body.appendChild(tooltipElement)
-
-      // 渐显动画
-      setTimeout(() => {
-        if (tooltipElement) {
-          tooltipElement.style.opacity = '1'
+    // 检查初始位置是否重叠
+    const checkInitialCollision = (x, y, width, height) => {
+      for (let i = 0; i < tags.length; i++) {
+        const existingTag = tags[i]
+        if (
+            x < existingTag.currentX + existingTag.width + tagConfig.collisionPadding &&
+            x + width + tagConfig.collisionPadding > existingTag.currentX &&
+            y < existingTag.currentY + existingTag.height + tagConfig.collisionPadding &&
+            y + height + tagConfig.collisionPadding > existingTag.currentY
+        ) {
+          return true
         }
-      }, 10)
+      }
+      return false
     }
 
-// 销毁提示框
-    const destroyTooltip = () => {
-      if (tooltipElement) {
-        // 渐隐动画
-        tooltipElement.style.opacity = '0'
-        setTimeout(() => {
-          if (tooltipElement && tooltipElement.parentNode) {
-            document.body.removeChild(tooltipElement)
-            tooltipElement = null
+    // 检测并处理标签碰撞
+    const handleTagCollisions = () => {
+      for (let i = 0; i < tags.length; i++) {
+        for (let j = i + 1; j < tags.length; j++) {
+          const tag1 = tags[i]
+          const tag2 = tags[j]
+
+          // 计算两个标签的中心
+          const tag1CenterX = tag1.currentX + tag1.width / 2
+          const tag1CenterY = tag1.currentY + tag1.height / 2
+          const tag2CenterX = tag2.currentX + tag2.width / 2
+          const tag2CenterY = tag2.currentY + tag2.height / 2
+
+          // 计算距离
+          const dx = tag2CenterX - tag1CenterX
+          const dy = tag2CenterY - tag1CenterY
+          const distance = Math.sqrt(dx * dx + dy * dy)
+
+          // 最小距离（包含padding）
+          const minDistance = (tag1.width + tag2.width) / 2 + tagConfig.collisionPadding
+
+          // 如果发生碰撞
+          if (distance < minDistance && distance > 0) {
+            // 计算分离方向
+            const angle = Math.atan2(dy, dx)
+            const overlap = minDistance - distance
+
+            // 分离两个标签
+            const separationX = Math.cos(angle) * overlap * 0.5 * tagConfig.collisionSpeed
+            const separationY = Math.sin(angle) * overlap * 0.5 * tagConfig.collisionSpeed
+
+            // 应用分离
+            tag1.currentX -= separationX
+            tag1.currentY -= separationY
+            tag2.currentX += separationX
+            tag2.currentY += separationY
+
+            // 边界检查
+            tag1.currentX = Math.max(0, Math.min(tagConfig.container.clientWidth - tag1.width, tag1.currentX))
+            tag1.currentY = Math.max(0, Math.min(tagConfig.container.clientHeight - tag1.height, tag1.currentY))
+            tag2.currentX = Math.max(0, Math.min(tagConfig.container.clientWidth - tag2.width, tag2.currentX))
+            tag2.currentY = Math.max(0, Math.min(tagConfig.container.clientHeight - tag2.height, tag2.currentY))
           }
-        }, 200)
-      }
-    }
-    // 存储技能点坐标（用于hover检测）
-    const skillPoints = ref([])
-
-// 绘制技能雷达图（修复坐标记录逻辑）
-    const drawRadarChart = () => {
-      if (!radarCanvas.value) return
-
-      const ctx = radarCanvas.value.getContext('2d')
-      let animationProgress = 0
-      const animationSpeed = 0.02
-
-      // 技能数据
-      const skills = [
-        { name: 'HTML/CSS', value: 95, color: '#ff6b8b' },
-        { name: 'JavaScript', value: 85, color: '#ff8e53' },
-        { name: 'Vue', value: 88, color: '#1dd1a1' },
-        { name: 'React', value: 65, color: '#5f27cd' },
-        { name: '后端', value: 70, color: '#00d2d3' },
-        { name: '数据库', value: 60, color: '#ffa801' },
-        { name: '工程化', value: 80, color: '#ff3838' }
-      ]
-
-      const centerX = radarCanvas.value.width / 2
-      const centerY = radarCanvas.value.height / 2
-      const maxRadius = 150
-      const numAxes = skills.length
-      const angleStep = (Math.PI * 2) / numAxes
-
-      // 动画绘制函数
-      const animateDraw = () => {
-        ctx.clearRect(0, 0, radarCanvas.value.width, radarCanvas.value.height)
-
-        // 1. 绘制背景网格
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'
-        ctx.lineWidth = 1
-        for (let i = 0; i <= 5; i++) {
-          const radius = (maxRadius / 5) * i
-          ctx.beginPath()
-          ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
-          ctx.stroke()
-        }
-
-        for (let i = 0; i < numAxes; i++) {
-          const angle = i * angleStep - Math.PI / 2
-          const x = centerX + Math.cos(angle) * maxRadius
-          const y = centerY + Math.sin(angle) * maxRadius
-          ctx.beginPath()
-          ctx.moveTo(centerX, centerY)
-          ctx.lineTo(x, y)
-          ctx.stroke()
-
-          // 绘制技能名称
-          ctx.fillStyle = '#fff'
-          ctx.font = '14px Microsoft YaHei'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          const textX = centerX + Math.cos(angle) * (maxRadius + 20)
-          const textY = centerY + Math.sin(angle) * (maxRadius + 20)
-          ctx.fillText(skills[i].name, textX, textY)
-        }
-
-        // 2. 绘制技能多边形
-        ctx.beginPath()
-        for (let i = 0; i < numAxes; i++) {
-          const angle = i * angleStep - Math.PI / 2
-          const currentValue = (skills[i].value / 100) * animationProgress
-          const radius = currentValue * maxRadius
-          const x = centerX + Math.cos(angle) * radius
-          const y = centerY + Math.sin(angle) * radius
-          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-        }
-        ctx.closePath()
-        const gradient = ctx.createLinearGradient(centerX, 0, centerX, centerY * 2)
-        gradient.addColorStop(0, 'rgba(255, 107, 139, 0.2)')
-        gradient.addColorStop(1, 'rgba(116, 192, 252, 0.2)')
-        ctx.fillStyle = gradient
-        ctx.fill()
-        ctx.strokeStyle = '#ff6b8b'
-        ctx.lineWidth = 2
-        ctx.stroke()
-
-        // 3. 绘制技能点 + 实时更新坐标（关键修复：不等待动画完成，实时更新坐标）
-        const currentPoints = []
-        for (let i = 0; i < numAxes; i++) {
-          const angle = i * angleStep - Math.PI / 2
-          const currentValue = (skills[i].value / 100) * animationProgress
-          const radius = currentValue * maxRadius
-          const x = centerX + Math.cos(angle) * radius
-          const y = centerY + Math.sin(angle) * radius
-
-          // 绘制技能点
-          ctx.beginPath()
-          ctx.arc(x, y, 6, 0, Math.PI * 2)
-          ctx.fillStyle = skills[i].color
-          ctx.fill()
-          ctx.strokeStyle = '#fff'
-          ctx.lineWidth = 2
-          ctx.stroke()
-
-          // 实时记录坐标（无需等待动画完成）
-          currentPoints.push({
-            x,
-            y,
-            name: skills[i].name,
-            value: skills[i].value
-          })
-        }
-
-        // 实时更新技能点坐标（关键修复）
-        skillPoints.value = currentPoints
-
-        // 4. 动画进度控制
-        animationProgress += animationSpeed
-        if (animationProgress < 1) {
-          requestAnimationFrame(animateDraw)
-        } else {
-          drawFinalRadarChart()
         }
       }
+    }
 
-      // 绘制最终状态
-      const drawFinalRadarChart = () => {
-        ctx.clearRect(0, 0, radarCanvas.value.width, radarCanvas.value.height)
+    // 更新标签位置
+    const updateTagsPosition = () => {
+      if (!tags.length || !tagConfig.container) return
 
-        // 背景网格
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'
-        ctx.lineWidth = 1
-        for (let i = 0; i <= 5; i++) {
-          const radius = (maxRadius / 5) * i
-          ctx.beginPath()
-          ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
-          ctx.stroke()
+      const containerRect = tagConfig.container.getBoundingClientRect()
+
+      // 先处理鼠标躲避
+      tags.forEach(tag => {
+        const tagCenterX = containerRect.left + tag.currentX + tag.width / 2
+        const tagCenterY = containerRect.top + tag.currentY + tag.height / 2
+        const dx = mouseX - tagCenterX
+        const dy = mouseY - tagCenterY
+        const distance = Math.sqrt(dx * dx + dy * dy)
+
+        // 鼠标躲避逻辑
+        if (distance < tagConfig.avoidRadius) {
+          const angle = Math.atan2(dy, dx)
+          tag.currentX -= Math.cos(angle) * tagConfig.avoidSpeed
+          tag.currentY -= Math.sin(angle) * tagConfig.avoidSpeed
         }
 
-        for (let i = 0; i < numAxes; i++) {
-          const angle = i * angleStep - Math.PI / 2
-          const x = centerX + Math.cos(angle) * maxRadius
-          const y = centerY + Math.sin(angle) * maxRadius
-          ctx.beginPath()
-          ctx.moveTo(centerX, centerY)
-          ctx.lineTo(x, y)
-          ctx.stroke()
-          ctx.fillStyle = '#fff'
-          ctx.font = '14px Microsoft YaHei'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          const textX = centerX + Math.cos(angle) * (maxRadius + 20)
-          const textY = centerY + Math.sin(angle) * (maxRadius + 20)
-          ctx.fillText(skills[i].name, textX, textY)
+        // 添加微小的随机移动，增加动态效果
+        tag.currentX += tag.velocityX
+        tag.currentY += tag.velocityY
+
+        // 边界限制
+        tag.currentX = Math.max(0, Math.min(containerRect.width - tag.width, tag.currentX))
+        tag.currentY = Math.max(0, Math.min(containerRect.height - tag.height, tag.currentY))
+
+        // 碰到边界反弹
+        if (tag.currentX <= 0 || tag.currentX >= containerRect.width - tag.width) {
+          tag.velocityX *= -1
         }
-
-        // 最终多边形
-        ctx.beginPath()
-        for (let i = 0; i < numAxes; i++) {
-          const angle = i * angleStep - Math.PI / 2
-          const value = skills[i].value / 100
-          const radius = value * maxRadius
-          const x = centerX + Math.cos(angle) * radius
-          const y = centerY + Math.sin(angle) * radius
-          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+        if (tag.currentY <= 0 || tag.currentY >= containerRect.height - tag.height) {
+          tag.velocityY *= -1
         }
-        ctx.closePath()
-        const gradient = ctx.createLinearGradient(centerX, 0, centerX, centerY * 2)
-        gradient.addColorStop(0, 'rgba(255, 107, 139, 0.2)')
-        gradient.addColorStop(1, 'rgba(116, 192, 252, 0.2)')
-        ctx.fillStyle = gradient
-        ctx.fill()
-        ctx.strokeStyle = '#ff6b8b'
-        ctx.lineWidth = 2
-        ctx.stroke()
+      })
 
-        // 最终技能点 + 记录坐标
-        const finalPoints = []
-        for (let i = 0; i < numAxes; i++) {
-          const angle = i * angleStep - Math.PI / 2
-          const value = skills[i].value / 100
-          const radius = value * maxRadius
-          const x = centerX + Math.cos(angle) * radius
-          const y = centerY + Math.sin(angle) * radius
-          ctx.beginPath()
-          ctx.arc(x, y, 6, 0, Math.PI * 2)
-          ctx.fillStyle = skills[i].color
-          ctx.fill()
-          ctx.strokeStyle = '#fff'
-          ctx.lineWidth = 2
-          ctx.stroke()
+      // 处理标签之间的碰撞
+      handleTagCollisions()
 
-          // 记录最终坐标
-          finalPoints.push({
-            x,
-            y,
-            name: skills[i].name,
-            value: skills[i].value
-          })
-        }
+      // 更新DOM位置
+      tags.forEach(tag => {
+        tag.element.style.left = `${tag.currentX}px`
+        tag.element.style.top = `${tag.currentY}px`
+      })
 
-        // 更新技能点坐标
-        skillPoints.value = finalPoints
+      tagAnimationId = requestAnimationFrame(updateTagsPosition)
+    }
+
+    // 适配移动端配置
+    const adjustTagConfigForMobile = () => {
+      if (window.innerWidth <= 768) {
+        tagConfig.avoidRadius = 60
+        tagConfig.avoidSpeed = 3
+        tagConfig.collisionSpeed = 2
+        // 移动端调整光标速度
+        cursorConfig.followSpeed = 0.1
+        cursorConfig.floatAmplitude = 2
+      } else {
+        tagConfig.avoidRadius = 80
+        tagConfig.avoidSpeed = 5
+        tagConfig.collisionSpeed = 3
+        cursorConfig.followSpeed = 0.08
+        cursorConfig.floatAmplitude = 3
       }
 
-      // 启动动画
-      animateDraw()
-    }
-// 新增：鼠标轨迹点（雷达图专用）
-    const radarCursor = ref(null)
-    let radarCursorX = 0
-    let radarCursorY = 0
-    let cursorAnimationId = null
-
-// 更新雷达图鼠标轨迹
-    const updateRadarCursor = () => {
-      if (!radarCursor.value) return
-      radarCursor.value.style.transform = `translate(${radarCursorX}px, ${radarCursorY}px)`
-      cursorAnimationId = requestAnimationFrame(updateRadarCursor)
+      // 重新计算容器尺寸
+      if (tagConfig.container) {
+        const containerRect = tagConfig.container.getBoundingClientRect()
+        // 确保标签在容器内
+        tags.forEach(tag => {
+          tag.currentX = Math.max(0, Math.min(containerRect.width - tag.width, tag.currentX))
+          tag.currentY = Math.max(0, Math.min(containerRect.height - tag.height, tag.currentY))
+        })
+      }
     }
 
-// 雷达图鼠标移动（单独处理，避免和全局鼠标冲突）
-    const handleRadarCursorMove = (e) => {
-      const rect = radarCanvas.value.getBoundingClientRect()
-      radarCursorX = e.clientX - rect.left
-      radarCursorY = e.clientY - rect.top
-    }
-    // 雪花鼠标更新
-    const updateBoneCursor = () => {
-      if (!boneElement.value) return
-      boneX += (mouseX - boneX) * config.followSpeed
-      boneY += (mouseY - boneY) * config.followSpeed
-      const rotate = Math.sin(Date.now() * 0.002) * config.rotateAmplitude
-      boneElement.value.style.transform = `translate(${boneX}px, ${boneY}px) rotate(${rotate}deg) translateZ(0)`
-      animationId = requestAnimationFrame(updateBoneCursor)
-    }
-
-    // 鼠标移动监听
+    // 鼠标移动处理（确保轨迹生成）
     const handleMouseMove = (e) => {
       mouseX = e.clientX
       mouseY = e.clientY
+
+      // 强制生成轨迹（修复缺失）
+      createMouseTrail(e.clientX, e.clientY)
     }
 
-    // 监听窗口大小变化，重新绘制雷达图
-    const handleResize = () => {
-      drawRadarChart()
-    }
-
+    // 挂载时初始化
     onMounted(() => {
-      // 初始化雪花特效
+      // 页面入场动画
+      document.body.classList.add('page-loaded')
+
+      // 强制隐藏原生光标（核心修复）
+      document.body.style.cursor = 'none !important'
+      document.documentElement.style.cursor = 'none !important'
+
+      // 雪花特效初始化
       if (snowCanvas.value) {
         snowEffectInstance = new SnowEffect(snowCanvas.value)
         snowEffectInstance.init()
       }
 
-      // 初始化雪花鼠标
-      if (boneElement.value) {
+      // 初始化雪花鼠标 - 修复初始化逻辑
+      if (snowCursor.value) {
+        // 初始位置居中
         mouseX = window.innerWidth / 2
         mouseY = window.innerHeight / 2
-        boneX = mouseX
-        boneY = mouseY
-        updateBoneCursor()
+        cursorX = mouseX - 14
+        cursorY = mouseY - 14
+
+        // 启动光标动画
+        updateSnowCursor()
+        // 确保光标显示完整
+        snowCursor.value.style.display = 'block'
+        snowCursor.value.style.opacity = '1'
+        snowCursor.value.style.overflow = 'visible'
       }
 
-      // 初始化雷达图
-      drawRadarChart()
+      // 初始化标签
+      initTags()
+      adjustTagConfigForMobile()
+      updateTagsPosition()
 
-      // 事件监听
-      window.addEventListener('mousemove', handleMouseMove, { passive: true })
-      window.addEventListener('resize', handleResize)
-      const radarCanvasEl = radarCanvas.value
-      if (radarCanvasEl) {
-        // 鼠标移动监听（使用addEventListener，确保事件绑定成功）
-        const handleRadarMouseMove = (e) => {
-          // 获取canvas元素的位置和尺寸（兼容滚动）
-          const rect = radarCanvasEl.getBoundingClientRect()
-          // 计算鼠标在canvas内的相对坐标（关键：避免滚动导致偏移）
-          const mouseXInCanvas = e.clientX - rect.left
-          const mouseYInCanvas = e.clientY - rect.top
+      // 添加事件监听（确保鼠标移动事件绑定）
+      window.addEventListener('mousemove', handleMouseMove)
+      window.addEventListener('resize', adjustTagConfigForMobile)
+      window.addEventListener('scroll', handleScroll, { passive: true })
 
-          // 遍历技能点，检测碰撞（扩大检测范围到12px，提高触发率）
-          let hoveredSkill = null
-          skillPoints.value.forEach(skill => {
-            const distance = Math.sqrt(
-                Math.pow(mouseXInCanvas - skill.x, 2) +
-                Math.pow(mouseYInCanvas - skill.y, 2)
-            )
-            // 技能点半径6px，检测范围扩大到12px，更容易触发
-            if (distance < 12) {
-              hoveredSkill = skill
-            }
-          })
-
-          // 显示/隐藏提示框
-          if (hoveredSkill) {
-            // 显示提示框（使用clientX/clientY，避免滚动偏移）
-            createTooltip(
-                `${hoveredSkill.name}：${hoveredSkill.value}%`,
-                e.clientX,
-                e.clientY
-            )
-          } else {
-            // 隐藏提示框
-            destroyTooltip()
-          }
-        }
-
-        // 绑定事件（确保只绑定一次）
-        radarCanvasEl.addEventListener('mousemove', handleRadarMouseMove)
-
-        // 鼠标离开canvas时销毁提示框
-        radarCanvasEl.addEventListener('mouseleave', () => {
-          destroyTooltip()
-        })
-
-        // 窗口大小变化时销毁提示框
-        window.addEventListener('resize', () => {
-          destroyTooltip()
-        })
-
-        // 组件卸载时移除事件监听（避免内存泄漏）
-        onUnmounted(() => {
-          radarCanvasEl.removeEventListener('mousemove', handleRadarMouseMove)
-        })
-      }
+      // 初始化回到顶部按钮状态
+      handleScroll()
     })
 
+    // 卸载时清理
+    onUnmounted(() => {
+      // 恢复原生光标
+      document.body.style.cursor = ''
+      document.documentElement.style.cursor = ''
 
-    // 监听卡片展开状态变化，添加动画效果
-    watch([() => expandedCards.value.frontend, () => expandedCards.value.backend, () => expandedCards.value.other], () => {
-      // 可以在这里添加展开/收起的动画逻辑
+      // 清理光标动画
+      if (cursorAnimationId) cancelAnimationFrame(cursorAnimationId)
+
+      if (tagAnimationId) cancelAnimationFrame(tagAnimationId)
+      if (trailAnimationId) cancelAnimationFrame(trailAnimationId)
+
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('resize', adjustTagConfigForMobile)
+      window.removeEventListener('scroll', handleScroll)
+
+      // 销毁雪花特效
+      if (snowEffectInstance) snowEffectInstance.destroy()
+
+      // 清除标签定时器
+      tags.forEach(tag => {
+        if (tag.pulseTimer) clearInterval(tag.pulseTimer)
+        tag.element.removeEventListener('mouseenter', null)
+        tag.element.removeEventListener('mouseleave', null)
+        tag.element.removeEventListener('click', null)
+      })
+
+      // 清除轨迹元素
+      trailElements.forEach(el => {
+        if (el.parentNode) el.parentNode.removeChild(el)
+      })
+      trailElements = []
     })
 
     return {
       snowCanvas,
-      boneElement,
-      radarCanvas,
-      expandedCards,
+      snowCursor, // 返回正确的ref
       showQrModal,
       toHomePage,
-      toProjectDetail,
-      toggleSkillCard,
       toggleQrModal,
       closeQrModal,
-      backToTop
+      backToTop,
+      toggleTheme,
+      backToTopBtn,
+      mouseTrailContainer
     }
   }
 }
@@ -1127,7 +736,24 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
+  cursor: none !important; /* 强制所有元素隐藏光标 */
+}
+
+/* 隐藏原生光标，只显示雪花光标（强化） */
+body, html {
   cursor: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 页面入场动画 */
+body {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+body.page-loaded {
+  opacity: 1;
 }
 
 .skill-page {
@@ -1137,10 +763,61 @@ export default {
   color: #fff;
   position: relative;
   overflow-x: hidden;
-  padding-bottom: 0; /* 移除底部内边距，避免与底部栏重叠 */
+  padding-bottom: 0;
+  transition: all 0.5s ease;
+  cursor: none !important;
 }
 
-/* 雪花特效和鼠标样式 - 复用首页样式 */
+/* 主题切换过渡 */
+.theme-transition {
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* 亮色主题 */
+:global(.light-theme) .skill-page {
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+:global(.light-theme) .nav-bar {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+:global(.light-theme) .nav-item {
+  color: #666;
+}
+
+:global(.light-theme) .nav-item.active {
+  color: #000;
+}
+
+/* 鼠标轨迹容器 */
+.mouse-trail-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999998 !important;
+  overflow: visible;
+}
+
+/* 鼠标轨迹样式（修复显示不完整） */
+.mouse-trail {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  z-index: 999998;
+  transition: none;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9));
+  transform-origin: center;
+  display: inline-block;
+  line-height: 1;
+  overflow: visible;
+}
+
+/* 恢复雪花Canvas样式 */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -1152,13 +829,18 @@ export default {
   mix-blend-mode: screen;
 }
 
+/* 雪花鼠标样式 - 修复显示不完整 */
 .snow-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  font-size: 24px;
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+  line-height: 28px;
+  text-align: center;
   pointer-events: none;
-  z-index: 1000000;
+  z-index: 9999999 !important; /* 超高层级，确保覆盖所有元素 */
   transform: translateZ(0);
   backface-visibility: hidden;
   will-change: transform;
@@ -1167,17 +849,18 @@ export default {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 6px rgba(179, 229, 252, 0.9)) drop-shadow(0 0 12px rgba(100, 181, 246, 0.7));
+  filter: drop-shadow(0 0 8px rgba(179, 229, 252, 1))
+  drop-shadow(0 0 15px rgba(100, 181, 246, 0.8))
+  drop-shadow(0 0 20px rgba(66, 153, 225, 0.6));
   transition: none !important;
-}
-.snow-cursor::after {
-  content: "❄️";
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: inline-block !important; /* 确保字符显示完整 */
+  opacity: 1 !important;
+  visibility: visible !important;
+  overflow: visible !important;
+  white-space: nowrap;
 }
 
-/* 导航栏样式 - 复用首页样式 */
+/* 导航栏样式 */
 .nav-bar {
   width: 100%;
   height: 70px;
@@ -1187,7 +870,16 @@ export default {
   left: 0;
   z-index: 100;
   backdrop-filter: blur(5px);
+  transition: all 0.3s ease;
+  transform: translateY(-100%);
+  animation: navSlideDown 0.8s ease 0.3s forwards;
+  cursor: none !important;
 }
+
+@keyframes navSlideDown {
+  to { transform: translateY(0); }
+}
+
 .nav-container {
   width: 100%;
   height: 100%;
@@ -1198,32 +890,89 @@ export default {
   padding: 0 20px;
   max-width: 1400px;
 }
+
 .nav-left {
   font-size: 18px;
   font-weight: bold;
   color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+
+.nav-title-icon {
+  animation: spinSlow 5s linear infinite;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .nav-right {
   display: flex;
   align-items: center;
   gap: 25px;
 }
+
 .nav-item {
   color: #ccc;
   text-decoration: none;
   font-size: 14px;
   transition: color 0.3s;
+  position: relative;
+  padding: 5px 0;
+  display: inline-block;
+  cursor: none !important;
 }
+
+.nav-item-text {
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.nav-item-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ff6b8b, #74c0fc);
+  transition: width 0.3s ease;
+  border-radius: 1px;
+}
+
+.nav-item:hover .nav-item-line {
+  width: 100%;
+}
+
 .nav-item.active {
   color: #fff;
   font-weight: bold;
 }
+
+.nav-item.active .nav-item-line {
+  width: 100%;
+}
+
 .nav-item:hover {
   color: #ff6b8b;
+  transform: translateY(-2px);
 }
+
 .theme-toggle {
   font-size: 12px;
   color: #ffd700;
+  cursor: none !important;
+  transition: all 0.3s ease;
+  padding: 5px;
+  border-radius: 50%;
+}
+
+.theme-toggle:hover {
+  transform: scale(1.5) rotate(180deg);
+  color: #74c0fc;
 }
 
 /* 主内容区域 */
@@ -1236,7 +985,18 @@ export default {
   padding-right: 20px;
   position: relative;
   z-index: 1;
-  padding-bottom: 80px; /* 给底部栏预留空间 */
+  padding-bottom: 80px;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: contentFadeIn 1s ease 0.5s forwards;
+  cursor: none !important;
+}
+
+@keyframes contentFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .bg-container {
@@ -1246,6 +1006,7 @@ export default {
   background-size: cover;
   padding: 20px;
   border-radius: 15px;
+  transition: transform 0.1s ease-out;
 }
 
 .bg-overlay {
@@ -1273,6 +1034,22 @@ export default {
   position: relative;
   display: inline-block;
   margin-bottom: 15px;
+  height: 40px;
+  overflow: hidden;
+}
+
+.title-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: charFadeIn 0.5s ease forwards;
+}
+
+@keyframes charFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .title-decoration {
@@ -1281,399 +1058,119 @@ export default {
   background: linear-gradient(90deg, #ff6b8b, #74c0fc);
   margin: 10px auto 0;
   border-radius: 2px;
+  animation: decorationExpand 1s ease 1s forwards;
+  width: 0;
+}
+
+@keyframes decorationExpand {
+  to {
+    width: 80px;
+  }
 }
 
 .skill-subtitle {
   font-size: 18px;
   color: #f8c687;
-  opacity: 0.8;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: subtitleFadeIn 0.5s ease 1.5s forwards;
 }
 
-/* 技能卡片容器 */
-.skills-container {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-bottom: 30px;
-  position: relative;
-  z-index: 2;
+@keyframes subtitleFadeIn {
+  to {
+    opacity: 0.8;
+    transform: translateY(0);
+  }
 }
 
-/* 技能卡片样式 */
-.skill-card {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
-  border: 1px solid rgba(255, 107, 139, 0.2);
-}
-
-.skill-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
-  border-color: rgba(255, 107, 139, 0.5);
-}
-
-/* 技能卡片头部 */
-.skill-card-header {
-  padding: 10px 15px;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  cursor: none !important;
-  background: linear-gradient(90deg, rgba(255, 107, 139, 0.1), rgba(116, 192, 252, 0.1));
-}
-
-.skill-icon {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  background-color: rgba(255, 107, 139, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  transition: all 0.3s ease;
-}
-
-.skill-card-header:hover .skill-icon {
-  transform: scale(1.1);
-  background-color: rgba(255, 107, 139, 0.3);
-}
-
-.skill-category {
-  font-size: 16px;
-  font-weight: bold;
-  color: #fff;
-  flex: 1;
-}
-
-.toggle-icon {
-  font-size: 24px;
-  color: #ff6b8b;
-  transition: transform 0.3s ease;
-  user-select: none;
-}
-
-.toggle-icon.rotated {
-  transform: rotate(45deg);
-}
-
-/* 技能卡片内容 */
-.skill-card-body {
-  padding: 15px;
-  animation: fadeIn 0.5s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* 技能组 */
-.skill-group {
-  margin-bottom: 30px;
-}
-
-.skill-group-title {
-  font-size: 18px;
-  color: #74c0fc;
-  margin-bottom: 15px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(116, 192, 252, 0.2);
-}
-
-/* 技能项 */
-.skill-items {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.skill-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background-color: rgba(10, 25, 41, 0.5);
-  transition: all 0.2s ease;
-}
-
-.skill-item:hover {
-  background-color: rgba(10, 25, 41, 0.7);
-  transform: translateX(5px);
-}
-
-.skill-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.skill-name {
-  font-size: 12px;
-  font-weight: 500;
-  color: #fff;
-}
-
-.skill-status {
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 10px;
-  font-weight: bold;
-}
-
-.skill-status.mastered {
-  background-color: rgba(29, 209, 161, 0.2);
-  color: #1dd1a1;
-  border: 1px solid #1dd1a1;
-}
-
-.skill-status.learning {
-  background-color: rgba(255, 142, 83, 0.2);
-  color: #ff8e53;
-  border: 1px solid #ff8e53;
-}
-
-/* 技能评分 */
-.skill-rating {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.stars {
-  font-size: 16px;
-  color: #ffd700;
-  min-width: 85px;
-}
-
-.progress-bar {
-  flex: 1;
-  height: 6px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ff6b8b, #74c0fc);
-  border-radius: 4px;
-  transition: width 1s ease;
-}
-
-.percent {
-  font-size: 10px;
-  color: #ccc;
-  min-width: 40px;
-  text-align: right;
-}
-
-/* 关联项目 */
-.related-projects {
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 107, 139, 0.2);
-}
-
-.project-title {
-  font-size: 18px;
-  color: #74c0fc;
-  margin-bottom: 15px;
-}
-
-.project-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.project-card {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 15px;
-  background-color: rgba(10, 25, 41, 0.5);
-  border-radius: 10px;
-  cursor: none !important;
-  transition: all 0.3s ease;
-  border-left: 3px solid transparent;
-}
-
-.project-card:hover {
-  background-color: rgba(10, 25, 41, 0.7);
-  transform: translateX(5px);
-  border-left-color: #ff6b8b;
-}
-
-.project-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: rgba(255, 107, 139, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
-.project-info {
-  flex: 1;
-}
-
-.project-name {
-  font-size: 16px;
-  font-weight: bold;
-  color: #fff;
-  margin-bottom: 5px;
-}
-
-.project-desc {
-  font-size: 14px;
-  color: #ccc;
-  margin-bottom: 5px;
-  line-height: 1.4;
-}
-
-.project-tech {
-  font-size: 12px;
-  color: #f8c687;
-  opacity: 0.8;
-}
-
-.project-arrow {
-  font-size: 20px;
-  color: #ff6b8b;
-  transition: transform 0.3s ease;
-  opacity: 0.7;
-}
-
-.project-card:hover .project-arrow {
-  transform: translateX(5px);
-  opacity: 1;
-}
-/* 学习规划样式 */
-.learning-plan {
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 107, 139, 0.2);
-}
-.plan-title {
-  font-size: 18px;
-  color: #74c0fc;
-  margin-bottom: 15px;
-}
-.plan-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  position: relative;
-  padding-left: 20px;
-}
-.plan-timeline::before {
-  content: "";
-  position: absolute;
-  left: 6px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(to bottom, #ff6b8b, #74c0fc);
-}
-.plan-item {
-  display: flex;
-  gap: 10px;
-  position: relative;
-}
-.plan-item::before {
-  content: "";
-  position: absolute;
-  left: -24px;
-  top: 6px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #ff6b8b;
-  box-shadow: 0 0 0 2px rgba(255, 107, 139, 0.3);
-}
-.plan-period {
-  font-size: 12px;
-  color: #f8c687;
-  font-weight: bold;
-  min-width: 80px;
-}
-.plan-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.plan-status {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 8px;
-  display: inline-block;
-  margin-bottom: 4px;
-}
-.plan-status.planing {
-  background: rgba(116, 192, 252, 0.2);
-  color: #74c0fc;
-}
-.plan-status.ongoing {
-  background: rgba(255, 142, 83, 0.2);
-  color: #ff8e53;
-}
-.plan-status.long-term {
-  background: rgba(29, 209, 161, 0.2);
-  color: #1dd1a1;
-}
-.plan-desc {
-  font-size: 13px;
-  color: #ccc;
-}
-/* 技能雷达图 */
-.skill-radar-container {
+/* 标签容器 */
+.skills-tag-cloud {
   text-align: center;
-  margin-top: 60px;
-  position: relative;
-  z-index: 2;
 }
 
-.radar-title {
-  font-size: 28px;
-  color: #fff;
-  margin-bottom: 25px;
-  display: inline-block;
-  position: relative;
+.tags-container {
+  position: relative !important;
+  min-height: 400px !important;
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  transition: transform 0.1s ease-out;
 }
 
-.radar-title::after {
-  content: "";
+/* 标签样式 - 增强交互效果 */
+.skill-tag {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  background: rgba(179, 229, 252, 0.2);
+  color: #b3e5fc;
+  border: 1px solid rgba(179, 229, 252, 0.3);
+  position: absolute !important;
+  display: inline-block !important;
+  z-index: 1;
+  animation: float 3s ease-in-out infinite;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: top, left, transform, box-shadow, background, color;
+  cursor: none !important;
+  overflow: hidden;
+}
+
+/* 技能进度条 */
+.skill-progress {
   position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 3px;
-  background-color: #ff6b8b;
-  border-radius: 2px;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ff6b8b, #74c0fc);
+  border-radius: 1px;
+  transition: width 1s ease, opacity 0.5s ease;
+  opacity: 0;
 }
 
-.radar-chart {
-  display: flex;
-  justify-content: center;
-  padding: 20px;
-  background-color: rgba(17, 40, 65, 0.8);
-  border-radius: 15px;
-  max-width: 400px;
-  height: auto;
-  margin: 0 auto;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+/* 标签动画延迟 */
+.skill-tag:nth-child(1) { animation-delay: 0s; }
+.skill-tag:nth-child(2) { animation-delay: 0.2s; }
+.skill-tag:nth-child(3) { animation-delay: 0.4s; }
+.skill-tag:nth-child(4) { animation-delay: 0.6s; }
+.skill-tag:nth-child(5) { animation-delay: 0.8s; }
+.skill-tag:nth-child(6) { animation-delay: 1s; }
+.skill-tag:nth-child(7) { animation-delay: 1.2s; }
+.skill-tag:nth-child(8) { animation-delay: 1.4s; }
+.skill-tag:nth-child(9) { animation-delay: 1.6s; }
+.skill-tag:nth-child(10) { animation-delay: 1.8s; }
+.skill-tag:nth-child(11) { animation-delay: 2s; }
+.skill-tag:nth-child(12) { animation-delay: 2.2s; }
+
+/* 增强的浮动动画 */
+@keyframes float {
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 4px 12px rgba(179, 229, 252, 0.2);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.05);
+    box-shadow: 0 8px 16px rgba(179, 229, 252, 0.4);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 4px 12px rgba(179, 229, 252, 0.2);
+  }
 }
 
-/* 回到顶部按钮 - 复用首页样式 */
+/* 增强的hover效果 */
+.skill-tag:hover {
+  transform: translateY(-10px) scale(1.1) !important;
+  box-shadow: 0 10px 25px rgba(179, 229, 252, 0.8) !important;
+  background: rgba(179, 229, 252, 0.4) !important;
+  color: #fff !important;
+  border-color: rgba(179, 229, 252, 0.8) !important;
+  z-index: 10 !important;
+}
+
+/* 回到顶部按钮 */
 .back-to-top {
   position: fixed;
   right: 20px;
@@ -1687,9 +1184,20 @@ export default {
   display: flex !important;
   align-items: center;
   justify-content: center;
-  pointer-events: auto;
+  pointer-events: none;
   color: transparent;
   font-size: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.back-to-top.btn-active {
+  animation: btnBounce 0.5s ease;
+}
+
+@keyframes btnBounce {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.2) translateY(-10px); }
 }
 
 .back-to-top .bow-left {
@@ -1705,6 +1213,12 @@ export default {
   transform: rotate(-45deg);
   background: transparent;
   display: block !important;
+  transition: all 0.3s ease;
+}
+
+.back-to-top:hover .bow-left,
+.back-to-top:hover .bow-right {
+  border-color: #ff6b8b;
 }
 
 .back-to-top .bow-right {
@@ -1720,6 +1234,7 @@ export default {
   transform: rotate(45deg);
   background: transparent;
   display: block !important;
+  transition: all 0.3s ease;
 }
 
 .back-to-top .bow-string {
@@ -1731,6 +1246,12 @@ export default {
   background: #74c0fc;
   transform: translateX(-50%);
   display: block !important;
+  transition: all 0.3s ease;
+}
+
+.back-to-top:hover .bow-string,
+.back-to-top:hover .arrow {
+  background: #ff6b8b;
 }
 
 .back-to-top .arrow {
@@ -1742,6 +1263,7 @@ export default {
   height: 30px;
   background: #74c0fc;
   display: block !important;
+  transition: all 0.3s ease;
 }
 
 .back-to-top .arrow::before {
@@ -1755,6 +1277,12 @@ export default {
   border-top: 2px solid #74c0fc;
   border-left: 2px solid #74c0fc;
   background: transparent;
+  transition: all 0.3s ease;
+}
+
+.back-to-top:hover .arrow::before {
+  border-top-color: #ff6b8b;
+  border-left-color: #ff6b8b;
 }
 
 .back-to-top .arrow::after {
@@ -1771,13 +1299,25 @@ export default {
   filter: drop-shadow(0 0 2px rgba(116, 192, 252, 0.9));
   display: block !important;
   opacity: 1 !important;
+  transition: all 0.3s ease;
+  animation: snowSpin 2s linear infinite;
+}
+
+@keyframes snowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.back-to-top:hover .arrow::after {
+  color: #ff6b8b;
+  filter: drop-shadow(0 0 2px rgba(255, 107, 139, 0.9));
 }
 
 .back-to-top:active .arrow {
   transform: translateX(-50%) translateY(-30px);
 }
 
-/* 二维码弹窗 - 复用首页样式 */
+/* 二维码弹窗 */
 .qr-modal-mask {
   position: fixed;
   top: 0;
@@ -1791,6 +1331,7 @@ export default {
   align-items: center;
   justify-content: center;
   animation: fadeIn 0.3s ease;
+  cursor: none !important;
 }
 
 .qr-modal-content {
@@ -1803,6 +1344,9 @@ export default {
   box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4);
   animation: scaleIn 0.3s ease;
   position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 1;
+  transform: scale(1) rotate(0);
 }
 
 .qr-modal-close {
@@ -1819,11 +1363,12 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: none !important;
 }
 
 .qr-modal-close:hover {
   color: #ff6b8b;
-  transform: scale(1.1);
+  transform: scale(1.1) rotate(90deg);
 }
 
 .qr-modal-header {
@@ -1856,6 +1401,12 @@ export default {
   border-radius: 10px;
   border: 2px solid #ff6b8b;
   box-shadow: 0 4px 12px rgba(255, 107, 139, 0.3);
+  transition: all 0.3s ease;
+}
+
+.qr-modal-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.5);
 }
 
 .qr-modal-footer {
@@ -1869,25 +1420,8 @@ export default {
   color: #ccc;
   line-height: 1.6;
 }
-.skill-level-card {
-  transition: all 0.3s ease;
-}
-.skill-level-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-}
-.skill-tag-item {
-  transition: all 0.2s ease;
-}
-.skill-tag-item:hover {
-  transform: scale(1.05);
-  box-shadow: 0 5px 10px rgba(0,0,0,0.1);
-}
-.skill-tag:hover {
-  transform: scale(1.1);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-}
-/* 优化后的底部栏样式（带交互效果） */
+
+/* 底部栏 */
 .custom-footer {
   width: 100%;
   background-color: #0a1929;
@@ -1896,9 +1430,19 @@ export default {
   position: relative;
   z-index: 2;
   transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: footerFadeIn 0.8s ease 1s forwards;
+  cursor: none !important;
 }
 
-/* 顶部区域 */
+@keyframes footerFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .footer-top {
   display: flex;
   justify-content: space-between;
@@ -1908,7 +1452,6 @@ export default {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* 最后更新容器 - 悬停高亮 */
 .update-container {
   display: flex;
   align-items: center;
@@ -1937,17 +1480,7 @@ export default {
 .update-container:hover .update-time {
   color: #fff;
 }
-/* 添加技能等级响应式样式，确保小屏幕下自动变成单列 */
-@media (max-width: 768px) {
-  .skill-level-container {
-    flex-direction: column;
-  }
-  .skill-level-card {
-    width: 100% !important;
-    margin-bottom: 20px !important;
-  }
-}
-/* 社交链接 - 图标旋转+文字上移 */
+
 .social-links {
   display: flex;
   gap: 20px;
@@ -1962,27 +1495,27 @@ export default {
   padding: 5px 10px;
   border-radius: 6px;
   transition: all 0.3s ease;
+  cursor: none !important;
 }
 .social-link:hover {
   color: #b3e5fc;
   background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
-  transform: translateY(-3px);
+  transform: translateY(-3px) rotate(2deg);
 }
 .social-icon {
   font-size: 16px;
   transition: transform 0.3s ease;
 }
 .social-link:hover .social-icon {
-  transform: rotate(360deg); /* 旋转动画 */
+  transform: rotate(360deg);
 }
 .social-text {
   transition: transform 0.3s ease;
 }
 .social-link:hover .social-text {
-  transform: translateY(-2px); /* 文字上移 */
+  transform: translateY(-2px);
 }
 
-/* 底部版权 - 渐变色动画 */
 .footer-bottom {
   text-align: center;
   font-size: 12px;
@@ -2002,36 +1535,48 @@ export default {
   100% { background-position: 0% 50%; }
 }
 
+/* 动画定义 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 /* 响应式适配 */
 @media (max-width: 768px) {
   .skill-title {
     font-size: 28px;
   }
 
-  .skill-card-header {
-    padding: 15px 20px;
+  .tags-container {
+    min-height: 500px !important;
   }
 
-  .skill-card-body {
-    padding: 20px;
+  .skill-tag {
+    font-size: 12px !important;
+    padding: 6px 12px !important;
   }
 
-  .radar-chart {
-    max-width: 100%;
-    padding: 10px;
-  }
-
-  .radar-chart canvas {
-    width: 100% !important;
-    height: auto !important;
-    max-width: 400px;
-  }
-
-  /* 底部栏响应式 */
   .footer-top {
     flex-direction: column;
     gap: 10px;
     text-align: center;
+  }
+
+  .mouse-trail {
+    font-size: 8px !important;
+  }
+
+  /* 移动端雪花光标调整 */
+  .snow-cursor {
+    font-size: 24px !important;
+    width: 24px !important;
+    height: 24px !important;
+    line-height: 24px !important;
   }
 }
 
@@ -2046,28 +1591,6 @@ export default {
     padding: 10px;
   }
 
-  .skill-category {
-    font-size: 18px;
-  }
-
-  .skill-name {
-    font-size: 14px;
-  }
-
-  .stars {
-    font-size: 14px;
-    min-width: 75px;
-  }
-
-  .project-name {
-    font-size: 14px;
-  }
-
-  .project-desc {
-    font-size: 12px;
-  }
-
-  /* 底部栏响应式 */
   .social-links {
     flex-direction: column;
     gap: 8px;
