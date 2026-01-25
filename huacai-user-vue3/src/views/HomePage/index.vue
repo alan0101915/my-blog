@@ -5,7 +5,7 @@
             <div class="header">
                 <div class="header-left">
                     <img src="@/assets/logo/logo.png" alt="">
-                    <div class="titles" @click="router.push('/index/home')">花菜用户前台</div>
+                    <div class="titles" @click="router.push('/index/home')">高宇轩的个人网站</div>
                 </div>
                 <div class="header-center">
                     <div class="front-header-nav">
