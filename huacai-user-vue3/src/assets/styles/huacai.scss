@@ -1,5 +1,6 @@
+/* 全局样式 - 粉色可爱风格 */
 body {
-  background-color: #ebecf3;
+  background-color: #fff8f9; /* 浅粉色背景替代原浅灰蓝 */
 }
 .header-container {
   position: sticky;
@@ -8,16 +9,18 @@ body {
 }
 .notice {
   padding: 5px 20px;
-  color: #666;
+  color: #886677; /* 柔和粉棕色文字 */
   font-size: 12px;
   background-color: #fff;
+  border-bottom: 1px solid #ffd6e0; /* 淡粉色分隔线 */
 }
 .header {
   display: flex;
   height: 70px;
   line-height: 70px;
-  background: linear-gradient(135deg, #3a7bd5, #00d2ff);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  /* 粉色渐变背景替代原蓝青色渐变 */
+  background: linear-gradient(135deg, #ff6b8b, #ff87a2);
+  box-shadow: 0 2px 10px rgba(255, 107, 139, 0.2); /* 粉色系阴影 */
 }
 /* 导航菜单样式调整 */
 .el-menu {
@@ -33,7 +36,8 @@ body {
 .header-left img, .header-dropdown img {
   width: 40px;
   height: 40px;
-  border-radius: 50%
+  border-radius: 50%;
+  border: 2px solid #fff; /* 白色边框增加可爱感 */
 }
 .titles {
   color: #fff;
@@ -41,11 +45,12 @@ body {
   margin-left: 15px;
   font-size: 22px;
   font-weight: bold;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); /* 文字阴影 */
+  text-shadow: 1px 1px 2px rgba(255, 107, 139, 0.3); /* 粉色系文字阴影 */
   transition: all 0.3s ease;
 }
 .titles:hover {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  text-shadow: 2px 2px 4px rgba(255, 107, 139, 0.4);
+  transform: translateY(-2px); /* 增加上浮效果 */
 }
 .header-center {
   flex: 1;
@@ -72,6 +77,8 @@ body {
   align-items: center;
   cursor: pointer;
   transition: all 0.3s ease;
+  padding: 5px 10px;
+  border-radius: 30px; /* 圆角增加可爱感 */
 }
 .user-name {
   margin-left: 10px;
@@ -85,22 +92,26 @@ body {
 .header-dropdown:hover {
   opacity: 0.9;
   transform: translateX(-5px);
+  background-color: rgba(255, 255, 255, 0.15); /* 悬停浅背景 */
 }
 .el-dropdown-menu {
   min-width: 120px !important;
-  border-radius: 8px !important;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 15px !important; /* 更大圆角更可爱 */
+  border: 2px solid #ffd6e0 !important; /* 粉色边框 */
+  box-shadow: 0 5px 15px rgba(255, 107, 139, 0.2) !important; /* 粉色阴影 */
   padding: 10px 0 !important;
+  background-color: #fff !important;
 }
 .el-dropdown-menu__item {
   text-align: center !important;
   padding: 10px 20px !important;
   font-size: 14px !important;
   transition: all 0.2s ease !important;
+  color: #886677 !important; /* 粉棕色文字 */
 }
 .el-dropdown-menu__item:hover {
-  background-color: #f5f7fa !important;
-  color: #3a7bd5 !important;
+  background-color: rgba(255, 107, 139, 0.1) !important; /* 粉色悬停背景 */
+  color: #ff6b8b !important; /* 主粉色文字 */
   transform: translateX(3px);
 }
 .main-content {
@@ -115,7 +126,8 @@ body {
 .el-menu-item.is-active {
   color: #fff !important;
   background-color: rgba(255, 255, 255, 0.2) !important;
-  border-bottom: 3px solid #fff !important; /* 底部边框替代背景色 */
+  border-bottom: 3px solid #fff !important; /* 底部白色边框 */
+  border-radius: 8px 8px 0 0; /* 顶部圆角增加可爱感 */
 }
 .el-menu-item {
   color: rgba(255, 255, 255, 0.9) !important;
@@ -126,23 +138,45 @@ body {
   height: 70px !important;
   line-height: 70px !important;
   transition: all 0.3s ease !important; /* 平滑过渡 */
+  border-radius: 8px; /* 圆角 */
+  margin: 0 5px !important; /* 菜单项间距 */
 }
 .el-menu-item:not(.is-active):hover {
   color: #fff !important;
   background-color: rgba(255, 255, 255, 0.1) !important;
   transform: translateY(-2px); /* 悬停上浮效果 */
 }
-/* 按钮样式优化 */
+/* 按钮样式优化 - 粉色系 */
 .el-button {
   padding: 10px 20px !important;
-  border-radius: 20px !important;
+  border-radius: 20px !important; /* 大圆角 */
   font-weight: 500 !important;
   transition: all 0.3s ease !important;
 }
 
+/* 主要按钮样式 */
+.el-button--primary {
+  background-color: #ff6b8b !important;
+  border-color: #ff6b8b !important;
+}
+.el-button--primary:hover {
+  background-color: #ff87a2 !important;
+  border-color: #ff87a2 !important;
+}
+
+/* 默认按钮样式 */
+.el-button--default {
+  color: #ff6b8b !important;
+  border-color: #ffd6e0 !important;
+}
+.el-button--default:hover {
+  background-color: rgba(255, 107, 139, 0.1) !important;
+  border-color: #ff6b8b !important;
+}
+
 .el-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 8px rgba(255, 107, 139, 0.2) !important; /* 粉色阴影 */
 }
 
 .list-group {
@@ -151,11 +185,17 @@ body {
 }
 
 .list-group-item {
-  border-bottom: 1px solid #e7eaec;
-  border-top: 1px solid #e7eaec;
+  border-bottom: 1px solid #ffd6e0; /* 粉色分隔线 */
+  border-top: 1px solid #ffd6e0;
   margin-bottom: -1px;
   padding: 11px 0px;
   font-size: 13px;
+  color: #886677; /* 粉棕色文字 */
+  transition: all 0.2s ease;
+}
+.list-group-item:hover {
+  background-color: rgba(255, 107, 139, 0.05); /* 悬停浅背景 */
+  transform: translateX(3px);
 }
 
 .pull-right {
@@ -165,15 +205,27 @@ body {
 .el-card__header {
   padding: 14px 15px 7px !important;
   min-height: 40px;
+  border-bottom: 1px solid #ffd6e0 !important; /* 粉色边框 */
+  color: #ff6b8b !important; /* 粉色标题 */
+  font-weight: bold !important;
 }
 
 .el-card__body {
   padding: 15px 20px 20px 20px !important;
+  background-color: #fff !important;
+}
+
+/* 卡片整体样式优化 */
+.el-card {
+  border-radius: 15px !important; /* 大圆角 */
+  border: 2px solid #ffd6e0 !important; /* 粉色边框 */
+  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.1) !important; /* 粉色阴影 */
 }
 
 /* image */
 .img-circle {
   border-radius: 50%;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
 }
 
 .img-lg {
@@ -188,11 +240,35 @@ body {
   width: 200px;
   height: 200px;
   border-radius: 50%;
-  box-shadow: 0 0 4px #ccc;
+  box-shadow: 0 0 8px rgba(255, 107, 139, 0.3); /* 粉色阴影 */
   overflow: hidden;
+  border: 3px solid #ffd6e0; /* 粉色边框 */
 }
 
 /* 表格右侧工具栏样式 */
 .top-right-btn {
   margin-left: auto;
+}
+
+/* 表格样式优化 - 粉色系 */
+.el-table {
+  --el-table-header-text-color: #ff6b8b !important;
+  --el-table-row-hover-bg-color: rgba(255, 107, 139, 0.05) !important;
+  --el-table-border-color: #ffd6e0 !important;
+}
+.el-table th {
+  background-color: #fff8f9 !important;
+}
+.el-table td {
+  color: #886677 !important;
+}
+
+/* 输入框样式优化 */
+.el-input__wrapper {
+  border-radius: 10px !important;
+  border: 1px solid #ffd6e0 !important;
+}
+.el-input__wrapper:focus-within {
+  box-shadow: 0 0 0 2px rgba(255, 107, 139, 0.2) !important;
+  border-color: #ff6b8b !important;
 }

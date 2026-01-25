@@ -306,8 +306,8 @@ export default {
       trail.style.fontSize = `${size}px`
       trail.style.opacity = Math.random() * 0.8 + 0.2
 
-      // 随机颜色（增强对比度）
-      const colors = ['#ffffff', '#b3e5fc', '#74c0fc', '#66a3e5']
+      // 随机颜色（适配粉色系）
+      const colors = ['#ff6b8b', '#ff87a2', '#ffd6e0', '#ffc4d1']
       trail.style.color = colors[Math.floor(Math.random() * colors.length)]
 
       mouseTrailContainer.value.appendChild(trail)
@@ -434,15 +434,15 @@ export default {
         tag.element.addEventListener('mouseenter', () => {
           tag.element.style.transform = 'scale(1.2) translateY(-10px) rotate(5deg)'
           tag.element.style.zIndex = 10
-          tag.element.style.background = 'rgba(179, 229, 252, 0.4)'
+          tag.element.style.background = 'rgba(255, 107, 139, 0.4)'
           tag.element.style.color = '#fff'
-          tag.element.style.boxShadow = '0 10px 25px rgba(179, 229, 252, 0.8)'
+          tag.element.style.boxShadow = '0 10px 25px rgba(255, 107, 139, 0.8)'
 
           // 脉冲效果
           tag.pulseTimer = setInterval(() => {
             tag.element.style.boxShadow = tag.element.style.boxShadow.includes('0 15px 30px')
-                ? '0 10px 25px rgba(179, 229, 252, 0.8)'
-                : '0 15px 30px rgba(179, 229, 252, 0.9)'
+                ? '0 10px 25px rgba(255, 107, 139, 0.8)'
+                : '0 15px 30px rgba(255, 107, 139, 0.9)'
           }, 300)
         })
 
@@ -756,11 +756,12 @@ body.page-loaded {
   opacity: 1;
 }
 
+/* 页面容器（粉色可爱风） */
 .skill-page {
   width: 100vw;
   min-height: 100vh;
-  background-color: #0a1929;
-  color: #fff;
+  background-color: #fff8f9; /* 浅粉色背景 */
+  color: #886677; /* 文字主色 */
   position: relative;
   overflow-x: hidden;
   padding-bottom: 0;
@@ -773,22 +774,22 @@ body.page-loaded {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
 
-/* 亮色主题 */
+/* 亮色主题（适配粉色系） */
 :global(.light-theme) .skill-page {
-  background-color: #f8f9fa;
-  color: #333;
+  background-color: #fff8f9;
+  color: #886677;
 }
 
 :global(.light-theme) .nav-bar {
-  background-color: rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 194, 209, 0.8);
 }
 
 :global(.light-theme) .nav-item {
-  color: #666;
+  color: #886677;
 }
 
 :global(.light-theme) .nav-item.active {
-  color: #000;
+  color: #ff6b8b;
 }
 
 /* 鼠标轨迹容器 */
@@ -803,21 +804,21 @@ body.page-loaded {
   overflow: visible;
 }
 
-/* 鼠标轨迹样式（修复显示不完整） */
+/* 鼠标轨迹样式（粉色系） */
 .mouse-trail {
   position: absolute;
   pointer-events: none;
   user-select: none;
   z-index: 999998;
   transition: none;
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9));
+  filter: drop-shadow(0 0 3px rgba(255, 107, 139, 0.9));
   transform-origin: center;
   display: inline-block;
   line-height: 1;
   overflow: visible;
 }
 
-/* 恢复雪花Canvas样式 */
+/* 雪花Canvas样式 */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -829,7 +830,7 @@ body.page-loaded {
   mix-blend-mode: screen;
 }
 
-/* 雪花鼠标样式 - 修复显示不完整 */
+/* 雪花鼠标样式（粉色系） */
 .snow-cursor {
   position: fixed;
   top: 0;
@@ -845,13 +846,13 @@ body.page-loaded {
   backface-visibility: hidden;
   will-change: transform;
   user-select: none;
-  background: linear-gradient(135deg, #ffffff 0%, #b3e5fc 50%, #ffffff 100%);
+  background: linear-gradient(135deg, #ff6b8b 0%, #ff87a2 50%, #ff6b8b 100%); /* 粉色渐变 */
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 8px rgba(179, 229, 252, 1))
-  drop-shadow(0 0 15px rgba(100, 181, 246, 0.8))
-  drop-shadow(0 0 20px rgba(66, 153, 225, 0.6));
+  filter: drop-shadow(0 0 8px rgba(255, 107, 139, 1))
+  drop-shadow(0 0 15px rgba(255, 107, 139, 0.8))
+  drop-shadow(0 0 20px rgba(255, 107, 139, 0.6)); /* 粉色阴影 */
   transition: none !important;
   display: inline-block !important; /* 确保字符显示完整 */
   opacity: 1 !important;
@@ -860,11 +861,11 @@ body.page-loaded {
   white-space: nowrap;
 }
 
-/* 导航栏样式 */
+/* 导航栏样式（粉色可爱风） */
 .nav-bar {
   width: 100%;
   height: 70px;
-  background-color: rgba(10, 25, 41, 0.8);
+  background-color: rgba(255, 194, 209, 0.8); /* 浅粉色背景 */
   position: fixed;
   top: 0;
   left: 0;
@@ -874,6 +875,7 @@ body.page-loaded {
   transform: translateY(-100%);
   animation: navSlideDown 0.8s ease 0.3s forwards;
   cursor: none !important;
+  border-bottom: 2px solid #ffd6e0; /* 粉色边框 */
 }
 
 @keyframes navSlideDown {
@@ -894,7 +896,7 @@ body.page-loaded {
 .nav-left {
   font-size: 18px;
   font-weight: bold;
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
   display: flex;
   align-items: center;
   gap: 10px;
@@ -916,7 +918,7 @@ body.page-loaded {
 }
 
 .nav-item {
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 14px;
   transition: color 0.3s;
@@ -938,7 +940,7 @@ body.page-loaded {
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, #ff6b8b, #74c0fc);
+  background: linear-gradient(90deg, #ff6b8b, #ff87a2); /* 粉色渐变 */
   transition: width 0.3s ease;
   border-radius: 1px;
 }
@@ -948,7 +950,7 @@ body.page-loaded {
 }
 
 .nav-item.active {
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
   font-weight: bold;
 }
 
@@ -957,13 +959,13 @@ body.page-loaded {
 }
 
 .nav-item:hover {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
   transform: translateY(-2px);
 }
 
 .theme-toggle {
   font-size: 12px;
-  color: #ffd700;
+  color: #ff6b8b; /* 主粉色 */
   cursor: none !important;
   transition: all 0.3s ease;
   padding: 5px;
@@ -972,7 +974,7 @@ body.page-loaded {
 
 .theme-toggle:hover {
   transform: scale(1.5) rotate(180deg);
-  color: #74c0fc;
+  color: #ff87a2; /* 浅粉色 */
 }
 
 /* 主内容区域 */
@@ -1005,8 +1007,10 @@ body.page-loaded {
   background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
   background-size: cover;
   padding: 20px;
-  border-radius: 15px;
+  border-radius: 24px; /* 大圆角 */
   transition: transform 0.1s ease-out;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1); /* 粉色阴影 */
 }
 
 .bg-overlay {
@@ -1015,12 +1019,12 @@ body.page-loaded {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(10, 25, 41, 0.6);
-  border-radius: 15px;
+  background-color: rgba(255, 194, 209, 0.6); /* 浅粉色遮罩 */
+  border-radius: 24px; /* 大圆角 */
   z-index: 0;
 }
 
-/* 技能标题 */
+/* 技能标题（粉色系） */
 .skill-header {
   text-align: center;
   margin-bottom: 20px;
@@ -1030,7 +1034,7 @@ body.page-loaded {
 
 .skill-title {
   font-size: 28px;
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
   position: relative;
   display: inline-block;
   margin-bottom: 15px;
@@ -1055,7 +1059,7 @@ body.page-loaded {
 .title-decoration {
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, #ff6b8b, #74c0fc);
+  background: linear-gradient(90deg, #ff6b8b, #ff87a2); /* 粉色渐变 */
   margin: 10px auto 0;
   border-radius: 2px;
   animation: decorationExpand 1s ease 1s forwards;
@@ -1070,7 +1074,7 @@ body.page-loaded {
 
 .skill-subtitle {
   font-size: 18px;
-  color: #f8c687;
+  color: #ff6b8b; /* 主粉色 */
   opacity: 0;
   transform: translateY(10px);
   animation: subtitleFadeIn 0.5s ease 1.5s forwards;
@@ -1100,14 +1104,14 @@ body.page-loaded {
   transition: transform 0.1s ease-out;
 }
 
-/* 标签样式 - 增强交互效果 */
+/* 标签样式（粉色可爱风） */
 .skill-tag {
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: 20px; /* 圆角 */
   font-size: 14px;
-  background: rgba(179, 229, 252, 0.2);
-  color: #b3e5fc;
-  border: 1px solid rgba(179, 229, 252, 0.3);
+  background: rgba(255, 107, 139, 0.2); /* 浅粉色背景 */
+  color: #ff6b8b; /* 主粉色 */
+  border: 1px solid rgba(255, 107, 139, 0.3); /* 粉色边框 */
   position: absolute !important;
   display: inline-block !important;
   z-index: 1;
@@ -1118,13 +1122,13 @@ body.page-loaded {
   overflow: hidden;
 }
 
-/* 技能进度条 */
+/* 技能进度条（粉色系） */
 .skill-progress {
   position: absolute;
   bottom: 0;
   left: 0;
   height: 2px;
-  background: linear-gradient(90deg, #ff6b8b, #74c0fc);
+  background: linear-gradient(90deg, #ff6b8b, #ff87a2); /* 粉色渐变 */
   border-radius: 1px;
   transition: width 1s ease, opacity 0.5s ease;
   opacity: 0;
@@ -1148,29 +1152,29 @@ body.page-loaded {
 @keyframes float {
   0% {
     transform: translateY(0) scale(1);
-    box-shadow: 0 4px 12px rgba(179, 229, 252, 0.2);
+    box-shadow: 0 4px 12px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
   }
   50% {
     transform: translateY(-8px) scale(1.05);
-    box-shadow: 0 8px 16px rgba(179, 229, 252, 0.4);
+    box-shadow: 0 8px 16px rgba(255, 107, 139, 0.4); /* 粉色阴影 */
   }
   100% {
     transform: translateY(0) scale(1);
-    box-shadow: 0 4px 12px rgba(179, 229, 252, 0.2);
+    box-shadow: 0 4px 12px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
   }
 }
 
-/* 增强的hover效果 */
+/* 增强的hover效果（粉色系） */
 .skill-tag:hover {
   transform: translateY(-10px) scale(1.1) !important;
-  box-shadow: 0 10px 25px rgba(179, 229, 252, 0.8) !important;
-  background: rgba(179, 229, 252, 0.4) !important;
-  color: #fff !important;
-  border-color: rgba(179, 229, 252, 0.8) !important;
+  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.8) !important; /* 粉色阴影 */
+  background: rgba(255, 107, 139, 0.4) !important; /* 深粉色背景 */
+  color: #fff !important; /* 白色文字 */
+  border-color: rgba(255, 107, 139, 0.8) !important; /* 粉色边框 */
   z-index: 10 !important;
 }
 
-/* 回到顶部按钮 */
+/* 回到顶部按钮（粉色系） */
 .back-to-top {
   position: fixed;
   right: 20px;
@@ -1206,7 +1210,7 @@ body.page-loaded {
   left: 4px;
   width: 25px;
   height: 25px;
-  border: 2px solid #74c0fc;
+  border: 2px solid #ff6b8b; /* 粉色边框 */
   border-radius: 50%;
   border-bottom: none;
   border-left: none;
@@ -1218,7 +1222,7 @@ body.page-loaded {
 
 .back-to-top:hover .bow-left,
 .back-to-top:hover .bow-right {
-  border-color: #ff6b8b;
+  border-color: #ff87a2; /* 浅粉色 */
 }
 
 .back-to-top .bow-right {
@@ -1227,7 +1231,7 @@ body.page-loaded {
   right: 4px;
   width: 25px;
   height: 25px;
-  border: 2px solid #74c0fc;
+  border: 2px solid #ff6b8b; /* 粉色边框 */
   border-radius: 50%;
   border-bottom: none;
   border-right: none;
@@ -1243,7 +1247,7 @@ body.page-loaded {
   top: 8px;
   bottom: 8px;
   width: 1px;
-  background: #74c0fc;
+  background: #ff6b8b; /* 粉色 */
   transform: translateX(-50%);
   display: block !important;
   transition: all 0.3s ease;
@@ -1251,7 +1255,7 @@ body.page-loaded {
 
 .back-to-top:hover .bow-string,
 .back-to-top:hover .arrow {
-  background: #ff6b8b;
+  background: #ff87a2; /* 浅粉色 */
 }
 
 .back-to-top .arrow {
@@ -1261,7 +1265,7 @@ body.page-loaded {
   transform: translateX(-50%);
   width: 2px;
   height: 30px;
-  background: #74c0fc;
+  background: #ff6b8b; /* 粉色 */
   display: block !important;
   transition: all 0.3s ease;
 }
@@ -1274,15 +1278,15 @@ body.page-loaded {
   transform: translateX(-50%) rotate(45deg);
   width: 5px;
   height: 5px;
-  border-top: 2px solid #74c0fc;
-  border-left: 2px solid #74c0fc;
+  border-top: 2px solid #ff6b8b; /* 粉色边框 */
+  border-left: 2px solid #ff6b8b; /* 粉色边框 */
   background: transparent;
   transition: all 0.3s ease;
 }
 
 .back-to-top:hover .arrow::before {
-  border-top-color: #ff6b8b;
-  border-left-color: #ff6b8b;
+  border-top-color: #ff87a2; /* 浅粉色 */
+  border-left-color: #ff87a2; /* 浅粉色 */
 }
 
 .back-to-top .arrow::after {
@@ -1293,10 +1297,10 @@ body.page-loaded {
   width: 7px;
   height: 7px;
   font-size: 14px;
-  color: #74c0fc;
+  color: #ff6b8b; /* 粉色 */
   text-align: center;
   line-height: 7px;
-  filter: drop-shadow(0 0 2px rgba(116, 192, 252, 0.9));
+  filter: drop-shadow(0 0 2px rgba(255, 107, 139, 0.9)); /* 粉色阴影 */
   display: block !important;
   opacity: 1 !important;
   transition: all 0.3s ease;
@@ -1309,22 +1313,22 @@ body.page-loaded {
 }
 
 .back-to-top:hover .arrow::after {
-  color: #ff6b8b;
-  filter: drop-shadow(0 0 2px rgba(255, 107, 139, 0.9));
+  color: #ff87a2; /* 浅粉色 */
+  filter: drop-shadow(0 0 2px rgba(255, 135, 162, 0.9)); /* 浅粉色阴影 */
 }
 
 .back-to-top:active .arrow {
   transform: translateX(-50%) translateY(-30px);
 }
 
-/* 二维码弹窗 */
+/* 二维码弹窗（粉色可爱风） */
 .qr-modal-mask {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(10, 25, 41, 0.85);
+  background-color: rgba(255, 194, 209, 0.85); /* 浅粉色背景 */
   backdrop-filter: blur(8px);
   z-index: 999999;
   display: flex;
@@ -1335,13 +1339,13 @@ body.page-loaded {
 }
 
 .qr-modal-content {
-  background-color: rgba(17, 40, 65, 0.95);
-  border-radius: 15px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 大圆角 */
   padding: 30px;
   width: 100%;
   max-width: 320px;
-  border: 2px solid #ff6b8b;
-  box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4);
+  border: 2px solid #ff6b8b; /* 粉色边框 */
+  box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4); /* 粉色阴影 */
   animation: scaleIn 0.3s ease;
   position: relative;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1355,7 +1359,7 @@ body.page-loaded {
   right: 15px;
   background: transparent;
   border: none;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   font-size: 24px;
   transition: all 0.2s ease;
   width: 30px;
@@ -1367,7 +1371,7 @@ body.page-loaded {
 }
 
 .qr-modal-close:hover {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
   transform: scale(1.1) rotate(90deg);
 }
 
@@ -1375,18 +1379,18 @@ body.page-loaded {
   text-align: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
-  border-bottom: 1px solid rgba(255, 107, 139, 0.2);
+  border-bottom: 1px solid rgba(255, 107, 139, 0.2); /* 粉色边框 */
 }
 
 .qr-modal-header h3 {
   font-size: 20px;
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
   margin-bottom: 5px;
 }
 
 .qr-modal-header p {
   font-size: 14px;
-  color: #f8c687;
+  color: #886677; /* 次要文字色 */
 }
 
 .qr-modal-body {
@@ -1398,34 +1402,34 @@ body.page-loaded {
 .qr-modal-img {
   width: 200px;
   height: 200px;
-  border-radius: 10px;
-  border: 2px solid #ff6b8b;
-  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.3);
+  border-radius: 20px; /* 圆角 */
+  border: 2px solid #ff6b8b; /* 粉色边框 */
+  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.3); /* 粉色阴影 */
   transition: all 0.3s ease;
 }
 
 .qr-modal-img:hover {
   transform: scale(1.05);
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.5);
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.5); /* 粉色阴影 */
 }
 
 .qr-modal-footer {
   text-align: center;
   padding-top: 15px;
-  border-top: 1px solid rgba(255, 107, 139, 0.2);
+  border-top: 1px solid rgba(255, 107, 139, 0.2); /* 粉色边框 */
 }
 
 .qr-modal-footer p {
   font-size: 14px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   line-height: 1.6;
 }
 
-/* 底部栏 */
+/* 底部栏（粉色可爱风） */
 .custom-footer {
   width: 100%;
-  background-color: #0a1929;
-  border-top: 1px solid rgba(255, 107, 139, 0.3);
+  background-color: #fff8f9; /* 浅粉色背景 */
+  border-top: 2px solid #ff6b8b; /* 粉色边框 */
   padding: 15px 20px;
   position: relative;
   z-index: 2;
@@ -1449,7 +1453,7 @@ body.page-loaded {
   align-items: center;
   margin-bottom: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .update-container {
@@ -1457,28 +1461,30 @@ body.page-loaded {
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: 20px; /* 圆角 */
   transition: all 0.3s ease;
+  background-color: rgba(255, 194, 209, 0.2); /* 浅粉色背景 */
 }
 .update-container:hover {
-  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(255, 194, 209, 0.15)); /* 粉色渐变 */
   transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
 }
 .update-icon {
   font-size: 16px;
-  color: #f8c687;
+  color: #ff6b8b; /* 主粉色 */
   transition: transform 0.3s ease;
 }
 .update-container:hover .update-icon {
   transform: rotate(15deg);
 }
 .update-time {
-  color: #f8c687;
+  color: #886677; /* 次要文字色 */
   font-size: 14px;
   transition: color 0.3s ease;
 }
 .update-container:hover .update-time {
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .social-links {
@@ -1489,21 +1495,24 @@ body.page-loaded {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #e0f7ff;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 14px;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: 20px; /* 圆角 */
   transition: all 0.3s ease;
   cursor: none !important;
+  background-color: rgba(255, 194, 209, 0.2); /* 浅粉色背景 */
 }
 .social-link:hover {
-  color: #b3e5fc;
-  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
+  color: #ff6b8b; /* 主粉色 */
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(255, 194, 209, 0.15)); /* 粉色渐变 */
   transform: translateY(-3px) rotate(2deg);
+  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
 }
 .social-icon {
   font-size: 16px;
+  color: #ff6b8b; /* 主粉色 */
   transition: transform 0.3s ease;
 }
 .social-link:hover .social-icon {
@@ -1514,15 +1523,16 @@ body.page-loaded {
 }
 .social-link:hover .social-text {
   transform: translateY(-2px);
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .footer-bottom {
   text-align: center;
   font-size: 12px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
 }
 .copyright-text {
-  background: linear-gradient(90deg, #ff6b8b, #74c0fc, #ffd700);
+  background: linear-gradient(90deg, #ff6b8b, #ff87a2, #ffd6e0); /* 粉色渐变 */
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

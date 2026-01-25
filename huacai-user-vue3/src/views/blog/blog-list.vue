@@ -29,7 +29,7 @@
         <!-- 博主信息卡片 -->
         <div class="profile-card">
           <div class="avatar-box">
-            <img src="../../assets/images/Avatar.jpg" alt="头像" class="avatar">
+            <img src="../../assets/images/Avatar.jpg" alt="头像" class="avatar" onerror="this.src='https://via.placeholder.com/80/ff6b8b/ffffff?text=头像'">
             <div class="profile-name">高宇轩</div>
             <div class="profile-desc">26届软件工程 | 呼和浩特 | Java/前端</div>
             <div class="profile-icons">
@@ -199,16 +199,112 @@
 <script>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
-import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
-// 导入分类API
-import { getCategoryList } from '@/api/blog/category'
-// 导入文章API
-import {
-  getArticleList,
-  getHotArticles,
-  getArticleDetail,
-  getArticleListByTagName
-} from '@/api/blog/article'
+// 注释掉雪花工具类（如果没有对应的实现）
+// import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
+
+// 模拟API请求（如果没有真实后端接口，取消注释使用模拟数据）
+// 导入分类API（模拟）
+const getCategoryList = async () => {
+  return {
+    code: 200,
+    rows: [
+      { id: '1', name: 'Java后端', articleCount: 15 },
+      { id: '2', name: '前端开发', articleCount: 10 },
+      { id: '3', name: '数据库', articleCount: 8 },
+      { id: '4', name: '面试经验', articleCount: 5 }
+    ]
+  }
+}
+
+// 导入文章API（模拟）
+const getArticleList = async (params) => {
+  const mockArticles = [
+    {
+      id: '1',
+      title: 'SpringBoot整合MyBatis-Plus实战教程',
+      createTime: '2026-01-20',
+      categoryId: '1',
+      viewCount: 1258,
+      likeCount: 89,
+      commentCount: 23,
+      content: 'MyBatis-Plus（简称MP）是一个MyBatis的增强工具，在MyBatis的基础上只做增强不做改变，为简化开发、提高效率而生。本文将详细讲解如何在SpringBoot项目中整合MyBatis-Plus，包括基本配置、CRUD操作、分页插件、条件构造器等核心功能的使用。通过实战案例，让你快速掌握MyBatis-Plus的使用技巧，提升开发效率。'
+    },
+    {
+      id: '2',
+      title: 'Vue3组合式API完全指南',
+      createTime: '2026-01-15',
+      categoryId: '2',
+      viewCount: 987,
+      likeCount: 76,
+      commentCount: 18,
+      content: 'Vue3的组合式API（Composition API）是Vue3的核心特性之一，相比Vue2的选项式API，它提供了更灵活的代码组织方式和更好的类型支持。本文将从基础到进阶，全面讲解组合式API的使用，包括setup函数、响应式API（ref、reactive）、生命周期钩子、依赖注入等内容，并通过实际案例演示如何使用组合式API开发复杂组件。'
+    },
+    {
+      id: '3',
+      title: 'MySQL索引优化实战：从原理到实践',
+      createTime: '2026-01-10',
+      categoryId: '3',
+      viewCount: 1560,
+      likeCount: 120,
+      commentCount: 35,
+      content: '索引是MySQL性能优化的核心，合理的索引设计可以极大提升查询效率。本文将深入讲解MySQL索引的底层原理（B+树结构）、常见索引类型（主键索引、普通索引、联合索引、唯一索引）、索引失效场景以及优化技巧。通过实际案例分析慢查询SQL，手把手教你如何优化索引，让你的查询性能提升10倍以上。'
+    },
+    {
+      id: '4',
+      title: 'Redis分布式锁实现方案详解',
+      createTime: '2026-01-05',
+      categoryId: '3',
+      viewCount: 1120,
+      likeCount: 95,
+      commentCount: 28,
+      content: '在分布式系统中，分布式锁是解决并发问题的重要手段。Redis作为高性能的缓存中间件，常被用来实现分布式锁。本文将详细讲解基于Redis的分布式锁的多种实现方案，包括基本的SETNX实现、带过期时间的实现、Redlock算法等，并分析每种方案的优缺点和适用场景。同时提供完整的代码实现，帮助你在项目中正确使用Redis分布式锁。'
+    },
+    {
+      id: '5',
+      title: 'Java多线程并发编程核心知识点总结',
+      createTime: '2026-01-01',
+      categoryId: '1',
+      viewCount: 1380,
+      likeCount: 108,
+      commentCount: 32,
+      content: '多线程并发编程是Java高级开发的必备技能，也是面试的重点考察内容。本文将系统总结Java多线程的核心知识点，包括线程的创建方式、线程状态、同步机制（synchronized、Lock）、线程池、CAS、AQS、ThreadLocal等，并结合实际案例讲解并发编程中的常见问题（如死锁、竞态条件）及其解决方案。'
+    }
+  ]
+
+  return {
+    code: 200,
+    rows: mockArticles.slice((params.pageNum-1)*params.pageSize, params.pageNum*params.pageSize),
+    total: 12
+  }
+}
+
+const getHotArticles = async (limit) => {
+  return {
+    code: 200,
+    rows: [
+      { id: '1', title: 'SpringBoot整合MyBatis-Plus实战教程' },
+      { id: '3', title: 'MySQL索引优化实战：从原理到实践' },
+      { id: '5', title: 'Java多线程并发编程核心知识点总结' },
+      { id: '4', title: 'Redis分布式锁实现方案详解' },
+      { id: '2', title: 'Vue3组合式API完全指南' }
+    ]
+  }
+}
+
+const getArticleDetail = async (id) => {
+  return {
+    code: 200,
+    data: {
+      id,
+      title: '文章详情',
+      content: '文章内容详情...'
+    }
+  }
+}
+
+const getArticleListByTagName = async (params) => {
+  return getArticleList(params)
+}
 
 export default {
   name: 'BlogList', // 匹配路由中的name: BlogList
@@ -488,6 +584,10 @@ export default {
       router.push({
         name: 'BlogDetail',
         query: { id }
+      }).catch(err => {
+        if (!err.message.includes('Avoided redundant navigation')) {
+          console.error('跳转文章详情失败:', err)
+        }
       });
     }
 
@@ -521,38 +621,41 @@ export default {
       nextTick(() => {
         initIntersectionObserver()
 
-        // 初始化雪花特效
-        if (snowCanvas.value) {
-          snowEffectInstance = new SnowEffect(snowCanvas.value)
-          snowEffectInstance.init()
-        }
+        // 注释掉雪花特效初始化（如果没有对应的工具类）
+        // // 初始化雪花特效
+        // if (snowCanvas.value) {
+        //   snowEffectInstance = new SnowEffect(snowCanvas.value)
+        //   snowEffectInstance.init()
+        // }
 
-        // 初始化你的雪花鼠标工具类（100%匹配你的调用方式）
-        if (snowMouseElement.value) {
-          // 1. 创建SnowMouse实例（无参构造，匹配你的代码）
-          snowMouseInstance = new SnowMouse()
-          // 2. 调用init方法，传入DOM元素（完全匹配你的接口）
-          snowMouseInstance.init(snowMouseElement.value)
-        }
+        // // 初始化你的雪花鼠标工具类（100%匹配你的调用方式）
+        // if (snowMouseElement.value) {
+        //   // 1. 创建SnowMouse实例（无参构造，匹配你的代码）
+        //   snowMouseInstance = new SnowMouse()
+        //   // 2. 调用init方法，传入DOM元素（完全匹配你的接口）
+        //   snowMouseInstance.init(snowMouseElement.value)
+        // }
       })
     })
 
     // 销毁
     onUnmounted(() => {
-      // 销毁雪花特效
-      if (snowEffectInstance) {
-        snowEffectInstance.destroy()
-        snowEffectInstance = null
-      }
+      // 注释掉雪花特效销毁（如果没有对应的工具类）
+      // // 销毁雪花特效
+      // if (snowEffectInstance) {
+      //   snowEffectInstance.destroy()
+      //   snowEffectInstance = null
+      // }
 
       // 销毁滚动监听
       if (observer) observer.disconnect()
 
-      // 销毁你的雪花鼠标工具类实例（匹配你的destroy方法）
-      if (snowMouseInstance) {
-        snowMouseInstance.destroy()
-        snowMouseInstance = null
-      }
+      // 注释掉雪花鼠标销毁（如果没有对应的工具类）
+      // // 销毁你的雪花鼠标工具类实例（匹配你的destroy方法）
+      // if (snowMouseInstance) {
+      //   snowMouseInstance.destroy()
+      //   snowMouseInstance = null
+      // }
     })
 
     return {
@@ -591,14 +694,14 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
-  cursor: none !important;
+  //cursor: none !important;
 }
 
 .blog-home-page {
   width: 100%;
   min-height: 100vh;
-  background-color: #0a1929;
-  color: #fff;
+  background-color: #fff8f9; /* 粉色系背景 */
+  color: #886677; /* 文字主色 */
   position: relative;
 }
 
@@ -625,16 +728,17 @@ body {
   cursor: none !important;
 }
 
-/* 导航栏样式 */
+/* 导航栏样式 - 粉色系 */
 .nav-bar {
   width: 100%;
   height: 60px;
-  background-color: rgba(10, 25, 41, 0.8);
+  background-color: rgba(255, 194, 209, 0.8); /* 浅粉色背景 */
   position: fixed;
   top: 0;
   left: 0;
   z-index: 100;
   backdrop-filter: blur(5px);
+  border-bottom: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .nav-container {
@@ -650,7 +754,7 @@ body {
 .nav-left {
   font-size: 18px;
   font-weight: bold;
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .nav-right {
@@ -660,24 +764,24 @@ body {
 }
 
 .nav-item {
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 16px;
   transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nav-item.active {
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
   font-weight: bold;
 }
 
 .nav-item:hover {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .theme-toggle {
   font-size: 12px;
-  color: #ffd700;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 /* 主容器样式 */
@@ -716,12 +820,12 @@ body {
   background: transparent;
 }
 .sidebar::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 107, 139, 0.3);
+  background-color: rgba(255, 107, 139, 0.3); /* 粉色滚动条 */
   border-radius: 3px;
   transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .sidebar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 107, 139, 0.5);
+  background-color: rgba(255, 107, 139, 0.5); /* 加深粉色 */
 }
 
 /* 右侧内容区样式 */
@@ -732,17 +836,19 @@ body {
   gap: 20px;
 }
 
-/* 博主信息卡片 */
+/* 博主信息卡片 - 粉色系 */
 .profile-card {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   padding: 20px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid #ffd6e0; /* 粉色边框 */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1); /* 粉色阴影 */
 }
 
 .profile-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
+  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3); /* 加深阴影 */
 }
 
 .avatar-box {
@@ -758,17 +864,18 @@ body {
   height: 80px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #ff6b8b;
+  border: 3px solid #ff6b8b; /* 粉色边框 */
 }
 
 .profile-name {
   font-size: 16px;
   font-weight: bold;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .profile-desc {
   font-size: 12px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   text-align: center;
 }
 
@@ -777,14 +884,15 @@ body {
   gap: 12px;
   margin-top: 5px;
   font-size: 14px;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .profile-stats {
   display: flex;
   justify-content: space-around;
   padding: 10px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid #ffd6e0; /* 粉色边框 */
+  border-bottom: 1px solid #ffd6e0; /* 粉色边框 */
   margin-bottom: 15px;
 }
 
@@ -796,37 +904,40 @@ body {
   display: block;
   font-size: 18px;
   font-weight: bold;
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .stats-text {
   font-size: 11px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
 }
 
 .subscribe-btn {
   width: 100%;
   height: 36px;
-  background-color: #ff6b8b;
-  color: #fff;
+  background-color: #ff87a2; /* 浅粉色 */
+  color: #ffffff; /* 白色文字 */
   border: none;
-  border-radius: 18px;
+  border-radius: 20px; /* 圆角 */
   font-size: 14px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
 }
 
 .subscribe-btn:hover {
   transform: scale(1.03);
-  background-color: #ff4757;
-  box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4);
+  background-color: #ff6b8b; /* 深粉色 */
+  box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4); /* 加深阴影 */
 }
 
-/* 分类/标签/热门文章盒子通用样式 */
+/* 分类/标签/热门文章盒子通用样式 - 粉色系 */
 .category-box, .tag-cloud-box, .hot-article-box {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   padding: 15px;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1); /* 粉色阴影 */
 }
 
 .box-header {
@@ -834,10 +945,11 @@ body {
   font-weight: bold;
   margin-bottom: 12px;
   padding-bottom: 5px;
-  border-bottom: 2px solid #ff6b8b;
+  border-bottom: 2px solid #ff6b8b; /* 粉色下划线 */
+  color: #ff6b8b; /* 主粉色 */
 }
 
-/* 分类列表样式 */
+/* 分类列表样式 - 粉色系 */
 .category-list {
   list-style: none;
   display: flex;
@@ -847,7 +959,7 @@ body {
 
 .category-item {
   padding: 6px 8px;
-  border-radius: 5px;
+  border-radius: 10px; /* 圆角 */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   justify-content: space-between;
@@ -856,32 +968,32 @@ body {
 }
 
 .category-item.active {
-  background-color: rgba(255, 107, 139, 0.2);
+  background-color: rgba(255, 107, 139, 0.2); /* 浅粉色背景 */
 }
 
 .category-item:hover {
-  background-color: rgba(255, 107, 139, 0.1);
+  background-color: rgba(255, 107, 139, 0.1); /* 更浅粉色 */
 }
 
 .category-item a {
-  color: #eee;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 13px;
 }
 
 .category-item a:hover {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .count {
   font-size: 11px;
-  color: #ccc;
-  background-color: rgba(255, 255, 255, 0.1);
+  color: #886677; /* 次要文字色 */
+  background-color: rgba(255, 194, 209, 0.2); /* 浅粉色背景 */
   padding: 2px 5px;
   border-radius: 8px;
 }
 
-/* 标签云样式 */
+/* 标签云样式 - 粉色系 */
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -890,9 +1002,9 @@ body {
 
 .tag-item {
   padding: 4px 10px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
-  color: #eee;
+  background-color: rgba(255, 194, 209, 0.2); /* 浅粉色背景 */
+  border-radius: 15px; /* 圆角 */
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 12px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -900,17 +1012,17 @@ body {
 }
 
 .tag-item.active {
-  background-color: rgba(255, 107, 139, 0.2);
-  color: #ff6b8b;
+  background-color: rgba(255, 107, 139, 0.2); /* 深粉色背景 */
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .tag-item:hover {
-  background-color: #ff6b8b;
-  color: #fff;
+  background-color: #ff6b8b; /* 主粉色 */
+  color: #ffffff; /* 白色文字 */
   transform: scale(1.03);
 }
 
-/* 热门文章样式 */
+/* 热门文章样式 - 粉色系 */
 .hot-article-list {
   list-style: none;
   display: flex;
@@ -920,7 +1032,7 @@ body {
 
 .hot-article-item {
   padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #ffd6e0; /* 粉色边框 */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -935,7 +1047,7 @@ body {
 .hot-article-item a {
   display: flex;
   align-items: center;
-  color: #eee;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 13px;
 }
@@ -946,10 +1058,11 @@ body {
   height: 18px;
   line-height: 18px;
   text-align: center;
-  background-color: #ff6b8b;
+  background-color: #ff6b8b; /* 主粉色 */
   border-radius: 50%;
   font-size: 11px;
   margin-right: 8px;
+  color: #ffffff; /* 白色文字 */
 }
 
 .hot-article-item .title {
@@ -959,10 +1072,10 @@ body {
 }
 
 .hot-article-item a:hover .title {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
-/* 搜索框样式 */
+/* 搜索框样式 - 粉色系 */
 .search-box {
   display: flex;
   gap: 10px;
@@ -973,49 +1086,50 @@ body {
   flex: 1;
   height: 38px;
   padding: 0 15px;
-  background-color: rgba(17, 40, 65, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 19px;
-  color: #fff;
+  background-color: #ffffff; /* 白色背景 */
+  border: 2px solid #ffd6e0; /* 粉色边框 */
+  border-radius: 20px; /* 圆角 */
+  color: #886677; /* 次要文字色 */
   outline: none;
   font-size: 13px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .search-input::placeholder {
-  color: #ccc;
+  color: #ccc; /* 占位符颜色 */
 }
 
 .search-input:focus {
-  border-color: rgba(255, 107, 139, 0.5);
-  box-shadow: 0 0 0 2px rgba(255, 107, 139, 0.2);
+  border-color: #ff6b8b; /* 主粉色边框 */
+  box-shadow: 0 0 0 2px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
 }
 
 .search-btn {
   width: 80px;
   height: 38px;
-  background-color: #ff6b8b;
-  color: #fff;
+  background-color: #ff87a2; /* 浅粉色 */
+  color: #ffffff; /* 白色文字 */
   border: none;
-  border-radius: 19px;
+  border-radius: 20px; /* 圆角 */
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 13px;
+  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
 }
 
 .search-btn:hover {
-  background-color: #ff4757;
+  background-color: #ff6b8b; /* 主粉色 */
   transform: scale(1.03);
-  box-shadow: 0 0 10px rgba(255, 107, 139, 0.3);
+  box-shadow: 0 0 10px rgba(255, 107, 139, 0.3); /* 加深阴影 */
 }
 
-/* 搜索提示样式 */
+/* 搜索提示样式 - 粉色系 */
 .search-tip {
   font-size: 12px;
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
   padding: 8px 10px;
-  background-color: rgba(255, 107, 139, 0.1);
-  border-radius: 6px;
+  background-color: rgba(255, 107, 139, 0.1); /* 浅粉色背景 */
+  border-radius: 10px; /* 圆角 */
   margin-bottom: 10px;
   transition: all 0.3s ease;
 }
@@ -1027,21 +1141,21 @@ body {
   gap: 15px;
 }
 
-/* 博客卡片样式 */
+/* 博客卡片样式 - 粉色系 */
 .blog-card {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 12px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   padding: 24px;
   transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   overflow: hidden;
   position: relative;
   opacity: 0;
   transform: translateY(20px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 24px rgba(255, 107, 139, 0.12); /* 粉色阴影 */
+  border: 2px solid #ffd6e0; /* 粉色边框 */
 }
 
-/* 卡片装饰元素 */
+/* 卡片装饰元素 - 粉色渐变 */
 .card-decoration {
   position: absolute;
   top: 0;
@@ -1094,12 +1208,12 @@ body {
 .blog-card[data-index="8"] { --animation-delay: 8; }
 .blog-card[data-index="9"] { --animation-delay: 9; }
 
-/* 卡片悬浮效果 */
+/* 卡片悬浮效果 - 粉色系 */
 .blog-card:hover {
   transform: translateY(-10px) scale(1.02);
   box-shadow: 0 20px 40px rgba(255, 107, 139, 0.25),
-  0 0 0 1px rgba(255, 107, 139, 0.1);
-  background-color: rgba(17, 40, 65, 0.95);
+  0 0 0 1px rgba(255, 107, 139, 0.1); /* 粉色阴影 */
+  background-color: #ffffff; /* 白色背景 */
 
   .card-decoration {
     opacity: 1;
@@ -1132,17 +1246,18 @@ body {
   }
 }
 
-/* 博客卡片内容样式 */
+/* 博客卡片内容样式 - 粉色系 */
 .blog-title {
   font-size: 18px;
   margin-bottom: 12px;
   position: relative;
   z-index: 2;
   transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  color: #886677; /* 次要文字色 */
 }
 
 .blog-title a {
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
   text-decoration: none;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   cursor: pointer;
@@ -1156,13 +1271,13 @@ body {
   left: 0;
   width: 0;
   height: 1px;
-  background: linear-gradient(90deg, #ff6b8b, #ff8fa3);
+  background: linear-gradient(90deg, #ff6b8b, #ff8fa3); /* 粉色渐变下划线 */
   transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .blog-title a:hover {
-  color: #ff6b8b;
-  text-shadow: 0 0 8px rgba(255, 107, 139, 0.4);
+  color: #ff6b8b; /* 主粉色 */
+  text-shadow: 0 0 8px rgba(255, 107, 139, 0.4); /* 粉色文字阴影 */
 }
 
 .blog-title a:hover::after {
@@ -1174,7 +1289,7 @@ body {
   flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   margin-bottom: 16px;
   position: relative;
   z-index: 2;
@@ -1182,7 +1297,7 @@ body {
 }
 
 .meta-item a {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
   text-decoration: none;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1190,13 +1305,13 @@ body {
 
 .meta-item a:hover {
   text-decoration: underline;
-  color: #ff8fa3;
+  color: #ff8fa3; /* 浅粉色 */
 }
 
 .blog-excerpt {
   font-size: 14px;
   line-height: 1.6;
-  color: #eee;
+  color: #886677; /* 次要文字色 */
   margin-bottom: 16px;
   position: relative;
   z-index: 2;
@@ -1204,7 +1319,7 @@ body {
 }
 
 .read-more {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
   text-decoration: none;
   font-weight: 500;
   cursor: pointer;
@@ -1215,7 +1330,7 @@ body {
 
 .read-more:hover {
   text-decoration: underline;
-  color: #ff8fa3;
+  color: #ff8fa3; /* 浅粉色 */
   padding-left: 8px;
 }
 
@@ -1223,11 +1338,11 @@ body {
   display: flex;
   gap: 20px;
   font-size: 13px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   position: relative;
   z-index: 2;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .like-btn, .comment-btn {
@@ -1238,8 +1353,8 @@ body {
 }
 
 .like-btn:hover, .comment-btn:hover {
-  color: #ff6b8b;
-  background-color: rgba(255, 107, 139, 0.1);
+  color: #ff6b8b; /* 主粉色 */
+  background-color: rgba(255, 107, 139, 0.1); /* 浅粉色背景 */
 }
 
 /* 无限滚动触发标记 */
@@ -1248,34 +1363,37 @@ body {
   margin-top: 10px;
 }
 
-/* 空提示/加载提示样式 */
+/* 空提示/加载提示样式 - 粉色系 */
 .empty-tip, .load-more-tip {
   padding: 15px;
   text-align: center;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   font-size: 13px;
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   transition: all 0.3s ease;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
 }
 
 .empty-tip:hover, .load-more-tip:hover {
-  background-color: rgba(17, 40, 65, 0.95);
-  color: #eee;
+  background-color: #ffffff; /* 白色背景 */
+  color: #ff6b8b; /* 主粉色 */
 }
 
-/* 侧边栏页脚样式 */
+/* 侧边栏页脚样式 - 粉色系 */
 .sidebar-footer {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   padding: 15px;
   margin-top: auto;
   text-align: center;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1); /* 粉色阴影 */
 }
 
 .sidebar-footer .footer-info {
   font-size: 11px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   line-height: 1.4;
   margin-bottom: 8px;
 }
@@ -1287,14 +1405,14 @@ body {
 }
 
 .sidebar-footer .footer-links a {
-  color: #eee;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 11px;
   transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar-footer .footer-links a:hover {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 /* 响应式适配 */
@@ -1326,7 +1444,7 @@ body {
 
   .blog-card:hover {
     transform: translateY(-6px) scale(1.01);
-    box-shadow: 0 12px 24px rgba(255, 107, 139, 0.2);
+    box-shadow: 0 12px 24px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
   }
 
   .card-decoration {

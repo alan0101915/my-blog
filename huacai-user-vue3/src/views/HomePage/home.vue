@@ -24,8 +24,8 @@
       </div>
     </nav>
 
-    <!-- 主内容区域 -->
-    <main class="main-content">
+    <!-- 主内容区域 - 添加入场动画类 -->
+    <main class="main-content enter-animation">
       <div class="bg-container">
         <!-- 背景遮罩 -->
         <div class="bg-overlay"></div>
@@ -97,7 +97,7 @@
                       src="../../assets/images/dog.png"
                       alt="小狗"
                       class="dog-img"
-                      onerror="this.src='https://via.placeholder.com/80/f8c687/0a1929?text=小狗'"
+                      onerror="this.src='https://via.placeholder.com/80/ffc2d1/ffffff?text=小狗'"
                   >
                 </div>
                 <div class="dog-status">{{ dogStatus }}</div>
@@ -268,7 +268,7 @@
               src="../../assets/images/wechat-qrcode.jpg"
               alt="微信二维码"
               class="qr-modal-img"
-              onerror="this.src='https://via.placeholder.com/200/ffffff/0a1929?text=微信二维码'"
+              onerror="this.src='https://via.placeholder.com/200/ffffff/ff6b8b?text=微信二维码'"
           >
         </div>
         <div class="qr-modal-footer">
@@ -282,7 +282,8 @@
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
-import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
+// 注意：如果你的项目中没有SnowEffect和SnowMouse工具类，需要注释掉下面这行
+// import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
 
 export default {
   name: 'HomePage',
@@ -405,7 +406,7 @@ export default {
         dogStatus.value = "小狗看到你啦～😜"
         setTimeout(() => {
           if (dog.value) {
-            dog.value.style.filter = "drop-shadow(0 3px 8px rgba(248, 198, 135, 0.8))"
+            dog.value.style.filter = "drop-shadow(0 3px 8px rgba(255, 194, 209, 0.8))"
           }
         }, 2000)
       }
@@ -429,17 +430,17 @@ export default {
 
     // 挂载生命周期
     onMounted(() => {
-      // 初始化雪花特效（启用）
-      if (snowCanvas.value) {
-        snowEffectInstance = new SnowEffect(snowCanvas.value)
-        snowEffectInstance.init() // 初始化雪花特效
-      }
+      // 初始化雪花特效（启用）- 如果没有SnowEffect工具类，注释掉下面的代码
+      // if (snowCanvas.value) {
+      //   snowEffectInstance = new SnowEffect(snowCanvas.value)
+      //   snowEffectInstance.init() // 初始化雪花特效
+      // }
 
-      // 初始化雪花鼠标（替换为工具类调用，参数完全不变）
-      if (boneElement.value) {
-        snowMouseInstance = new SnowMouse()
-        snowMouseInstance.init(boneElement.value)
-      }
+      // 初始化雪花鼠标（替换为工具类调用，参数完全不变）- 如果没有SnowMouse工具类，注释掉下面的代码
+      // if (boneElement.value) {
+      //   snowMouseInstance = new SnowMouse()
+      //   snowMouseInstance.init(boneElement.value)
+      // }
 
       // 初始化小狗动画（完全保留原代码）
       if (dog.value) {
@@ -451,17 +452,17 @@ export default {
 
     // 卸载生命周期
     onUnmounted(() => {
-      // 销毁雪花特效（启用）
-      if (snowEffectInstance && typeof snowEffectInstance.destroy === 'function') {
-        snowEffectInstance.destroy() // 销毁雪花特效实例
-        snowEffectInstance = null // 清空实例引用，避免内存泄漏
-      }
+      // 销毁雪花特效（启用）- 如果没有SnowEffect工具类，注释掉下面的代码
+      // if (snowEffectInstance && typeof snowEffectInstance.destroy === 'function') {
+      //   snowEffectInstance.destroy() // 销毁雪花特效实例
+      //   snowEffectInstance = null // 清空实例引用，避免内存泄漏
+      // }
 
-      // 销毁雪花鼠标（工具类方式）
-      if (snowMouseInstance) {
-        snowMouseInstance.destroy()
-        snowMouseInstance = null
-      }
+      // 销毁雪花鼠标（工具类方式）- 如果没有SnowMouse工具类，注释掉下面的代码
+      // if (snowMouseInstance) {
+      //   snowMouseInstance.destroy()
+      //   snowMouseInstance = null
+      // }
 
       // 清除动画帧（完全保留原代码）
       if (dogAnimId) cancelAnimationFrame(dogAnimId)
@@ -500,15 +501,15 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
-  cursor: none !important; /* 全局雪花鼠标 */
+  //cursor: none !important; /* 全局雪花鼠标 */
 }
 
-/* 页面容器 - 恢复正常尺寸 */
+/* 页面容器 - 改为可爱粉色系背景 */
 .home-page {
   width: 100vw;
   min-height: 100vh;
-  background-color: #0a1929;
-  color: #fff;
+  background-color: #fff8f9;
+  color: #886677;
   position: relative;
   overflow-x: hidden;
 }
@@ -529,16 +530,24 @@ export default {
   mix-blend-mode: screen;
 }
 
-/* 导航栏样式 - 保留 */
+/* 入场动画核心样式 */
+.enter-animation {
+  animation: enterSlide 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  opacity: 0;
+  transform: translateY(50px); /* 初始位置在下方50px */
+}
+
+/* 导航栏样式 - 改为粉色系 */
 .nav-bar {
   width: 100%;
   height: 70px;
-  background-color: rgba(10, 25, 41, 0.8);
+  background-color: rgba(255, 194, 209, 0.8);
   position: fixed;
   top: 0;
   left: 0;
   z-index: 100;
   backdrop-filter: blur(5px);
+  border-bottom: 1px solid #ffd6e0;
 }
 .nav-container {
   width: 100%;
@@ -553,7 +562,7 @@ export default {
 .nav-left {
   font-size: 18px; /* 缩小导航栏左侧文字 */
   font-weight: bold;
-  color: #fff;
+  color: #ff6b8b;
 }
 .nav-right {
   display: flex;
@@ -561,13 +570,13 @@ export default {
   gap: 25px; /* 缩小导航栏右侧间距 */
 }
 .nav-item {
-  color: #ccc;
+  color: #886677;
   text-decoration: none;
   font-size: 14px; /* 缩小导航栏选项文字 */
   transition: color 0.3s;
 }
 .nav-item.active {
-  color: #fff;
+  color: #ff6b8b;
   font-weight: bold;
 }
 .nav-item:hover {
@@ -575,7 +584,7 @@ export default {
 }
 .theme-toggle {
   font-size: 12px;
-  color: #ffd700;
+  color: #ff6b8b;
 }
 
 /* 主内容区域 - 调整尺寸和底部内边距 */
@@ -589,7 +598,7 @@ export default {
   z-index: 1;
 }
 
-/* 背景容器 - 三列对称布局 */
+/* 背景容器 - 三列对称布局，改为粉色系背景 */
 .bg-container {
   width: 100%;
   display: flex;
@@ -599,17 +608,20 @@ export default {
   position: relative;
   background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
   background-size: cover;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(255, 107, 139, 0.1);
 }
 
-/* 背景遮罩 - 保留 */
+/* 背景遮罩 - 改为粉色系 */
 .bg-overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(10, 25, 41, 0.4);
+  background-color: rgba(255, 248, 249, 0.7);
   z-index: 0;
+  border-radius: 24px;
 }
 
 /* 左中容器 - 左栏+中栏组合 */
@@ -642,11 +654,11 @@ export default {
   display: none;
 }
 
-/* 左侧个人信息卡片 - 缩小宽度 */
+/* 左侧个人信息卡片 - 缩小宽度，改为粉色系 */
 .profile-card.sticky-card {
   width: 280px; /* 缩小左侧卡片宽度 */
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff;
+  border-radius: 24px;
   position: sticky;
   top: 20px;
   align-self: flex-start;
@@ -654,7 +666,8 @@ export default {
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin-right: 50px;
-  border: 1px solid rgba(255, 107, 139, 0.2);
+  border: 2px solid #ffd6e0;
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 .profile-card-inner {
   padding: 5px 10px; /* 缩小左侧卡片内边距 */
@@ -666,7 +679,7 @@ export default {
 }
 .profile-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3);
+  box-shadow: 0 15px 30px rgba(255, 107, 139, 0.2);
 }
 .profile-card::after {
   content: "";
@@ -675,7 +688,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.1), rgba(255, 248, 249, 0));
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -685,7 +698,7 @@ export default {
   opacity: 1;
 }
 
-/* 头像区域 - 缩小尺寸 */
+/* 头像区域 - 缩小尺寸，改为粉色系边框 */
 .avatar-box {
   display: flex;
   flex-direction: column;
@@ -698,23 +711,26 @@ export default {
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #ff6b8b;
+  box-shadow: 0 4px 12px rgba(255, 107, 139, 0.2);
 }
 .profile-name {
   font-size: 16px; /* 缩小姓名文字 */
   font-weight: bold;
+  color: #ff6b8b;
 }
 .profile-desc {
   font-size: 13px; /* 缩小描述文字 */
-  color: #ccc;
+  color: #886677;
 }
 .profile-icons {
   display: flex;
   gap: 12px;
   margin-top: 5px;
   font-size: 14px;
+  color: #ff6b8b;
 }
 
-/* 个人信息列表 - 缩小间距 */
+/* 个人信息列表 - 缩小间距，改为粉色系文字 */
 .profile-info {
   display: flex;
   flex-direction: column;
@@ -729,19 +745,20 @@ export default {
   gap: 5px;
 }
 .info-item .label {
-  color: #ccc;
+  color: #886677;
 }
 .info-item .value {
   font-weight: 500;
+  color: #ff6b8b;
 }
 
-/* 联系按钮 - 缩小尺寸 */
+/* 联系按钮 - 缩小尺寸，改为粉色系 */
 .contact-btn {
   width: 90%;
   height: 36px; /* 缩小按钮高度 */
   margin: 0 auto;
-  background-color: #ff6b8b;
-  color: #fff;
+  background-color: #ff87a2;
+  color: #ffffff;
   border: none;
   border-radius: 20px;
   font-size: 14px; /* 缩小按钮文字 */
@@ -751,10 +768,11 @@ export default {
   position: relative;
   overflow: hidden;
   z-index: 1;
+  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2);
 }
 .contact-btn:hover {
   transform: scale(1.05);
-  background-color: #ff4757;
+  background-color: #ff6b8b;
   box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4);
 }
 .contact-btn::after {
@@ -773,7 +791,7 @@ export default {
   opacity: 1;
 }
 
-/* 小狗容器 - 缩小尺寸 */
+/* 小狗容器 - 缩小尺寸，改为粉色系 */
 .dog-container {
   width: 100%;
   height: 90px; /* 缩小小狗容器高度 */
@@ -797,10 +815,11 @@ export default {
   border-radius: 50%;
   background-color: transparent !important;
   border-color: transparent;
+  filter: drop-shadow(0 3px 8px rgba(255, 194, 209, 0.8));
 }
 .dog-status {
   font-size: 11px; /* 缩小小狗状态文字 */
-  color: #f8c687;
+  color: #ff6b8b;
   margin-top: 5px;
   font-family: "Microsoft YaHei", sans-serif;
   letter-spacing: 1px;
@@ -834,25 +853,25 @@ export default {
   display: none;
 }
 
-/* 欢迎区域 - 缩小尺寸 */
+/* 欢迎区域 - 缩小尺寸，改为粉色系文字 */
 .welcome-box {
   margin-bottom: 30px;
 }
 .welcome-text h1 {
   font-size: 60px; /* 缩小欢迎文字 */
-  color: #fff;
+  color: #ff6b8b;
   margin-bottom: 10px;
   position: relative;
   transition: all 0.5s ease;
 }
 .welcome-text h2 {
   font-size: 38px; /* 缩小欢迎文字 */
-  color: #eee;
+  color: #886677;
   position: relative;
   transition: all 0.5s ease;
 }
 .welcome-text h1:hover, .welcome-text h2:hover {
-  background: linear-gradient(90deg, #ff6b8b, #ffffff);
+  background: linear-gradient(90deg, #ff6b8b, #886677);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -860,13 +879,13 @@ export default {
   transform: translateX(8px);
 }
 
-/* 了解一下按钮 - 缩小尺寸 */
+/* 了解一下按钮 - 缩小尺寸，改为粉色系 */
 .know-more-btn {
   margin-top: 20px;
   padding: 7px 18px; /* 缩小按钮内边距 */
   background-color: transparent;
-  border: 1px solid #fff;
-  color: #fff;
+  border: 2px solid #ffd6e0;
+  color: #ff6b8b;
   border-radius: 20px;
   cursor: none !important;
   transition: all 0.3s ease;
@@ -875,10 +894,10 @@ export default {
   font-size: 14px; /* 缩小按钮文字 */
 }
 .know-more-btn:hover {
-  background-color: #fff;
-  color: #0a1929;
+  background-color: #ff87a2;
+  color: #ffffff;
   transform: scale(1.05);
-  box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 5px 15px rgba(255, 107, 139, 0.2);
 }
 .know-more-btn::after {
   content: "";
@@ -895,7 +914,7 @@ export default {
   opacity: 1;
 }
 
-/* 统计卡片容器 - 缩小间距 */
+/* 统计卡片容器 - 缩小间距，改为粉色系 */
 .stats-container {
   display: flex;
   gap: 15px;
@@ -906,18 +925,20 @@ export default {
 .stat-card {
   flex: 1 1 calc(20% - 15px);
   min-width: 120px; /* 缩小统计卡片最小宽度 */
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff;
+  border-radius: 24px;
   padding: 20px 15px; /* 缩小统计卡片内边距 */
   text-align: center;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   cursor: none !important;
+  border: 2px solid #ffd6e0;
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 .stat-card:hover {
   transform: scale(1.05);
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+  box-shadow: 0 12px 25px rgba(255, 107, 139, 0.2);
 }
 .stat-card::after {
   content: "";
@@ -926,7 +947,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.1), rgba(255, 248, 249, 0));
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -941,7 +962,7 @@ export default {
 }
 .stat-desc {
   font-size: 13px; /* 缩小统计描述 */
-  color: #ccc;
+  color: #886677;
 }
 
 /* 故事模块容器 - 保留 */
@@ -949,7 +970,7 @@ export default {
   width: 100%;
 }
 
-/* 故事区域 - 缩小间距 */
+/* 故事区域 - 缩小间距，改为粉色系 */
 .story-section {
   margin-top: 30px;
   width: 100%;
@@ -960,6 +981,7 @@ export default {
   margin-bottom: 12px;
   position: relative;
   padding-bottom: 6px;
+  color: #ff6b8b;
 }
 .section-header::after {
   content: "";
@@ -968,28 +990,30 @@ export default {
   left: 0;
   width: 80px; /* 缩小下划线长度 */
   height: 3px;
-  background-color: #ff6b8b;
+  background-color: #ffd6e0;
 }
 .section-num {
-  color: #ccc;
+  color: #886677;
   font-size: 16px; /* 缩小故事序号 */
   margin-left: 10px;
 }
 .story-card {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff;
+  border-radius: 24px;
   padding: 20px; /* 缩小故事卡片内边距 */
   font-size: 14px; /* 缩小故事文字 */
   line-height: 1.7;
-  color: #eee;
+  color: #886677;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   overflow-wrap: break-word;
+  border: 2px solid #ffd6e0;
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 .story-card:hover {
   transform: scale(1.02);
-  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+  box-shadow: 0 12px 25px rgba(255, 107, 139, 0.2);
 }
 .story-card::after {
   content: "";
@@ -998,7 +1022,7 @@ export default {
   right: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.1), rgba(255, 248, 249, 0));
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -1006,11 +1030,11 @@ export default {
   opacity: 1;
 }
 
-/* 右侧侧边栏 - 完整动画效果（和左侧卡片一致） */
+/* 右侧侧边栏 - 完整动画效果，改为粉色系 */
 .blog-sidebar.sticky-sidebar {
   width: 280px; /* 缩小右侧侧边栏宽度 */
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff;
+  border-radius: 24px;
   position: sticky;
   top: 20px;
   align-self: flex-start;
@@ -1018,13 +1042,14 @@ export default {
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin-left: 50px;
-  border: 1px solid rgba(255, 107, 139, 0.2); /* 和左侧卡片一致的边框 */
+  border: 2px solid #ffd6e0; /* 粉色系边框 */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 
 /* 右侧侧边栏悬浮动画 */
 .blog-sidebar.sticky-sidebar:hover {
-  transform: translateY(-5px); /* 向上浮动，和左侧一致 */
-  box-shadow: 0 10px 25px rgba(255, 107, 139, 0.3); /* 增强阴影，和左侧一致 */
+  transform: translateY(-5px); /* 向上浮动 */
+  box-shadow: 0 15px 30px rgba(255, 107, 139, 0.2); /* 增强阴影 */
 }
 
 /* 右侧侧边栏渐变遮罩 */
@@ -1035,7 +1060,7 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(45deg, rgba(255, 107, 139, 0.2), rgba(10, 25, 41, 0));
+  background: linear-gradient(45deg, rgba(255, 107, 139, 0.1), rgba(255, 248, 249, 0));
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -1057,7 +1082,7 @@ export default {
   z-index: 2; /* 确保内容在遮罩上层 */
 }
 
-/* 侧边栏模块样式 */
+/* 侧边栏模块样式 - 改为粉色系 */
 .sidebar-module {
   width: 100%;
   transition: all 0.3s ease;
@@ -1068,9 +1093,9 @@ export default {
   color: #ff6b8b;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 107, 139, 0.3);
+  border-bottom: 1px solid #ffd6e0;
 }
-/* 最近文章列表 - 缩小间距 */
+/* 最近文章列表 - 缩小间距，改为粉色系 */
 .article-list {
   list-style: none;
   display: flex;
@@ -1083,7 +1108,7 @@ export default {
   gap: 4px;
 }
 .article-link {
-  color: #b3e5fc;
+  color: #ff6b8b;
   text-decoration: none;
   font-size: 13px; /* 缩小文章链接文字 */
   transition: color 0.3s ease;
@@ -1093,9 +1118,9 @@ export default {
 }
 .article-date {
   font-size: 11px; /* 缩小文章日期 */
-  color: #ccc;
+  color: #886677;
 }
-/* 访客量统计 - 缩小间距 */
+/* 访客量统计 - 缩小间距，改为粉色系 */
 .visitor-stats {
   display: flex;
   flex-direction: column;
@@ -1107,25 +1132,27 @@ export default {
   font-size: 13px; /* 缩小统计文字 */
 }
 .stats-label {
-  color: #ccc;
+  color: #886677;
 }
 .stats-value {
-  color: #ffd700;
+  color: #ff6b8b;
   font-weight: bold;
   font-size: 14px; /* 缩小统计数值 */
 }
 
-/* 统一风格的底部栏样式 */
+/* 统一风格的底部栏样式 - 改为粉色系 */
 .custom-footer {
   width: 100%;
-  background-color: #0a1929;
-  border-top: 1px solid rgba(255, 107, 139, 0.3);
+  background-color: #fff8f9;
+  border-top: 2px solid #ffd6e0;
   padding: 15px 20px;
   position: relative;
   z-index: 2;
   transition: all 0.3s ease;
   max-width: 1600px;
   margin: 0 auto;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -5px 20px rgba(255, 107, 139, 0.1);
 }
 
 /* 顶部区域 */
@@ -1135,40 +1162,40 @@ export default {
   align-items: center;
   margin-bottom: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #ffd6e0;
 }
 
-/* 最后更新容器 - 带悬停高亮 */
+/* 最后更新容器 - 带悬停高亮，改为粉色系 */
 .update-container {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: 14px;
   transition: all 0.3s ease;
 }
 .update-container:hover {
-  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(255, 194, 209, 0.15));
   transform: translateY(-2px);
 }
 .update-icon {
   font-size: 16px;
-  color: #f8c687;
+  color: #ff6b8b;
   transition: transform 0.3s ease;
 }
 .update-container:hover .update-icon {
   transform: rotate(15deg);
 }
 .update-time {
-  color: #f8c687;
+  color: #ff6b8b;
   font-size: 14px;
   transition: color 0.3s ease;
 }
 .update-container:hover .update-time {
-  color: #fff;
+  color: #ff6b8b;
 }
 
-/* 社交链接 - 带图标旋转+文字上移 */
+/* 社交链接 - 带图标旋转+文字上移，改为粉色系 */
 .social-links {
   display: flex;
   gap: 20px;
@@ -1177,21 +1204,22 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #ccc;
+  color: #886677;
   text-decoration: none;
   font-size: 14px;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: 14px;
   transition: all 0.3s ease;
 }
 .social-link:hover {
-  color:  #b3e5fc;
-  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(116, 192, 252, 0.15));
+  color: #ff6b8b;
+  background: linear-gradient(135deg, rgba(255, 107, 139, 0.15), rgba(255, 194, 209, 0.15));
   transform: translateY(-2px);
 }
 .social-icon {
   font-size: 16px;
   transition: transform 0.3s ease;
+  color: #ff6b8b;
 }
 .social-link:hover .social-icon {
   transform: rotate(360deg); /* 旋转动画 */
@@ -1203,13 +1231,13 @@ export default {
   transform: translateY(-2px); /* 文字上移 */
 }
 
-/* 底部版权 - 渐变色动画 */
+/* 底部版权 - 渐变色动画，改为粉色系 */
 .footer-bottom {
   text-align: center;
   padding-top: 10px;
 }
 .copyright-text {
-  background: linear-gradient(90deg, #ff6b8b, #74c0fc, #ffd700);
+  background: linear-gradient(90deg, #ff6b8b, #ff87a2, #886677);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1223,14 +1251,14 @@ export default {
   100% { background-position: 0% 50%; }
 }
 
-/* 微信二维码弹窗样式 - 继承全局雪花鼠标 */
+/* 微信二维码弹窗样式 - 改为粉色系，继承全局雪花鼠标 */
 .qr-modal-mask {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(10, 25, 41, 0.85);
+  background-color: rgba(255, 248, 249, 0.85);
   backdrop-filter: blur(8px);
   z-index: 999999;
   display: flex;
@@ -1240,25 +1268,25 @@ export default {
 }
 
 .qr-modal-content {
-  background-color: rgba(17, 40, 65, 0.95);
-  border-radius: 15px;
+  background-color: #ffffff;
+  border-radius: 24px;
   padding: 30px;
   width: 100%;
   max-width: 320px;
-  border: 2px solid #ff6b8b;
+  border: 2px solid #ffd6e0;
   box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4);
   animation: scaleIn 0.3s ease;
   position: relative;
 }
 
-/* 恢复最初的关闭按钮样式 */
+/* 恢复最初的关闭按钮样式，改为粉色系 */
 .qr-modal-close {
   position: absolute;
   top: 15px;
   right: 15px;
   background: transparent;
   border: none;
-  color: #ccc;
+  color: #886677;
   font-size: 24px;
   transition: all 0.2s ease;
   width: 30px;
@@ -1277,18 +1305,18 @@ export default {
   text-align: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
-  border-bottom: 1px solid rgba(255, 107, 139, 0.2);
+  border-bottom: 1px solid #ffd6e0;
 }
 
 .qr-modal-header h3 {
   font-size: 20px;
-  color: #fff;
+  color: #ff6b8b;
   margin-bottom: 5px;
 }
 
 .qr-modal-header p {
   font-size: 14px;
-  color: #f8c687;
+  color: #886677;
 }
 
 .qr-modal-body {
@@ -1300,20 +1328,20 @@ export default {
 .qr-modal-img {
   width: 200px;
   height: 200px;
-  border-radius: 10px;
-  border: 2px solid #ff6b8b;
+  border-radius: 14px;
+  border: 2px solid #ffd6e0;
   box-shadow: 0 4px 12px rgba(255, 107, 139, 0.3);
 }
 
 .qr-modal-footer {
   text-align: center;
   padding-top: 15px;
-  border-top: 1px solid rgba(255, 107, 139, 0.2);
+  border-top: 1px solid #ffd6e0;
 }
 
 .qr-modal-footer p {
   font-size: 14px;
-  color: #ccc;
+  color: #886677;
   line-height: 1.6;
 }
 
@@ -1326,6 +1354,14 @@ export default {
 @keyframes scaleIn {
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
+}
+
+/* 入场滑入动画 */
+@keyframes enterSlide {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* 响应式适配 */

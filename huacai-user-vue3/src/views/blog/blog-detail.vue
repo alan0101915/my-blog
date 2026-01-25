@@ -209,14 +209,18 @@ export default {
 
 <style scoped>
 * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Microsoft YaHei", sans-serif;
   cursor: none !important;
 }
-/* 基础样式 */
+/* 基础样式 - 粉色可爱风 */
 .blog-detail-page {
   width: 100%;
   min-height: 100vh;
-  background-color: #0a1929;
-  color: #fff;
+  background-color: #fff8f9; /* 浅粉色背景 */
+  color: #886677; /* 文字主色 */
   position: relative;
 }
 
@@ -241,16 +245,17 @@ export default {
   cursor: none !important;
 }
 
-/* 导航栏样式 */
+/* 导航栏样式 - 粉色系 */
 .nav-bar {
   width: 100%;
   height: 60px;
-  background-color: rgba(10, 25, 41, 0.8);
+  background-color: rgba(255, 194, 209, 0.8); /* 浅粉色背景 */
   position: fixed;
   top: 0;
   left: 0;
   z-index: 100;
   backdrop-filter: blur(5px);
+  border-bottom: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .nav-container {
@@ -266,7 +271,7 @@ export default {
 .nav-left {
   font-size: 18px;
   font-weight: bold;
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .nav-right {
@@ -276,7 +281,7 @@ export default {
 }
 
 .nav-item {
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   text-decoration: none;
   font-size: 16px;
   transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -284,12 +289,12 @@ export default {
 }
 
 .nav-item:hover {
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .theme-toggle {
   font-size: 12px;
-  color: #ffd700;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 /* 详情页容器 */
@@ -302,37 +307,40 @@ export default {
   z-index: 1;
 }
 
-/* 加载/空提示 */
+/* 加载/空提示 - 粉色系 */
 .loading-tip, .empty-tip {
   padding: 30px;
   text-align: center;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
   font-size: 16px;
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 10px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   margin-top: 20px;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
+  box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1); /* 粉色阴影 */
 }
 
-/* 文章内容区 */
+/* 文章内容区 - 粉色系 */
 .article-content {
-  background-color: rgba(17, 40, 65, 0.9);
-  border-radius: 12px;
+  background-color: #ffffff; /* 白色背景 */
+  border-radius: 24px; /* 圆角 */
   padding: 30px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px rgba(255, 107, 139, 0.12); /* 粉色阴影 */
+  border: 2px solid #ffd6e0; /* 粉色边框 */
 }
 
-/* 文章标题 */
+/* 文章标题 - 粉色系 */
 .article-header {
   margin-bottom: 20px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 2px solid #ff6b8b; /* 粉色下划线 */
 }
 
 .article-title {
   font-size: 24px;
   line-height: 1.4;
   margin-bottom: 15px;
-  color: #fff;
+  color: #ff6b8b; /* 主粉色 */
 }
 
 .article-meta {
@@ -340,7 +348,7 @@ export default {
   flex-wrap: wrap;
   gap: 15px;
   font-size: 14px;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
 }
 
 .meta-item {
@@ -349,29 +357,36 @@ export default {
   gap: 5px;
 }
 
-/* 文章标签 */
+/* 文章标签 - 粉色系 */
 .article-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .tag-item {
   padding: 4px 12px;
-  background-color: rgba(255, 107, 139, 0.2);
-  border-radius: 18px;
-  color: #ff6b8b;
+  background-color: rgba(255, 107, 139, 0.2); /* 浅粉色背景 */
+  border-radius: 18px; /* 圆角 */
+  color: #ff6b8b; /* 主粉色 */
   font-size: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 文章正文 */
+.tag-item:hover {
+  background-color: #ff6b8b; /* 主粉色 */
+  color: #ffffff; /* 白色文字 */
+  transform: scale(1.03);
+}
+
+/* 文章正文 - 粉色系 */
 .article-body {
   font-size: 16px;
   line-height: 1.8;
-  color: #eee;
+  color: #886677; /* 次要文字色 */
   margin-bottom: 30px;
 }
 
@@ -381,65 +396,75 @@ export default {
 
 .article-body h2, .article-body h3 {
   margin: 24px 0 16px;
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
+  border-bottom: 1px solid #ffd6e0; /* 粉色下划线 */
+  padding-bottom: 5px;
 }
 
 .article-body img {
   max-width: 100%;
-  border-radius: 8px;
+  border-radius: 12px; /* 圆角 */
   margin: 10px 0;
+  border: 2px solid #ffd6e0; /* 粉色边框 */
 }
 
 .article-body pre {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(255, 194, 209, 0.2); /* 浅粉色背景 */
   padding: 15px;
-  border-radius: 8px;
+  border-radius: 12px; /* 圆角 */
   overflow-x: auto;
   margin: 10px 0;
-  color: #ccc;
+  color: #886677; /* 次要文字色 */
+  border: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .article-body code {
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: rgba(255, 194, 209, 0.3); /* 浅粉色背景 */
   padding: 2px 6px;
   border-radius: 4px;
-  color: #ff6b8b;
+  color: #ff6b8b; /* 主粉色 */
 }
 
-/* 文章底部 */
+/* 文章底部 - 粉色系 */
 .article-footer {
   display: flex;
   gap: 20px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid #ffd6e0; /* 粉色边框 */
 }
 
 .like-btn, .back-btn {
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 20px; /* 圆角 */
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
   font-size: 14px;
+  box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2); /* 粉色阴影 */
 }
 
 .like-btn {
-  background-color: rgba(255, 107, 139, 0.2);
-  color: #ff6b8b;
+  background-color: #ff87a2; /* 浅粉色 */
+  color: #ffffff; /* 白色文字 */
 }
 
 .like-btn:hover {
-  background-color: #ff6b8b;
-  color: #fff;
+  background-color: #ff6b8b; /* 主粉色 */
+  color: #ffffff; /* 白色文字 */
+  transform: scale(1.03);
+  box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4); /* 加深阴影 */
 }
 
 .back-btn {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background-color: rgba(255, 194, 209, 0.2); /* 浅粉色背景 */
+  color: #886677; /* 次要文字色 */
 }
 
 .back-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: #ff6b8b; /* 主粉色 */
+  color: #ffffff; /* 白色文字 */
+  transform: scale(1.03);
+  box-shadow: 0 5px 15px rgba(255, 107, 139, 0.4); /* 加深阴影 */
 }
 
 /* 响应式适配 */
@@ -481,6 +506,7 @@ export default {
 
   .like-btn, .back-btn {
     width: 100%;
+    height: 40px;
   }
 }
 </style>
