@@ -3,8 +3,7 @@
     <!-- 糖果鼠标组件 -->
     <div ref="boneElement" class="candy-cursor"></div>
 
-
-    <!-- 雪花拖尾容器（改为糖果拖尾） -->
+    <!-- 糖果拖尾容器 -->
     <div class="candy-trail-container" id="snow-trail-container"></div>
 
     <!-- 顶部导航栏 -->
@@ -29,7 +28,8 @@
       <div class="bg-container">
         <!-- 背景遮罩 -->
         <div class="bg-overlay"></div>
-
+        <!-- 新增：动态背景图案容器 -->
+        <div class="bg-patterns-container"></div>
         <!-- 左侧+中间内容容器 -->
         <div class="left-middle-wrapper">
           <!-- 左侧个人信息卡片（固定+独立滚动） -->
@@ -331,11 +331,12 @@ class CandyMouse {
     el.style.left = '0'
     el.style.width = `${this.config.size}px`
     el.style.height = `${this.config.size}px`
-    el.style.borderRadius = '50% 50% 45% 55%' // 糖果不规则圆形
-    el.style.background = `radial-gradient(circle at 30% 30%, ${this.config.colors[0]}, ${this.config.colors[1]})`
-    el.style.boxShadow = `0 4px 12px rgba(255, 107, 139, 0.4), inset 0 -2px 8px ${this.config.colors[2]}`
+    // 星星形状（clip-path）
+    el.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)'
+    el.style.background = `radial-gradient(circle at center, #fff689, #ffeb3b)` // 黄色星星
+    el.style.boxShadow = `0 0 15px rgba(255, 230, 129, 0.8)`
     el.style.pointerEvents = 'none'
-    el.style.zIndex = '9999'
+    el.style.zIndex = '9999999'
     el.style.transition = 'transform 0.1s ease, filter 0.2s ease'
     el.style.transformOrigin = 'center'
     el.style.opacity = '0.95'
@@ -376,6 +377,7 @@ class CandyMouse {
     particle.style.pointerEvents = 'none'
     particle.style.filter = `drop-shadow(0 2px 4px rgba(255, 107, 139, 0.3))`
     particle.style.transition = 'opacity 0.8s ease, transform 0.8s ease'
+    particle.style.zIndex = '9999998' // 新增：拖尾粒子层级（比糖果鼠标低一点，但高于弹窗）
 
     // 添加到容器
     this.trailContainer.appendChild(particle)
@@ -429,6 +431,7 @@ class CandyMouse {
       heart.style.opacity = '1';
       heart.style.pointerEvents = 'none';
       heart.style.zIndex = '9998';
+      heart.style.zIndex = '9999998'; // 关键修改：爱心粒子层级提升
       heart.style.transition = `all 0.8s cubic-bezier(0.17, 0.67, 0.83, 0.67)`;
 
       // 爱心形状（使用CSS实现）
@@ -553,10 +556,6 @@ export default {
     let animState = 0
     let lastStateChange = Date.now()
 
-    // 雪花特效（保留但不初始化，避免冲突）
-    const snowCanvas = ref(null)
-    let snowEffectInstance = null
-
     // 微信二维码弹窗状态
     const showQrModal = ref(false)
 
@@ -662,7 +661,7 @@ export default {
           speed: 0.18, // 跟随速度
           trailLength: 10, // 拖尾长度
           trailSize: 8, // 拖尾粒子大小
-          colors: ['#ff6b8b', '#ff87a2', '#ffc2d1', '#ffd6e0', '#fff8f9'] // 粉色主题配色
+          colors: ['#fff3b9', '#87ffbb', '#ffc2d1', '#d6ffff', '#fff8f9'] // 粉色主题配色
         })
         candyMouseInstance.init()
       }
@@ -673,6 +672,70 @@ export default {
         dog.value.addEventListener('click', handleDogClick)
         animateDog()
       }
+      // 生成动态背景图案
+      const createBackgroundPatterns = () => {
+        const container = document.querySelector('.bg-patterns-container')
+        if (!container) return
+
+        // 清空容器
+        container.innerHTML = ''
+
+        // 图案类型和颜色配置
+        const patternTypes = ['cloud', 'star', 'moon', 'candy', 'heart']
+        const colors = [
+          '#fff3b9', '#87ffbb', '#ffc2d1', '#d6ffff', '#ff87a2', '#a7efff', '#fff689'
+        ]
+
+        // 生成数量
+        const patternCount = 18
+
+        for (let i = 0; i < patternCount; i++) {
+          const type = patternTypes[Math.floor(Math.random() * patternTypes.length)]
+          const color = colors[Math.floor(Math.random() * colors.length)]
+          const size = 20 + Math.random() * 40
+          const left = Math.random() * 100
+          const top = Math.random() * 100
+          const opacity = 0.4 + Math.random() * 0.5
+          const rotation = Math.random() * 360
+
+          const pattern = document.createElement('div')
+          pattern.className = `bg-pattern ${type}`
+          pattern.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${left}%;
+      top: ${top}%;
+      opacity: ${opacity};
+      transform: rotate(${rotation}deg);
+      background-color: ${color};
+    `
+
+          // 为不同类型添加特殊样式
+          if (type === 'cloud') {
+            pattern.style.borderRadius = '50% 50% 30% 30%'
+            pattern.style.boxShadow = `0 4px 8px rgba(255, 255, 255, 0.8)`
+          } else if (type === 'star') {
+            pattern.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)'
+          } else if (type === 'moon') {
+            pattern.style.borderRadius = '50%'
+            pattern.style.boxShadow = `inset -8px 0 0 0 rgba(255, 255, 255, 0.6)`
+          } else if (type === 'candy') {
+            pattern.style.borderRadius = '50% 50% 45% 55%'
+            pattern.style.boxShadow = `0 4px 8px rgba(0, 0, 0, 0.1)`
+          } else if (type === 'heart') {
+            pattern.style.transform = `rotate(${rotation}deg) scale(0.8)`
+            pattern.style.background = `radial-gradient(circle at 30% 30%, ${color}, ${color}dd)`
+          }
+
+          container.appendChild(pattern)
+        }
+      }
+
+// 初始化背景图案
+      createBackgroundPatterns()
+
+// 窗口大小变化时重新生成
+      window.addEventListener('resize', createBackgroundPatterns)
     })
 
     // 卸载生命周期
@@ -698,7 +761,6 @@ export default {
     onDeactivated(() => {})
 
     return {
-      snowCanvas,
       tomyblog,
       toSkillPage,
       toResource,
@@ -776,19 +838,7 @@ export default {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 9998;
-}
-
-/* 雪花Canvas样式（保留但透明） */
-.snow-canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0; /* 隐藏雪花Canvas，避免和糖果鼠标冲突 */
+  z-index: 9999998; /* 关键修改：提升拖尾容器层级 */
 }
 
 /* 入场动画核心样式 */
@@ -867,7 +917,7 @@ export default {
   justify-content:space-between;
   padding: 15px 10px; /* 缩小内边距 */
   position: relative;
-  background: url("https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e63f77885b724c568f8e92706557acef.png~tplv-a9rns2rl98-24:720:720.png") no-repeat center center;
+  background: #fff8f9; /* 替换原背景图，让图案更清晰 */
   background-size: cover;
   border-radius: 24px;
   box-shadow: 0 10px 30px rgba(255, 107, 139, 0.1);
@@ -927,7 +977,7 @@ export default {
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin-right: 50px;
-  border: 2px solid #ffd6e0;
+  border: 2px solid #91f3f3;
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 .profile-card-inner {
@@ -1018,7 +1068,7 @@ export default {
   width: 90%;
   height: 36px; /* 缩小按钮高度 */
   margin: 0 auto;
-  background-color: #ff87a2;
+  background-color: #ff6b8b;
   color: #ffffff;
   border: none;
   border-radius: 20px;
@@ -1304,7 +1354,7 @@ export default {
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin-left: 50px;
-  border: 2px solid #ffd6e0; /* 粉色系边框 */
+  border: 2px solid #91f3f3; /* 粉色系边框 */
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 
@@ -1355,7 +1405,7 @@ export default {
   color: #ff6b8b;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #ffd6e0;
+  border-bottom: 1px solid #f3c0e5;
 }
 /* 最近文章列表 - 缩小间距，粉色系 */
 .article-list {
@@ -1529,6 +1579,7 @@ export default {
   align-items: center;
   justify-content: center;
   animation: fadeIn 0.3s ease;
+  cursor: none !important; /* 新增：隐藏弹窗遮罩的原生鼠标 */
 }
 
 .qr-modal-content {
@@ -1537,10 +1588,11 @@ export default {
   padding: 30px;
   width: 100%;
   max-width: 320px;
-  border: 2px solid #ffd6e0;
-  box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4);
+  border: 2px solid #d6f5ff;
+  box-shadow: 0 10px 30px rgba(107, 220, 255, 0.4);
   animation: scaleIn 0.3s ease;
   position: relative;
+  cursor: none !important; /* 新增：隐藏弹窗内容的原生鼠标 */
 }
 
 /* 关闭按钮样式，粉色系 */
