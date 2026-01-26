@@ -1,11 +1,11 @@
 <template>
   <div class="home-page">
-    <!-- 雪花特效Canvas层 -->
-    <canvas ref="snowCanvas" class="snow-canvas"></canvas>
-    <!-- 雪花拖尾容器 -->
-    <div class="snow-trail-container" id="snow-trail-container"></div>
-    <!-- 雪花鼠标组件 -->
-    <div ref="boneElement" class="snow-cursor"></div>
+    <!-- 糖果鼠标组件 -->
+    <div ref="boneElement" class="candy-cursor"></div>
+
+
+    <!-- 雪花拖尾容器（改为糖果拖尾） -->
+    <div class="candy-trail-container" id="snow-trail-container"></div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
@@ -282,8 +282,232 @@
 <script>
 import { useRouter } from 'vue-router'
 import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
-// 注意：如果你的项目中没有SnowEffect和SnowMouse工具类，需要注释掉下面这行
-// import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
+
+// 糖果鼠标核心逻辑（无需外部工具类，内置实现）
+class CandyMouse {
+  constructor(options = {}) {
+    // 默认配置
+    this.config = {
+      element: null,
+      speed: 0.15, // 跟随速度
+      size: 24, // 糖果大小
+      trailLength: 8, // 拖尾长度
+      trailSize: 8, // 拖尾粒子大小
+      colors: [
+        '#ff6b8b', '#ff87a2', '#ffc2d1', '#ffd6e0', '#fff8f9'
+      ], // 糖果配色（适配粉色主题）
+      ...options
+    }
+
+    this.position = { x: 0, y: 0 }
+    this.targetPosition = { x: 0, y: 0 }
+    this.trailParticles = []
+    this.animationFrame = null
+    this.trailContainer = document.getElementById('snow-trail-container')
+  }
+
+  // 初始化糖果鼠标
+  init() {
+    if (!this.config.element) return
+
+    // 设置基础样式
+    this.setBaseStyle()
+
+    // 监听鼠标移动
+    document.addEventListener('mousemove', this.handleMouseMove.bind(this))
+
+    // 监听鼠标点击
+    document.addEventListener('click', this.handleClick.bind(this))
+
+    // 启动动画
+    this.animate()
+  }
+
+  // 设置糖果鼠标基础样式
+  setBaseStyle() {
+    const el = this.config.element
+    el.style.position = 'fixed'
+    el.style.top = '0'
+    el.style.left = '0'
+    el.style.width = `${this.config.size}px`
+    el.style.height = `${this.config.size}px`
+    el.style.borderRadius = '50% 50% 45% 55%' // 糖果不规则圆形
+    el.style.background = `radial-gradient(circle at 30% 30%, ${this.config.colors[0]}, ${this.config.colors[1]})`
+    el.style.boxShadow = `0 4px 12px rgba(255, 107, 139, 0.4), inset 0 -2px 8px ${this.config.colors[2]}`
+    el.style.pointerEvents = 'none'
+    el.style.zIndex = '9999'
+    el.style.transition = 'transform 0.1s ease, filter 0.2s ease'
+    el.style.transformOrigin = 'center'
+    el.style.opacity = '0.95'
+    el.style.display = 'block'
+  }
+
+  // 处理鼠标移动
+  handleMouseMove(e) {
+    this.targetPosition.x = e.clientX - this.config.size / 2
+    this.targetPosition.y = e.clientY - this.config.size / 2
+
+    // 创建拖尾粒子
+    this.createTrailParticle(e.clientX, e.clientY)
+  }
+
+  // 创建拖尾粒子
+  createTrailParticle(x, y) {
+    if (this.trailParticles.length >= this.config.trailLength) {
+      const oldParticle = this.trailParticles.shift()
+      if (oldParticle && oldParticle.parentNode) {
+        oldParticle.parentNode.removeChild(oldParticle)
+      }
+    }
+
+    // 创建新粒子
+    const particle = document.createElement('div')
+    const randomColor = this.config.colors[Math.floor(Math.random() * this.config.colors.length)]
+    const size = this.config.trailSize - Math.random() * 4
+
+    particle.style.position = 'absolute'
+    particle.style.width = `${size}px`
+    particle.style.height = `${size}px`
+    particle.style.borderRadius = '50%'
+    particle.style.background = randomColor
+    particle.style.left = `${x - size/2}px`
+    particle.style.top = `${y - size/2}px`
+    particle.style.opacity = '0.8'
+    particle.style.pointerEvents = 'none'
+    particle.style.filter = `drop-shadow(0 2px 4px rgba(255, 107, 139, 0.3))`
+    particle.style.transition = 'opacity 0.8s ease, transform 0.8s ease'
+
+    // 添加到容器
+    this.trailContainer.appendChild(particle)
+    this.trailParticles.push(particle)
+
+    // 粒子消失动画
+    setTimeout(() => {
+      particle.style.opacity = '0'
+      particle.style.transform = `scale(0.5) translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)`
+
+      // 移除粒子
+      setTimeout(() => {
+        if (particle.parentNode) {
+          particle.parentNode.removeChild(particle)
+          const index = this.trailParticles.indexOf(particle)
+          if (index > -1) {
+            this.trailParticles.splice(index, 1)
+          }
+        }
+      }, 800)
+    }, 100)
+  }
+
+  // 创建爱心粒子（新增方法）
+  createHeartParticles(x, y) {
+    const heartCount = 12; // 每次点击生成12个爱心
+    const centerX = x;
+    const centerY = y;
+
+    for (let i = 0; i < heartCount; i++) {
+      // 创建爱心元素
+      const heart = document.createElement('div');
+
+      // 随机属性
+      const angle = (i / heartCount) * Math.PI * 2; // 圆周分布
+      const distance = 55 + Math.random() * 85; // 扩散距离
+      const size = 8 + Math.random() * 6; // 爱心大小
+      const color = this.config.colors[Math.floor(Math.random() * this.config.colors.length)];
+      const rotation = Math.random() * 360; // 随机旋转角度
+
+      // 计算最终位置
+      const finalX = centerX + Math.cos(angle) * distance;
+      const finalY = centerY + Math.sin(angle) * distance;
+
+      // 设置爱心样式
+      heart.style.position = 'absolute';
+      heart.style.width = `${size}px`;
+      heart.style.height = `${size}px`;
+      heart.style.left = `${centerX}px`;
+      heart.style.top = `${centerY}px`;
+      heart.style.opacity = '1';
+      heart.style.pointerEvents = 'none';
+      heart.style.zIndex = '9998';
+      heart.style.transition = `all 0.8s cubic-bezier(0.17, 0.67, 0.83, 0.67)`;
+
+      // 爱心形状（使用CSS实现）
+      heart.style.background = color;
+      heart.style.transform = `rotate(45deg)`;
+      heart.style.borderRadius = '50% 50% 0';
+
+      // 伪元素实现完整爱心（需要添加样式）
+      heart.classList.add('heart-particle');
+
+      // 添加到容器
+      this.trailContainer.appendChild(heart);
+
+      // 触发动画（延迟一帧确保样式生效）
+      setTimeout(() => {
+        heart.style.left = `${finalX}px`;
+        heart.style.top = `${finalY}px`;
+        heart.style.opacity = '0';
+        heart.style.transform = `rotate(${rotation}deg) scale(0.5)`;
+      }, 10);
+
+      // 动画结束后移除
+      setTimeout(() => {
+        if (heart.parentNode) {
+          heart.parentNode.removeChild(heart);
+        }
+      }, 800);
+    }
+  }
+
+  // 处理鼠标点击（修改后的方法）
+  handleClick(e) {
+    const el = this.config.element;
+    // 保留轻微的缩放效果作为反馈
+    el.style.transform = 'scale(1.1)';
+    el.style.filter = 'drop-shadow(0 0 15px rgba(255, 107, 139, 0.6))';
+
+    // 生成爱心粒子
+    this.createHeartParticles(e.clientX, e.clientY);
+
+    // 恢复原始状态
+    setTimeout(() => {
+      el.style.transform = 'scale(1)';
+      el.style.filter = 'drop-shadow(0 4px 12px rgba(255, 107, 139, 0.4))';
+    }, 200);
+  }
+
+  // 动画循环
+  animate() {
+    // 平滑跟随鼠标
+    this.position.x += (this.targetPosition.x - this.position.x) * this.config.speed
+    this.position.y += (this.targetPosition.y - this.position.y) * this.config.speed
+
+    // 更新位置
+    if (this.config.element) {
+      this.config.element.style.left = `${this.position.x}px`
+      this.config.element.style.top = `${this.position.y}px`
+    }
+
+    this.animationFrame = requestAnimationFrame(this.animate.bind(this))
+  }
+
+  // 销毁糖果鼠标
+  destroy() {
+    cancelAnimationFrame(this.animationFrame)
+
+    // 清除拖尾粒子
+    this.trailParticles.forEach(particle => {
+      if (particle.parentNode) {
+        particle.parentNode.removeChild(particle)
+      }
+    })
+    this.trailParticles = []
+
+    // 移除事件监听
+    document.removeEventListener('mousemove', this.handleMouseMove.bind(this))
+    document.removeEventListener('click', this.handleClick.bind(this))
+  }
+}
 
 export default {
   name: 'HomePage',
@@ -318,9 +542,9 @@ export default {
       })
     }
 
-    // 雪花鼠标相关（仅替换为工具类调用，参数完全不变）
+    // 糖果鼠标相关
     const boneElement = ref(null)
-    let snowMouseInstance = null // 雪花鼠标实例
+    let candyMouseInstance = null // 糖果鼠标实例
 
     // 小狗动画相关（完全保留原代码）
     const dog = ref(null)
@@ -329,9 +553,9 @@ export default {
     let animState = 0
     let lastStateChange = Date.now()
 
-    // 雪花特效（启用）
+    // 雪花特效（保留但不初始化，避免冲突）
     const snowCanvas = ref(null)
-    let snowEffectInstance = null // 声明雪花特效实例
+    let snowEffectInstance = null
 
     // 微信二维码弹窗状态
     const showQrModal = ref(false)
@@ -430,17 +654,18 @@ export default {
 
     // 挂载生命周期
     onMounted(() => {
-      // 初始化雪花特效（启用）- 如果没有SnowEffect工具类，注释掉下面的代码
-      // if (snowCanvas.value) {
-      //   snowEffectInstance = new SnowEffect(snowCanvas.value)
-      //   snowEffectInstance.init() // 初始化雪花特效
-      // }
-
-      // 初始化雪花鼠标（替换为工具类调用，参数完全不变）- 如果没有SnowMouse工具类，注释掉下面的代码
-      // if (boneElement.value) {
-      //   snowMouseInstance = new SnowMouse()
-      //   snowMouseInstance.init(boneElement.value)
-      // }
+      // 初始化糖果鼠标（核心修改）
+      if (boneElement.value) {
+        candyMouseInstance = new CandyMouse({
+          element: boneElement.value,
+          size: 24, // 糖果大小
+          speed: 0.18, // 跟随速度
+          trailLength: 10, // 拖尾长度
+          trailSize: 8, // 拖尾粒子大小
+          colors: ['#ff6b8b', '#ff87a2', '#ffc2d1', '#ffd6e0', '#fff8f9'] // 粉色主题配色
+        })
+        candyMouseInstance.init()
+      }
 
       // 初始化小狗动画（完全保留原代码）
       if (dog.value) {
@@ -452,17 +677,11 @@ export default {
 
     // 卸载生命周期
     onUnmounted(() => {
-      // 销毁雪花特效（启用）- 如果没有SnowEffect工具类，注释掉下面的代码
-      // if (snowEffectInstance && typeof snowEffectInstance.destroy === 'function') {
-      //   snowEffectInstance.destroy() // 销毁雪花特效实例
-      //   snowEffectInstance = null // 清空实例引用，避免内存泄漏
-      // }
-
-      // 销毁雪花鼠标（工具类方式）- 如果没有SnowMouse工具类，注释掉下面的代码
-      // if (snowMouseInstance) {
-      //   snowMouseInstance.destroy()
-      //   snowMouseInstance = null
-      // }
+      // 销毁糖果鼠标
+      if (candyMouseInstance) {
+        candyMouseInstance.destroy()
+        candyMouseInstance = null
+      }
 
       // 清除动画帧（完全保留原代码）
       if (dogAnimId) cancelAnimationFrame(dogAnimId)
@@ -494,6 +713,37 @@ export default {
 }
 </script>
 
+<style>
+/* 全局隐藏原生鼠标，仅显示糖果鼠标 */
+:root, body, html, * {
+  cursor: none !important;
+}
+
+/* 爱心粒子样式（新增） */
+.heart-particle {
+  position: absolute;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.heart-particle::before,
+.heart-particle::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: inherit;
+  border-radius: 50%;
+}
+.heart-particle::before {
+  top: -50%;
+  left: 0;
+}
+.heart-particle::after {
+  top: 0;
+  left: -50%;
+}
+</style>
+
 <style scoped>
 /* 全局样式重置 */
 * {
@@ -501,10 +751,9 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
-  //cursor: none !important; /* 全局雪花鼠标 */
 }
 
-/* 页面容器 - 改为可爱粉色系背景 */
+/* 页面容器 - 粉色系背景 */
 .home-page {
   width: 100vw;
   min-height: 100vh;
@@ -514,11 +763,23 @@ export default {
   overflow-x: hidden;
 }
 
-/* 雪花鼠标样式 - 工具类已封装，此处仅保留空类 */
-.snow-cursor {
+/* 糖果鼠标样式（基础样式由JS动态设置，这里仅做兜底） */
+.candy-cursor {
+  display: none; /* 初始隐藏，由JS控制显示 */
 }
 
-/* 雪花Canvas样式 - 保留 */
+/* 糖果拖尾容器 */
+.candy-trail-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* 雪花Canvas样式（保留但透明） */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -527,7 +788,7 @@ export default {
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  mix-blend-mode: screen;
+  opacity: 0; /* 隐藏雪花Canvas，避免和糖果鼠标冲突 */
 }
 
 /* 入场动画核心样式 */
@@ -537,7 +798,7 @@ export default {
   transform: translateY(50px); /* 初始位置在下方50px */
 }
 
-/* 导航栏样式 - 改为粉色系 */
+/* 导航栏样式 - 粉色系 */
 .nav-bar {
   width: 100%;
   height: 70px;
@@ -598,7 +859,7 @@ export default {
   z-index: 1;
 }
 
-/* 背景容器 - 三列对称布局，改为粉色系背景 */
+/* 背景容器 - 三列对称布局，粉色系背景 */
 .bg-container {
   width: 100%;
   display: flex;
@@ -612,7 +873,7 @@ export default {
   box-shadow: 0 10px 30px rgba(255, 107, 139, 0.1);
 }
 
-/* 背景遮罩 - 改为粉色系 */
+/* 背景遮罩 - 粉色系 */
 .bg-overlay {
   position: absolute;
   top: 0;
@@ -654,7 +915,7 @@ export default {
   display: none;
 }
 
-/* 左侧个人信息卡片 - 缩小宽度，改为粉色系 */
+/* 左侧个人信息卡片 - 缩小宽度，粉色系 */
 .profile-card.sticky-card {
   width: 280px; /* 缩小左侧卡片宽度 */
   background-color: #ffffff;
@@ -698,7 +959,7 @@ export default {
   opacity: 1;
 }
 
-/* 头像区域 - 缩小尺寸，改为粉色系边框 */
+/* 头像区域 - 缩小尺寸，粉色系边框 */
 .avatar-box {
   display: flex;
   flex-direction: column;
@@ -730,7 +991,7 @@ export default {
   color: #ff6b8b;
 }
 
-/* 个人信息列表 - 缩小间距，改为粉色系文字 */
+/* 个人信息列表 - 缩小间距，粉色系文字 */
 .profile-info {
   display: flex;
   flex-direction: column;
@@ -752,7 +1013,7 @@ export default {
   color: #ff6b8b;
 }
 
-/* 联系按钮 - 缩小尺寸，改为粉色系 */
+/* 联系按钮 - 缩小尺寸，粉色系 */
 .contact-btn {
   width: 90%;
   height: 36px; /* 缩小按钮高度 */
@@ -763,12 +1024,12 @@ export default {
   border-radius: 20px;
   font-size: 14px; /* 缩小按钮文字 */
   font-weight: 500;
-  cursor: none !important;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   z-index: 1;
   box-shadow: 0 4px 10px rgba(255, 107, 139, 0.2);
+  cursor: pointer;
 }
 .contact-btn:hover {
   transform: scale(1.05);
@@ -791,7 +1052,7 @@ export default {
   opacity: 1;
 }
 
-/* 小狗容器 - 缩小尺寸，改为粉色系 */
+/* 小狗容器 - 缩小尺寸，粉色系 */
 .dog-container {
   width: 100%;
   height: 90px; /* 缩小小狗容器高度 */
@@ -807,6 +1068,7 @@ export default {
   height: 70px;
   transition: all 0.1s ease;
   user-select: none;
+  cursor: pointer;
 }
 .dog-img {
   width: 100%;
@@ -853,7 +1115,7 @@ export default {
   display: none;
 }
 
-/* 欢迎区域 - 缩小尺寸，改为粉色系文字 */
+/* 欢迎区域 - 缩小尺寸，粉色系文字 */
 .welcome-box {
   margin-bottom: 30px;
 }
@@ -879,7 +1141,7 @@ export default {
   transform: translateX(8px);
 }
 
-/* 了解一下按钮 - 缩小尺寸，改为粉色系 */
+/* 了解一下按钮 - 缩小尺寸，粉色系 */
 .know-more-btn {
   margin-top: 20px;
   padding: 7px 18px; /* 缩小按钮内边距 */
@@ -887,11 +1149,11 @@ export default {
   border: 2px solid #ffd6e0;
   color: #ff6b8b;
   border-radius: 20px;
-  cursor: none !important;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   font-size: 14px; /* 缩小按钮文字 */
+  cursor: pointer;
 }
 .know-more-btn:hover {
   background-color: #ff87a2;
@@ -914,7 +1176,7 @@ export default {
   opacity: 1;
 }
 
-/* 统计卡片容器 - 缩小间距，改为粉色系 */
+/* 统计卡片容器 - 缩小间距，粉色系 */
 .stats-container {
   display: flex;
   gap: 15px;
@@ -932,9 +1194,9 @@ export default {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  cursor: none !important;
   border: 2px solid #ffd6e0;
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
+  cursor: pointer;
 }
 .stat-card:hover {
   transform: scale(1.05);
@@ -970,7 +1232,7 @@ export default {
   width: 100%;
 }
 
-/* 故事区域 - 缩小间距，改为粉色系 */
+/* 故事区域 - 缩小间距，粉色系 */
 .story-section {
   margin-top: 30px;
   width: 100%;
@@ -1030,7 +1292,7 @@ export default {
   opacity: 1;
 }
 
-/* 右侧侧边栏 - 完整动画效果，改为粉色系 */
+/* 右侧侧边栏 - 完整动画效果，粉色系 */
 .blog-sidebar.sticky-sidebar {
   width: 280px; /* 缩小右侧侧边栏宽度 */
   background-color: #ffffff;
@@ -1082,7 +1344,7 @@ export default {
   z-index: 2; /* 确保内容在遮罩上层 */
 }
 
-/* 侧边栏模块样式 - 改为粉色系 */
+/* 侧边栏模块样式 - 粉色系 */
 .sidebar-module {
   width: 100%;
   transition: all 0.3s ease;
@@ -1095,7 +1357,7 @@ export default {
   padding-bottom: 8px;
   border-bottom: 1px solid #ffd6e0;
 }
-/* 最近文章列表 - 缩小间距，改为粉色系 */
+/* 最近文章列表 - 缩小间距，粉色系 */
 .article-list {
   list-style: none;
   display: flex;
@@ -1112,6 +1374,7 @@ export default {
   text-decoration: none;
   font-size: 13px; /* 缩小文章链接文字 */
   transition: color 0.3s ease;
+  cursor: pointer;
 }
 .article-link:hover {
   color: #ff6b8b;
@@ -1120,7 +1383,7 @@ export default {
   font-size: 11px; /* 缩小文章日期 */
   color: #886677;
 }
-/* 访客量统计 - 缩小间距，改为粉色系 */
+/* 访客量统计 - 缩小间距，粉色系 */
 .visitor-stats {
   display: flex;
   flex-direction: column;
@@ -1140,7 +1403,7 @@ export default {
   font-size: 14px; /* 缩小统计数值 */
 }
 
-/* 统一风格的底部栏样式 - 改为粉色系 */
+/* 统一风格的底部栏样式 - 粉色系 */
 .custom-footer {
   width: 100%;
   background-color: #fff8f9;
@@ -1165,7 +1428,7 @@ export default {
   border-bottom: 1px solid #ffd6e0;
 }
 
-/* 最后更新容器 - 带悬停高亮，改为粉色系 */
+/* 最后更新容器 - 带悬停高亮，粉色系 */
 .update-container {
   display: flex;
   align-items: center;
@@ -1195,7 +1458,7 @@ export default {
   color: #ff6b8b;
 }
 
-/* 社交链接 - 带图标旋转+文字上移，改为粉色系 */
+/* 社交链接 - 带图标旋转+文字上移，粉色系 */
 .social-links {
   display: flex;
   gap: 20px;
@@ -1210,6 +1473,7 @@ export default {
   padding: 5px 10px;
   border-radius: 14px;
   transition: all 0.3s ease;
+  cursor: pointer;
 }
 .social-link:hover {
   color: #ff6b8b;
@@ -1231,7 +1495,7 @@ export default {
   transform: translateY(-2px); /* 文字上移 */
 }
 
-/* 底部版权 - 渐变色动画，改为粉色系 */
+/* 底部版权 - 渐变色动画，粉色系 */
 .footer-bottom {
   text-align: center;
   padding-top: 10px;
@@ -1251,7 +1515,7 @@ export default {
   100% { background-position: 0% 50%; }
 }
 
-/* 微信二维码弹窗样式 - 改为粉色系，继承全局雪花鼠标 */
+/* 微信二维码弹窗样式 - 粉色系 */
 .qr-modal-mask {
   position: fixed;
   top: 0;
@@ -1279,7 +1543,7 @@ export default {
   position: relative;
 }
 
-/* 恢复最初的关闭按钮样式，改为粉色系 */
+/* 关闭按钮样式，粉色系 */
 .qr-modal-close {
   position: absolute;
   top: 15px;
@@ -1294,6 +1558,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
 .qr-modal-close:hover {
@@ -1345,7 +1610,7 @@ export default {
   line-height: 1.6;
 }
 
-/* 弹窗动画保持不变 */
+/* 弹窗动画 */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
