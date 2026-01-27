@@ -1,11 +1,11 @@
 <template>
   <div class="blog-home-page">
-    <!-- 雪花特效Canvas层 -->
+    <!-- 1. 雪花Canvas层（保留） -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
-    <!-- 雪花拖尾容器 -->
-    <div class="snow-trail-container" id="snow-trail-container"></div>
-    <!-- 雪花鼠标DOM元素（供工具类使用） -->
-    <div ref="snowMouseElement" class="snow-mouse"></div>
+
+    <!-- 2. 星星鼠标核心DOM + 拖尾容器（新增） -->
+    <div id="star-mouse" class="star-mouse"></div>
+    <div id="snow-trail-container" class="trail-container"></div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
@@ -59,12 +59,10 @@
         <div class="category-box">
           <div class="box-header">技术分类</div>
           <ul class="category-list" v-if="categoryList.length > 0">
-            <!-- 全部分类 -->
             <li class="category-item" :class="{active: currentCategory === ''}" @click="handleCategoryClick('')">
               <a href="javascript:;">全部</a>
               <span class="count">{{ totalArticle }}</span>
             </li>
-            <!-- 动态分类列表 -->
             <li class="category-item"
                 v-for="category in categoryList"
                 :key="category.id"
@@ -74,9 +72,7 @@
               <span class="count">{{ category.articleCount || 0 }}</span>
             </li>
           </ul>
-          <div class="empty-tip" v-else>
-            加载分类中...
-          </div>
+          <div class="empty-tip" v-else>加载分类中...</div>
         </div>
 
         <!-- 标签云 -->
@@ -109,9 +105,7 @@
               </a>
             </li>
           </ul>
-          <div class="empty-tip" v-else>
-            {{ hotLoading ? '加载中...' : '暂无热门文章' }}
-          </div>
+          <div class="empty-tip" v-else>{{ hotLoading ? '加载中...' : '暂无热门文章' }}</div>
         </div>
 
         <!-- 侧边栏底部页脚 -->
@@ -145,7 +139,7 @@
         <!-- 搜索结果提示 -->
         <div v-if="searchTip" class="search-tip">{{ searchTip }}</div>
 
-        <!-- 博客列表（底部添加加载触发标记） -->
+        <!-- 博客列表 -->
         <div class="blog-list" v-if="articleList.length > 0">
           <div
               class="blog-card"
@@ -157,9 +151,7 @@
               'loading-more': article.isLoadingMore
             }"
           >
-            <!-- 卡片装饰元素 -->
             <div class="card-decoration"></div>
-
             <div class="blog-header">
               <h3 class="blog-title">
                 <a href="javascript:;" @click="goToArticleDetail(article.id)">{{ article.title }}</a>
@@ -183,9 +175,7 @@
           <!-- 无限滚动触发标记 -->
           <div ref="loadTrigger" class="load-trigger"></div>
         </div>
-        <div class="empty-tip" v-else>
-          {{ listLoading ? '加载中...' : '暂无文章数据' }}
-        </div>
+        <div class="empty-tip" v-else>{{ listLoading ? '加载中...' : '暂无文章数据' }}</div>
 
         <!-- 加载提示 -->
         <div class="load-more-tip" v-if="articleList.length > 0">
@@ -199,11 +189,10 @@
 <script>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
-// 注释掉雪花工具类（如果没有对应的实现）
-// import { SnowEffect, SnowMouse } from '@/utils' // 引入封装的雪花鼠标类
+// 引入星星鼠标类
+import StarMouse from '@/utils/mouse/Star.js'
 
-// 模拟API请求（如果没有真实后端接口，取消注释使用模拟数据）
-// 导入分类API（模拟）
+// 模拟API请求
 const getCategoryList = async () => {
   return {
     code: 200,
@@ -216,7 +205,6 @@ const getCategoryList = async () => {
   }
 }
 
-// 导入文章API（模拟）
 const getArticleList = async (params) => {
   const mockArticles = [
     {
@@ -307,27 +295,21 @@ const getArticleListByTagName = async (params) => {
 }
 
 export default {
-  name: 'BlogList', // 匹配路由中的name: BlogList
+  name: 'BlogList',
   setup() {
-    // 雪花特效相关
+    // 雪花Canvas相关（可选）
     const snowCanvas = ref(null)
-    let snowEffectInstance = null
 
-    // 雪花鼠标相关（完全匹配你的工具类）
-    const snowMouseElement = ref(null)
-    let snowMouseInstance = null
+    // 🌟 星星鼠标核心实例（关键修复：正确初始化）
+    let starMouseInstance = null
 
-    // 分类列表（从后端获取）
+    // 业务数据与状态
     const categoryList = ref([])
-    // 搜索和筛选参数
     const searchKeyword = ref('')
     const currentCategory = ref('')
     const currentTag = ref('')
     const totalArticle = ref(0)
-    // 搜索提示
     const searchTip = ref('')
-
-    // 文章列表相关
     const articleList = ref([])
     const listLoading = ref(false)
     const loadingMore = ref(false)
@@ -335,7 +317,6 @@ export default {
     const loadTrigger = ref(null)
     let observer = null
 
-    // 分页参数
     const pagination = reactive({
       currentPage: 1,
       pageSize: 5,
@@ -343,17 +324,15 @@ export default {
       totalPage: 0
     })
 
-    // 热门文章相关
     const hotArticles = ref([])
     const hotLoading = ref(false)
 
-    // 所有标签列表（和标签云保持一致）
     const allTags = ref([
       'SpringBoot', 'Vue3', 'MySQL优化', 'Redis', '多线程',
       'JVM', '面试', '项目实战', '微服务', 'Linux', 'Git', '算法'
     ])
 
-    // 格式化日期
+    // 工具方法
     const formatDate = (date) => {
       if (!date) return '未知时间'
       try {
@@ -365,19 +344,16 @@ export default {
       }
     }
 
-    // 获取分类名称
     const getCategoryName = (categoryId) => {
       if (!categoryId) return '未知分类'
       const target = categoryList.value.find(item => item.id === categoryId)
       return target ? target.name : '未知分类'
     }
 
-    // 计算总页数
     const totalPage = computed(() => {
       return Math.ceil(pagination.total / pagination.pageSize)
     })
 
-    // 重置列表
     const resetArticleList = () => {
       articleList.value = []
       pagination.currentPage = 1
@@ -388,7 +364,7 @@ export default {
       })
     }
 
-    // 获取文章列表（兼容分类/标签/搜索/全部）
+    // 文章列表请求
     const fetchArticleList = async (isLoadMore = false) => {
       if ((isLoadMore && (loadingMore.value || !hasMore.value)) || (!isLoadMore && listLoading.value)) {
         return
@@ -399,9 +375,7 @@ export default {
         else listLoading.value = true
 
         let res;
-        // 优先级：分类 > 标签 > 搜索 > 全部
         if (currentCategory.value) {
-          // 按分类查
           res = await getArticleList({
             pageNum: pagination.currentPage,
             pageSize: pagination.pageSize,
@@ -409,7 +383,6 @@ export default {
             isPublish: 1
           })
         } else if (currentTag.value) {
-          // 按标签名称查
           res = await getArticleListByTagName({
             tagName: currentTag.value,
             isPublish: 1,
@@ -417,7 +390,6 @@ export default {
             pageSize: pagination.pageSize
           })
         } else if (searchKeyword.value) {
-          // 按关键词搜索
           res = await getArticleList({
             pageNum: pagination.currentPage,
             pageSize: pagination.pageSize,
@@ -425,7 +397,6 @@ export default {
             isPublish: 1
           })
         } else {
-          // 查全部
           res = await getArticleList({
             pageNum: pagination.currentPage,
             pageSize: pagination.pageSize,
@@ -473,7 +444,7 @@ export default {
       }
     }
 
-    // 初始化无限滚动监听
+    // 无限滚动初始化
     const initIntersectionObserver = () => {
       if (observer) {
         observer.disconnect()
@@ -497,7 +468,7 @@ export default {
       observer.observe(loadTrigger.value)
     }
 
-    // 获取分类列表
+    // 分类请求
     const fetchCategoryList = async () => {
       try {
         const res = await getCategoryList()
@@ -511,7 +482,7 @@ export default {
       }
     }
 
-    // 分类点击事件
+    // 分类点击
     const handleCategoryClick = (categoryId) => {
       currentCategory.value = categoryId
       currentTag.value = ''
@@ -521,7 +492,7 @@ export default {
       fetchArticleList()
     }
 
-    // 标签点击事件
+    // 标签点击
     const handleTagClick = (tagName) => {
       currentTag.value = tagName
       currentCategory.value = ''
@@ -531,7 +502,7 @@ export default {
       fetchArticleList()
     }
 
-    // 搜索事件（支持分类/标签/标题）
+    // 搜索事件
     const handleSearch = () => {
       const keyword = searchKeyword.value.trim()
       if (!keyword) {
@@ -539,12 +510,10 @@ export default {
         return
       }
 
-      // 清空原有筛选
       currentCategory.value = ''
       currentTag.value = ''
       resetArticleList()
 
-      // 1. 优先匹配分类
       const matchedCategory = categoryList.value.find(item =>
           item.name.toLowerCase().includes(keyword.toLowerCase())
       )
@@ -556,7 +525,6 @@ export default {
         return
       }
 
-      // 2. 匹配标签
       const matchedTag = allTags.value.find(tag =>
           tag.toLowerCase().includes(keyword.toLowerCase())
       )
@@ -568,19 +536,17 @@ export default {
         return
       }
 
-      // 3. 标题搜索
       searchTip.value = `正在搜索包含「${keyword}」的文章`
       fetchArticleList()
     }
 
-    // 跳转到文章详情（核心适配你的路由）
+    // 跳转到详情
     const goToArticleDetail = (id) => {
       if (!id) {
         console.error('文章ID不能为空');
         alert('文章ID不存在，无法跳转');
         return;
       }
-      // 使用命名路由跳转，匹配你的路由配置
       router.push({
         name: 'BlogDetail',
         query: { id }
@@ -591,7 +557,7 @@ export default {
       });
     }
 
-    // 获取热门文章
+    // 热门文章请求
     const fetchHotArticles = async () => {
       try {
         hotLoading.value = true
@@ -610,57 +576,45 @@ export default {
       }
     }
 
-    // 初始化
+    // 挂载初始化（关键修复：正确创建星星鼠标）
     onMounted(async () => {
-      // 加载基础数据
+      // 加载业务数据
       await fetchCategoryList()
       await fetchHotArticles()
       await fetchArticleList()
 
-      // 初始化雪花和滚动监听
       nextTick(() => {
         initIntersectionObserver()
 
-        // 注释掉雪花特效初始化（如果没有对应的工具类）
-        // // 初始化雪花特效
-        // if (snowCanvas.value) {
-        //   snowEffectInstance = new SnowEffect(snowCanvas.value)
-        //   snowEffectInstance.init()
-        // }
-
-        // // 初始化你的雪花鼠标工具类（100%匹配你的调用方式）
-        // if (snowMouseElement.value) {
-        //   // 1. 创建SnowMouse实例（无参构造，匹配你的代码）
-        //   snowMouseInstance = new SnowMouse()
-        //   // 2. 调用init方法，传入DOM元素（完全匹配你的接口）
-        //   snowMouseInstance.init(snowMouseElement.value)
-        // }
+        // 🌟 核心修复：初始化星星鼠标（传入必要参数）
+        const starMouseEl = document.getElementById('star-mouse')
+        if (starMouseEl) {
+          starMouseInstance = new StarMouse({
+            element: starMouseEl, // 传入星星DOM元素
+            speed: 0.15, // 跟随速度（可选，用默认值也可以）
+            size: 24, // 星星大小（可选）
+            trailLength: 8, // 拖尾长度（可选）
+            trailSize: 8 // 拖尾粒子大小（可选）
+          })
+          starMouseInstance.init() // 执行初始化
+        }
       })
     })
 
-    // 销毁
+    // 销毁清理
     onUnmounted(() => {
-      // 注释掉雪花特效销毁（如果没有对应的工具类）
-      // // 销毁雪花特效
-      // if (snowEffectInstance) {
-      //   snowEffectInstance.destroy()
-      //   snowEffectInstance = null
-      // }
-
       // 销毁滚动监听
       if (observer) observer.disconnect()
 
-      // 注释掉雪花鼠标销毁（如果没有对应的工具类）
-      // // 销毁你的雪花鼠标工具类实例（匹配你的destroy方法）
-      // if (snowMouseInstance) {
-      //   snowMouseInstance.destroy()
-      //   snowMouseInstance = null
-      // }
+      // 🌟 销毁星星鼠标
+      if (starMouseInstance) {
+        starMouseInstance.destroy()
+        starMouseInstance = null
+      }
     })
 
     return {
       snowCanvas,
-      snowMouseElement, // 暴露给模板的ref
       searchKeyword,
       currentCategory,
       currentTag,
@@ -694,7 +648,7 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
-  //cursor: none !important;
+  cursor: none !important;
 }
 
 .blog-home-page {
@@ -705,7 +659,7 @@ export default {
   position: relative;
 }
 
-/* 雪花Canvas样式 */
+/* 雪花Canvas样式（保留） */
 .snow-canvas {
   position: fixed;
   top: 0;
@@ -716,14 +670,22 @@ export default {
   z-index: 0;
 }
 
-/* 雪花鼠标容器样式（仅占位，具体样式由你的工具类控制） */
-.snow-mouse {
-  /* 基础占位样式，你的工具类会覆盖这些样式 */
-  display: block;
-  /* 隐藏原生鼠标，配合雪花鼠标显示 */
+/* 🌟 星星鼠标 + 拖尾容器样式（新增） */
+.star-mouse {
+  display: none; /* 初始隐藏，由JS控制显示 */
 }
 
-/* 隐藏原生鼠标（配合雪花鼠标效果） */
+.trail-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999997; /* 低于星星鼠标，高于页面内容 */
+}
+
+/* 隐藏原生鼠标（PC端） */
 body {
   cursor: none !important;
 }
@@ -1451,12 +1413,13 @@ body {
     display: none;
   }
 
-  /* 移动端恢复原生鼠标，隐藏雪花鼠标 */
-  .snow-mouse {
-    display: none !important;
-  }
+  /* 移动端恢复原生鼠标，隐藏星星鼠标 */
   body {
     cursor: default !important;
+  }
+
+  .star-mouse {
+    display: none !important;
   }
 }
 
