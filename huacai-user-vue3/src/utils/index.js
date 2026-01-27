@@ -389,10 +389,14 @@ export function isNumberStr(str) {
 }
 
 // 新增：导入并导出雪花特效类
-import SnowEffect from './snowEffect'
-export { SnowEffect }
+// import SnowEffect from './snowEffect'
+// export { SnowEffect }
 
 //新增：导入并到处鼠标特效类
-import SnowMouse from "@/utils/mouse/Snow.js";
-export {SnowMouse}
+// import SnowMouse from "@/utils/mouse/Snow.js";
+// export {SnowMouse}
+
+//新增：导入并导出星星鼠标特效类
+import StarMouse from "@/utils/mouse/Star.js";
+export { StarMouse }
 
