@@ -5,6 +5,64 @@
 
     <!-- 糖果拖尾容器 -->
     <div class="candy-trail-container" id="snow-trail-container"></div>
+    <!-- 背景图案容器 -->
+    <div class="bg-patterns-container">
+      <!-- 云朵（12个，用emoji） -->
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+      <div class="bg-pattern cloud">☁️</div>
+
+      <!-- 海豚（12个，用emoji） -->
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+      <div class="bg-pattern star">🐬</div>
+
+      <!-- 爱心（8个，用emoji） -->
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+      <div class="bg-pattern heart">❤️</div>
+
+      <!-- 月亮（9个，用emoji） -->
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+      <div class="bg-pattern moon">🌙</div>
+
+      <!-- 新增到bg-patterns-container中 -->
+      <div class="bg-pattern bubble">🫧</div>
+      <div class="bg-pattern bubble">🫧</div>
+      <div class="bg-pattern bubble">🫧</div>
+      <div class="bg-pattern bubble">🫧</div>
+      <div class="bg-pattern bubble">🫧</div>
+    </div>
 
     <!-- 顶部导航栏 -->
     <nav class="nav-bar">
@@ -28,8 +86,8 @@
       <div class="bg-container">
         <!-- 背景遮罩 -->
         <div class="bg-overlay"></div>
-        <!-- 新增：动态背景图案容器 -->
-        <div class="bg-patterns-container"></div>
+
+
         <!-- 左侧+中间内容容器 -->
         <div class="left-middle-wrapper">
           <!-- 左侧个人信息卡片（固定+独立滚动） -->
@@ -672,71 +730,21 @@ export default {
         dog.value.addEventListener('click', handleDogClick)
         animateDog()
       }
-      // 生成动态背景图案
-      const createBackgroundPatterns = () => {
-        const container = document.querySelector('.bg-patterns-container')
-        if (!container) return
-
-        // 清空容器
-        container.innerHTML = ''
-
-        // 图案类型和颜色配置
-        const patternTypes = ['cloud', 'star', 'moon', 'candy', 'heart']
-        const colors = [
-          '#fff3b9', '#87ffbb', '#ffc2d1', '#d6ffff', '#ff87a2', '#a7efff', '#fff689'
-        ]
-
-        // 生成数量
-        const patternCount = 18
-
-        for (let i = 0; i < patternCount; i++) {
-          const type = patternTypes[Math.floor(Math.random() * patternTypes.length)]
-          const color = colors[Math.floor(Math.random() * colors.length)]
-          const size = 20 + Math.random() * 40
-          const left = Math.random() * 100
-          const top = Math.random() * 100
-          const opacity = 0.4 + Math.random() * 0.5
-          const rotation = Math.random() * 360
-
-          const pattern = document.createElement('div')
-          pattern.className = `bg-pattern ${type}`
-          pattern.style.cssText = `
-      width: ${size}px;
-      height: ${size}px;
-      left: ${left}%;
-      top: ${top}%;
-      opacity: ${opacity};
-      transform: rotate(${rotation}deg);
-      background-color: ${color};
-    `
-
-          // 为不同类型添加特殊样式
-          if (type === 'cloud') {
-            pattern.style.borderRadius = '50% 50% 30% 30%'
-            pattern.style.boxShadow = `0 4px 8px rgba(255, 255, 255, 0.8)`
-          } else if (type === 'star') {
-            pattern.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)'
-          } else if (type === 'moon') {
-            pattern.style.borderRadius = '50%'
-            pattern.style.boxShadow = `inset -8px 0 0 0 rgba(255, 255, 255, 0.6)`
-          } else if (type === 'candy') {
-            pattern.style.borderRadius = '50% 50% 45% 55%'
-            pattern.style.boxShadow = `0 4px 8px rgba(0, 0, 0, 0.1)`
-          } else if (type === 'heart') {
-            pattern.style.transform = `rotate(${rotation}deg) scale(0.8)`
-            pattern.style.background = `radial-gradient(circle at 30% 30%, ${color}, ${color}dd)`
-          }
-
-          container.appendChild(pattern)
-        }
+// 故事文本逐字渐显
+      const storyText = document.querySelector('.story-card p');
+      if (storyText) {
+        const text = storyText.textContent;
+        storyText.innerHTML = '';
+        [...text].forEach((char, index) => {
+          const span = document.createElement('span');
+          span.textContent = char;
+          span.style.opacity = '0';
+          span.style.transition = `opacity 0.3s ease ${index * 0.02}s`;
+          storyText.appendChild(span);
+          setTimeout(() => span.style.opacity = '1', 100);
+        });
       }
-
-// 初始化背景图案
-      createBackgroundPatterns()
-
-// 窗口大小变化时重新生成
-      window.addEventListener('resize', createBackgroundPatterns)
-    })
+    }) // ✅ 修复：补充了缺失的闭合大括号
 
     // 卸载生命周期
     onUnmounted(() => {
@@ -804,6 +812,144 @@ export default {
   top: 0;
   left: -50%;
 }
+/* 背景图案容器（核心修复：层级改为-1，确保在最底层） */
+/* 背景图案容器（核心修复：层级改为-1，确保在最底层） */
+/* 背景图案容器 */
+.bg-patterns-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* 通用图案样式 */
+.bg-pattern {
+  position: absolute;
+  font-size: 24px;
+  opacity: 0.8;
+  animation: float 12s ease-in-out infinite alternate;
+}
+
+/* 云朵样式（12个，均匀分布） */
+.bg-pattern.cloud {
+  font-size: 40px;
+  color: #d6ffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+
+/* 蓝色鲸鱼/海豚样式 */
+.bg-pattern.star {
+  font-size: 20px;
+  color: #91f3f3; /* 浅蓝（和你卡片边框同色） */
+  text-shadow: 0 0 8px rgba(145, 243, 243, 0.9);
+}
+
+/* 爱心样式 */
+.bg-pattern.heart {
+  font-size: 22px;
+  color: #ff6b8b;
+  text-shadow: 0 0 8px rgba(255, 107, 139, 0.7);
+}
+
+/* 月亮样式 */
+.bg-pattern.moon {
+  font-size: 30px;
+  color: #fff3b9;
+  text-shadow: 0 0 8px rgba(255, 243, 185, 0.8);
+}
+.bg-pattern.bubble {
+  font-size: 22px;
+  color: #b3f0ff; /* 浅天蓝色 */
+  text-shadow: 0 0 8px rgba(179, 240, 255, 0.8);
+  animation: bubbleFloat 22s ease-in-out infinite;
+  opacity: 0.7;
+}
+
+
+/* 所有图案的定位（重新调整，确保均匀分布且无重叠） */
+/* 云朵定位 - 分散在页面上半部分和边缘，避免密集 */
+.bg-pattern.cloud:nth-child(1) { top: 5%; left: 5%; animation-delay: 0s; }
+.bg-pattern.cloud:nth-child(2) { top: 15%; left: 20%; animation-delay: 1s; }
+.bg-pattern.cloud:nth-child(3) { top: 25%; left: 35%; animation-delay: 2s; }
+.bg-pattern.cloud:nth-child(4) { top: 10%; left: 50%; animation-delay: 3s; }
+.bg-pattern.cloud:nth-child(5) { top: 20%; left: 65%; animation-delay: 4s; }
+.bg-pattern.cloud:nth-child(6) { top: 30%; left: 80%; animation-delay: 5s; }
+.bg-pattern.cloud:nth-child(7) { top: 35%; left: 90%; animation-delay: 6s; }
+.bg-pattern.cloud:nth-child(8) { top: 60%; left: 10%; animation-delay: 7s; }
+.bg-pattern.cloud:nth-child(9) { top: 70%; left: 25%; animation-delay: 8s; }
+.bg-pattern.cloud:nth-child(10) { top: 80%; left: 40%; animation-delay: 9s; }
+.bg-pattern.cloud:nth-child(11) { top: 85%; left: 70%; animation-delay: 10s; }
+.bg-pattern.cloud:nth-child(12) { top: 75%; left: 85%; animation-delay: 11s; }
+
+/* 海豚定位 - 填充云朵之间的空隙，主要分布在页面中下部 */
+.bg-pattern.star:nth-child(13) { top: 40%; left: 10%; animation-delay: 0.5s; }
+.bg-pattern.star:nth-child(14) { top: 45%; left: 25%; animation-delay: 1.5s; }
+.bg-pattern.star:nth-child(15) { top: 50%; left: 40%; animation-delay: 2.5s; }
+.bg-pattern.star:nth-child(16) { top: 55%; left: 55%; animation-delay: 3.5s; }
+.bg-pattern.star:nth-child(17) { top: 60%; left: 70%; animation-delay: 4.5s; }
+.bg-pattern.star:nth-child(18) { top: 65%; left: 85%; animation-delay: 5.5s; }
+.bg-pattern.star:nth-child(19) { top: 10%; left: 85%; animation-delay: 6.5s; }
+.bg-pattern.star:nth-child(20) { top: 70%; left: 5%; animation-delay: 7.5s; }
+.bg-pattern.star:nth-child(21) { top: 25%; left: 90%; animation-delay: 8.5s; }
+.bg-pattern.star:nth-child(22) { top: 80%; left: 55%; animation-delay: 9.5s; }
+.bg-pattern.star:nth-child(23) { top: 90%; left: 30%; animation-delay: 10.5s; }
+.bg-pattern.star:nth-child(24) { top: 40%; left: 90%; animation-delay: 11.5s; }
+
+/* 爱心定位 - 小尺寸，填充最细的空隙，分布更分散 */
+.bg-pattern.heart:nth-child(25) { top: 18%; left: 8%; animation-delay: 0.3s; }
+.bg-pattern.heart:nth-child(26) { top: 38%; left: 50%; animation-delay: 1.8s; }
+.bg-pattern.heart:nth-child(27) { top: 58%; left: 20%; animation-delay: 3.3s; }
+.bg-pattern.heart:nth-child(28) { top: 78%; left: 60%; animation-delay: 4.8s; }
+.bg-pattern.heart:nth-child(29) { top: 90%; left: 80%; animation-delay: 6.3s; }
+.bg-pattern.heart:nth-child(30) { top: 8%; left: 40%; animation-delay: 7.8s; }
+.bg-pattern.heart:nth-child(31) { top: 48%; left: 75%; animation-delay: 9.3s; }
+.bg-pattern.heart:nth-child(32) { top: 88%; left: 15%; animation-delay: 10.8s; }
+
+/* 月亮定位 - 大尺寸，分布在页面四角和中部稀疏区域 */
+.bg-pattern.moon:nth-child(33) { top: 12%; left: 90%; animation-delay: 1s; }
+.bg-pattern.moon:nth-child(34) { top: 32%; left: 5%; animation-delay: 2.5s; }
+.bg-pattern.moon:nth-child(35) { top: 52%; left: 85%; animation-delay: 4s; }
+.bg-pattern.moon:nth-child(36) { top: 72%; left: 45%; animation-delay: 5.5s; }
+.bg-pattern.moon:nth-child(37) { top: 92%; left: 60%; animation-delay: 7s; }
+.bg-pattern.moon:nth-child(38) { top: 22%; left: 58%; animation-delay: 8.5s; }
+.bg-pattern.moon:nth-child(39) { top: 42%; left: 30%; animation-delay: 10s; }
+.bg-pattern.moon:nth-child(40) { top: 68%; left: 15%; animation-delay: 11.5s; }
+.bg-pattern.moon:nth-child(41) { top: 82%; left: 75%; animation-delay: 0.8s; }
+
+/* 定位 */
+.bg-pattern.bubble:nth-child(42) { top: 0; left: 12%; animation-delay: 0s; }
+.bg-pattern.bubble:nth-child(43) { top: 0; left: 35%; animation-delay: 3s; }
+.bg-pattern.bubble:nth-child(44) { top: 0; left: 60%; animation-delay: 1s; }
+.bg-pattern.bubble:nth-child(45) { top: 0; left: 85%; animation-delay: 4s; }
+
+@keyframes float {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    /* 简化为固定的水平偏移，避免 random() 语法问题 */
+    transform: translateY(-30px) translateX(5px) rotate(15deg);
+  }
+}
+/* 星星飘落动画（带闪烁效果） */
+/* 动画（上浮+左右摇摆，模拟气泡） */
+@keyframes bubbleFloat {
+  0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+  50% { transform: translateY(50vh) scale(1.1); opacity: 0.8; }
+  100% { transform: translateY(0) scale(0.7); opacity: 0; }
+}
+/* 为不同图案设置不同的动画时长，避免同步运动 */
+.bg-pattern.cloud { animation-duration: 15s; }
+.bg-pattern.star { animation-duration: 12s; }
+.bg-pattern.heart { animation-duration: 10s; }
+.bg-pattern.moon { animation-duration: 18s; }
+/* ========== 背景图案样式结束 ========== */
+
 </style>
 
 <style scoped>
@@ -815,11 +961,11 @@ export default {
   font-family: "Microsoft YaHei", sans-serif;
 }
 
-/* 页面容器 - 粉色系背景 */
+/* 页面容器 - 粉色系背景（修复：降低透明度，显示底层图案） */
 .home-page {
   width: 100vw;
   min-height: 100vh;
-  background-color: #fff8f9;
+  background: linear-gradient(135deg, rgba(255, 248, 249, 0.5) 0%, rgba(248, 255, 255, 0.3) 50%, rgba(255, 248, 249, 0.5) 100%);
   color: #886677;
   position: relative;
   overflow-x: hidden;
@@ -838,14 +984,14 @@ export default {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 9999998; /* 关键修改：提升拖尾容器层级 */
+  z-index: 9999998;
 }
 
 /* 入场动画核心样式 */
 .enter-animation {
   animation: enterSlide 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
   opacity: 0;
-  transform: translateY(50px); /* 初始位置在下方50px */
+  transform: translateY(50px);
 }
 
 /* 导航栏样式 - 粉色系 */
@@ -867,23 +1013,23 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px; /* 缩小导航栏内边距 */
-  max-width: 1400px; /* 缩小导航栏最大宽度 */
+  padding: 0 20px;
+  max-width: 1400px;
 }
 .nav-left {
-  font-size: 18px; /* 缩小导航栏左侧文字 */
+  font-size: 18px;
   font-weight: bold;
   color: #ff6b8b;
 }
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 25px; /* 缩小导航栏右侧间距 */
+  gap: 25px;
 }
 .nav-item {
   color: #886677;
   text-decoration: none;
-  font-size: 14px; /* 缩小导航栏选项文字 */
+  font-size: 14px;
   transition: color 0.3s;
 }
 .nav-item.active {
@@ -902,35 +1048,35 @@ export default {
 .main-content {
   padding-top: 80px;
   width: 100%;
-  max-width: 1600px; /* 缩小主内容最大宽度 */
+  max-width: 1600px;
   margin: 0 auto;
-  padding-bottom: 80px; /* 增加底部内边距，给底部栏留出空间 */
+  padding-bottom: 80px;
   position: relative;
   z-index: 1;
 }
 
-/* 背景容器 - 三列对称布局，粉色系背景 */
+/* 背景容器 - 三列对称布局（修复：背景透明，不遮挡图案） */
 .bg-container {
   width: 100%;
   display: flex;
-  gap: 25px; /* 缩小列间距 */
+  gap: 25px;
   justify-content:space-between;
-  padding: 15px 10px; /* 缩小内边距 */
+  padding: 15px 10px;
   position: relative;
-  background: #fff8f9; /* 替换原背景图，让图案更清晰 */
+  background: transparent !important;
   background-size: cover;
   border-radius: 24px;
   box-shadow: 0 10px 30px rgba(255, 107, 139, 0.1);
 }
 
-/* 背景遮罩 - 粉色系 */
+/* 背景遮罩 - 粉色系（修复：降低透明度） */
 .bg-overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 248, 249, 0.7);
+  background-color: rgba(255, 248, 249, 0.1);
   z-index: 0;
   border-radius: 24px;
 }
@@ -938,7 +1084,7 @@ export default {
 /* 左中容器 - 左栏+中栏组合 */
 .left-middle-wrapper {
   display: flex;
-  gap: 20px; /* 缩小左中容器间距 */
+  gap: 20px;
   flex: 1;
   min-width: 0;
 }
@@ -946,19 +1092,16 @@ export default {
 /* 通用滚动卡片 - 隐藏滚动条但保留滚动功能 */
 .scrollable-card {
   width: 100%;
-  max-height: calc(100vh - 120px); /* 固定高度，超出滚动 */
-  overflow-y: auto !important; /* 强制开启滚动 */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto !important;
   overflow-x: hidden;
-  /* 隐藏滚动条 - 兼容所有浏览器 */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-/* Chrome/Safari 隐藏滚动条 */
 .scrollable-card::-webkit-scrollbar {
   width: 0 !important;
   height: 0 !important;
 }
-/* 彻底隐藏滚动条轨道和滑块（可选） */
 .scrollable-card::-webkit-scrollbar-track,
 .scrollable-card::-webkit-scrollbar-thumb {
   background: transparent;
@@ -967,7 +1110,7 @@ export default {
 
 /* 左侧个人信息卡片 - 缩小宽度，粉色系 */
 .profile-card.sticky-card {
-  width: 280px; /* 缩小左侧卡片宽度 */
+  width: 280px;
   background-color: #ffffff;
   border-radius: 24px;
   position: sticky;
@@ -981,10 +1124,10 @@ export default {
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 .profile-card-inner {
-  padding: 5px 10px; /* 缩小左侧卡片内边距 */
+  padding: 5px 10px;
   display: flex;
   flex-direction: column;
-  gap: 40px; /* 缩小左侧卡片内部间距 */
+  gap: 40px;
   position: relative;
   z-index: 2;
 }
@@ -1017,7 +1160,7 @@ export default {
   gap: 8px;
 }
 .avatar {
-  width: 80px; /* 缩小头像尺寸 */
+  width: 80px;
   height: 80px;
   border-radius: 50%;
   object-fit: cover;
@@ -1025,12 +1168,12 @@ export default {
   box-shadow: 0 4px 12px rgba(255, 107, 139, 0.2);
 }
 .profile-name {
-  font-size: 16px; /* 缩小姓名文字 */
+  font-size: 16px;
   font-weight: bold;
   color: #ff6b8b;
 }
 .profile-desc {
-  font-size: 13px; /* 缩小描述文字 */
+  font-size: 13px;
   color: #886677;
 }
 .profile-icons {
@@ -1051,7 +1194,7 @@ export default {
 .info-item {
   display: flex;
   justify-content: space-between;
-  font-size: 13px; /* 缩小信息文字 */
+  font-size: 13px;
   flex-wrap: wrap;
   gap: 5px;
 }
@@ -1066,13 +1209,13 @@ export default {
 /* 联系按钮 - 缩小尺寸，粉色系 */
 .contact-btn {
   width: 90%;
-  height: 36px; /* 缩小按钮高度 */
+  height: 36px;
   margin: 0 auto;
   background-color: #ff6b8b;
   color: #ffffff;
   border: none;
   border-radius: 20px;
-  font-size: 14px; /* 缩小按钮文字 */
+  font-size: 14px;
   font-weight: 500;
   transition: all 0.3s ease;
   position: relative;
@@ -1105,7 +1248,7 @@ export default {
 /* 小狗容器 - 缩小尺寸，粉色系 */
 .dog-container {
   width: 100%;
-  height: 90px; /* 缩小小狗容器高度 */
+  height: 90px;
   margin-top: 10px;
   text-align: center;
   z-index: 3;
@@ -1114,7 +1257,7 @@ export default {
 .dog {
   display: inline-block;
   position: relative;
-  width: 70px; /* 缩小小狗图片尺寸 */
+  width: 70px;
   height: 70px;
   transition: all 0.1s ease;
   user-select: none;
@@ -1130,7 +1273,7 @@ export default {
   filter: drop-shadow(0 3px 8px rgba(255, 194, 209, 0.8));
 }
 .dog-status {
-  font-size: 11px; /* 缩小小狗状态文字 */
+  font-size: 11px;
   color: #ff6b8b;
   margin-top: 5px;
   font-family: "Microsoft YaHei", sans-serif;
@@ -1145,20 +1288,17 @@ export default {
   min-width: 0;
   position: relative;
   z-index: 2;
-  padding: 15px 15px; /* 缩小中间内容内边距 */
+  padding: 15px 15px;
   max-height: calc(100vh - 120px);
   overflow-y: auto;
   overflow-x: hidden;
-  /* 隐藏滚动条 - 兼容所有浏览器 */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-/* Chrome/Safari 隐藏滚动条 */
 .main-content-inner.scrollable-content::-webkit-scrollbar {
   width: 0 !important;
   height: 0 !important;
 }
-/* 彻底隐藏滚动条轨道和滑块（可选） */
 .main-content-inner.scrollable-content::-webkit-scrollbar-track,
 .main-content-inner.scrollable-content::-webkit-scrollbar-thumb {
   background: transparent;
@@ -1170,14 +1310,14 @@ export default {
   margin-bottom: 30px;
 }
 .welcome-text h1 {
-  font-size: 60px; /* 缩小欢迎文字 */
+  font-size: 60px;
   color: #ff6b8b;
   margin-bottom: 10px;
   position: relative;
   transition: all 0.5s ease;
 }
 .welcome-text h2 {
-  font-size: 38px; /* 缩小欢迎文字 */
+  font-size: 38px;
   color: #886677;
   position: relative;
   transition: all 0.5s ease;
@@ -1194,7 +1334,7 @@ export default {
 /* 了解一下按钮 - 缩小尺寸，粉色系 */
 .know-more-btn {
   margin-top: 20px;
-  padding: 7px 18px; /* 缩小按钮内边距 */
+  padding: 7px 18px;
   background-color: transparent;
   border: 2px solid #ffd6e0;
   color: #ff6b8b;
@@ -1202,7 +1342,7 @@ export default {
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  font-size: 14px; /* 缩小按钮文字 */
+  font-size: 14px;
   cursor: pointer;
 }
 .know-more-btn:hover {
@@ -1236,15 +1376,15 @@ export default {
 }
 .stat-card {
   flex: 1 1 calc(20% - 15px);
-  min-width: 120px; /* 缩小统计卡片最小宽度 */
+  min-width: 120px;
   background-color: #ffffff;
   border-radius: 24px;
-  padding: 20px 15px; /* 缩小统计卡片内边距 */
+  padding: 20px 15px;
   text-align: center;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  border: 2px solid #ffd6e0;
+  border: 2px solid #91f3f3;
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
   cursor: pointer;
 }
@@ -1267,13 +1407,13 @@ export default {
   opacity: 1;
 }
 .stat-number {
-  font-size: 28px; /* 缩小统计数字 */
+  font-size: 28px;
   font-weight: bold;
   color: #ff6b8b;
   margin-bottom: 8px;
 }
 .stat-desc {
-  font-size: 13px; /* 缩小统计描述 */
+  font-size: 13px;
   color: #886677;
 }
 
@@ -1288,7 +1428,7 @@ export default {
   width: 100%;
 }
 .section-header {
-  font-size: 20px; /* 缩小故事标题 */
+  font-size: 20px;
   font-weight: bold;
   margin-bottom: 12px;
   position: relative;
@@ -1300,27 +1440,27 @@ export default {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 80px; /* 缩小下划线长度 */
+  width: 80px;
   height: 3px;
   background-color: #ffd6e0;
 }
 .section-num {
   color: #886677;
-  font-size: 16px; /* 缩小故事序号 */
+  font-size: 16px;
   margin-left: 10px;
 }
 .story-card {
   background-color: #ffffff;
   border-radius: 24px;
-  padding: 20px; /* 缩小故事卡片内边距 */
-  font-size: 14px; /* 缩小故事文字 */
+  padding: 20px;
+  font-size: 14px;
   line-height: 1.7;
   color: #886677;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   overflow-wrap: break-word;
-  border: 2px solid #ffd6e0;
+  border: 2px solid #91f3f3;
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
 .story-card:hover {
@@ -1344,7 +1484,7 @@ export default {
 
 /* 右侧侧边栏 - 完整动画效果，粉色系 */
 .blog-sidebar.sticky-sidebar {
-  width: 280px; /* 缩小右侧侧边栏宽度 */
+  width: 280px;
   background-color: #ffffff;
   border-radius: 24px;
   position: sticky;
@@ -1354,17 +1494,13 @@ export default {
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin-left: 50px;
-  border: 2px solid #91f3f3; /* 粉色系边框 */
+  border: 2px solid #91f3f3;
   box-shadow: 0 8px 20px rgba(255, 107, 139, 0.1);
 }
-
-/* 右侧侧边栏悬浮动画 */
 .blog-sidebar.sticky-sidebar:hover {
-  transform: translateY(-5px); /* 向上浮动 */
-  box-shadow: 0 15px 30px rgba(255, 107, 139, 0.2); /* 增强阴影 */
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(255, 107, 139, 0.2);
 }
-
-/* 右侧侧边栏渐变遮罩 */
 .blog-sidebar.sticky-sidebar::after {
   content: "";
   position: absolute;
@@ -1378,20 +1514,16 @@ export default {
   pointer-events: none;
   z-index: 1;
 }
-
-/* 悬浮时显示渐变遮罩 */
 .blog-sidebar.sticky-sidebar:hover::after {
   opacity: 1;
 }
-
-/* 确保侧边栏内容在遮罩上层 */
 .sidebar-inner {
-  padding: 20px 15px; /* 缩小侧边栏内边距 */
+  padding: 20px 15px;
   display: flex;
   flex-direction: column;
-  gap: 20px; /* 缩小侧边栏内部间距 */
-  position: relative; /* 新增 */
-  z-index: 2; /* 确保内容在遮罩上层 */
+  gap: 20px;
+  position: relative;
+  z-index: 2;
 }
 
 /* 侧边栏模块样式 - 粉色系 */
@@ -1400,7 +1532,7 @@ export default {
   transition: all 0.3s ease;
 }
 .module-title {
-  font-size: 16px; /* 缩小模块标题 */
+  font-size: 16px;
   font-weight: bold;
   color: #ff6b8b;
   margin-bottom: 12px;
@@ -1422,7 +1554,7 @@ export default {
 .article-link {
   color: #ff6b8b;
   text-decoration: none;
-  font-size: 13px; /* 缩小文章链接文字 */
+  font-size: 13px;
   transition: color 0.3s ease;
   cursor: pointer;
 }
@@ -1430,7 +1562,7 @@ export default {
   color: #ff6b8b;
 }
 .article-date {
-  font-size: 11px; /* 缩小文章日期 */
+  font-size: 11px;
   color: #886677;
 }
 /* 访客量统计 - 缩小间距，粉色系 */
@@ -1442,7 +1574,7 @@ export default {
 .stats-item {
   display: flex;
   justify-content: space-between;
-  font-size: 13px; /* 缩小统计文字 */
+  font-size: 13px;
 }
 .stats-label {
   color: #886677;
@@ -1450,7 +1582,7 @@ export default {
 .stats-value {
   color: #ff6b8b;
   font-weight: bold;
-  font-size: 14px; /* 缩小统计数值 */
+  font-size: 14px;
 }
 
 /* 统一风格的底部栏样式 - 粉色系 */
@@ -1467,8 +1599,6 @@ export default {
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -5px 20px rgba(255, 107, 139, 0.1);
 }
-
-/* 顶部区域 */
 .footer-top {
   display: flex;
   justify-content: space-between;
@@ -1477,8 +1607,6 @@ export default {
   padding-bottom: 10px;
   border-bottom: 1px solid #ffd6e0;
 }
-
-/* 最后更新容器 - 带悬停高亮，粉色系 */
 .update-container {
   display: flex;
   align-items: center;
@@ -1507,8 +1635,6 @@ export default {
 .update-container:hover .update-time {
   color: #ff6b8b;
 }
-
-/* 社交链接 - 带图标旋转+文字上移，粉色系 */
 .social-links {
   display: flex;
   gap: 20px;
@@ -1536,16 +1662,14 @@ export default {
   color: #ff6b8b;
 }
 .social-link:hover .social-icon {
-  transform: rotate(360deg); /* 旋转动画 */
+  transform: rotate(360deg);
 }
 .social-text {
   transition: transform 0.3s ease;
 }
 .social-link:hover .social-text {
-  transform: translateY(-2px); /* 文字上移 */
+  transform: translateY(-2px);
 }
-
-/* 底部版权 - 渐变色动画，粉色系 */
 .footer-bottom {
   text-align: center;
   padding-top: 10px;
@@ -1579,9 +1703,8 @@ export default {
   align-items: center;
   justify-content: center;
   animation: fadeIn 0.3s ease;
-  cursor: none !important; /* 新增：隐藏弹窗遮罩的原生鼠标 */
+  cursor: none !important;
 }
-
 .qr-modal-content {
   background-color: #ffffff;
   border-radius: 24px;
@@ -1592,10 +1715,8 @@ export default {
   box-shadow: 0 10px 30px rgba(107, 220, 255, 0.4);
   animation: scaleIn 0.3s ease;
   position: relative;
-  cursor: none !important; /* 新增：隐藏弹窗内容的原生鼠标 */
+  cursor: none !important;
 }
-
-/* 关闭按钮样式，粉色系 */
 .qr-modal-close {
   position: absolute;
   top: 15px;
@@ -1612,36 +1733,30 @@ export default {
   justify-content: center;
   cursor: pointer;
 }
-
 .qr-modal-close:hover {
   color: #ff6b8b;
   transform: scale(1.1);
 }
-
 .qr-modal-header {
   text-align: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
   border-bottom: 1px solid #ffd6e0;
 }
-
 .qr-modal-header h3 {
   font-size: 20px;
   color: #ff6b8b;
   margin-bottom: 5px;
 }
-
 .qr-modal-header p {
   font-size: 14px;
   color: #886677;
 }
-
 .qr-modal-body {
   display: flex;
   justify-content: center;
   margin-bottom: 20px;
 }
-
 .qr-modal-img {
   width: 200px;
   height: 200px;
@@ -1649,13 +1764,11 @@ export default {
   border: 2px solid #ffd6e0;
   box-shadow: 0 4px 12px rgba(255, 107, 139, 0.3);
 }
-
 .qr-modal-footer {
   text-align: center;
   padding-top: 15px;
   border-top: 1px solid #ffd6e0;
 }
-
 .qr-modal-footer p {
   font-size: 14px;
   color: #886677;
@@ -1667,7 +1780,6 @@ export default {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
 @keyframes scaleIn {
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
@@ -1681,9 +1793,11 @@ export default {
   }
 }
 
+
+
+
 /* 响应式适配 */
 @media (max-width: 768px) {
-  /* 底部栏响应式 */
   .footer-top {
     flex-direction: column;
     gap: 10px;
@@ -1697,8 +1811,6 @@ export default {
   .social-link {
     justify-content: center;
   }
-
-  /* 弹窗响应式 */
   .qr-modal-content {
     max-width: 280px;
     padding: 20px;
@@ -1715,13 +1827,10 @@ export default {
 }
 
 @media (max-width: 576px) {
-  /* 底部栏响应式 */
   .update-container {
     width: 100%;
     justify-content: center;
   }
-
-  /* 弹窗响应式 */
   .qr-modal-content {
     max-width: 250px;
     padding: 15px;
