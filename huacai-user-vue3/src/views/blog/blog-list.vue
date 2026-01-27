@@ -190,7 +190,7 @@
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
 // 引入星星鼠标类
-import StarMouse from '@/utils/mouse/Star.js'
+import { StarMouse } from '@/utils/index.js'
 
 // 模拟API请求
 const getCategoryList = async () => {

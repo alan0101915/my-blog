@@ -2,8 +2,10 @@
   <div class="resource-share-page">
     <!-- 雪花特效Canvas层（和主页保持一致） -->
     <canvas ref="snowCanvas" class="snow-canvas"></canvas>
-    <!-- 雪花鼠标组件（和主页保持一致） -->
-    <div ref="boneElement" class="snow-cursor"></div>
+    <!-- 星星鼠标容器 -->
+    <div ref="starElement" class="star-cursor"></div>
+    <!-- 拖尾容器（星星鼠标需要） -->
+    <div id="snow-trail-container" class="trail-container"></div>
 
     <!-- 顶部导航栏（复用主页风格） -->
     <nav class="nav-bar">
@@ -130,20 +132,19 @@
 <script>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-// 导入雪花特效（和主页保持一致）
-import { SnowEffect } from '@/utils'
+// 导入星星鼠标类
+import { StarMouse } from '@/utils/index.js'
 
 export default {
   name: 'MyResources', // 必须和路由中的name: MyResources一致
   setup() {
     const router = useRouter()
 
-    // 雪花鼠标相关（复用主页逻辑）
-    const boneElement = ref(null)
-    let mouseX = 0, mouseY = 0, boneX = 0, boneY = 0, animationId = null
-    const config = { followSpeed: 0.5, rotateAmplitude: 10 }
+    // 星星鼠标实例
+    const starElement = ref(null)
+    let starMouseInstance = null
 
-    // 雪花特效实例
+    // 雪花特效Canvas（保留但注释掉初始化逻辑，如需雪花特效可自行开启）
     const snowCanvas = ref(null)
     let snowEffectInstance = null
 
@@ -211,7 +212,7 @@ export default {
         fileSuffix: '.zip'
       },
       {
-        id: 4,
+        id: 5,
         name: 'Python 自动化脚本',
         categoryId: 4,
         updateTime: '2026-01-12',
@@ -223,7 +224,7 @@ export default {
         fileSuffix: '.zip'
       },
       {
-        id: 4,
+        id: 6,
         name: 'Python 自动化脚本',
         categoryId: 4,
         updateTime: '2026-01-12',
@@ -277,7 +278,7 @@ export default {
       try {
         loading.value = true
         // 模拟接口请求延迟
-        await new Promise(resolve => setTimeout(resolve, 500))
+        // await new Promise(resolve => setTimeout(resolve, 500))
         categoryList.value = mockCategoryList
         resourceList.value = mockResourceList
       } catch (error) {
@@ -313,62 +314,55 @@ export default {
       })
     }
 
-    // 雪花鼠标更新
-    const updateBoneCursor = () => {
-      if (!boneElement.value) return
-      boneX += (mouseX - boneX) * config.followSpeed
-      boneY += (mouseY - boneY) * config.followSpeed
-      const rotate = Math.sin(Date.now() * 0.002) * config.rotateAmplitude
-      boneElement.value.style.transform = `translate(${boneX}px, ${boneY}px) rotate(${rotate}deg) translateZ(0)`
-      animationId = requestAnimationFrame(updateBoneCursor)
-    }
-
-    // 鼠标移动监听
-    const handleMouseMove = (e) => {
-      mouseX = e.clientX
-      mouseY = e.clientY
-    }
-
     // 挂载生命周期
     onMounted(async () => {
       // 获取资源数据
       await fetchResourceData()
 
-      // 初始化雪花特效
-      if (snowCanvas.value) {
-        snowEffectInstance = new SnowEffect(snowCanvas.value)
-        snowEffectInstance.init()
+      // 初始化星星鼠标
+      if (starElement.value) {
+        // 创建星星鼠标实例
+        starMouseInstance = new StarMouse({
+          element: starElement.value,
+          speed: 0.22, // 跟随速度（优化后的丝滑参数）
+          size: 24,    // 星星大小
+          trailLength: 8, // 拖尾长度
+          trailSize: 8,   // 拖尾粒子大小
+          trailContainerId: 'snow-trail-container', // 拖尾容器ID
+          // 糖果配色（和页面粉色风格匹配）
+          colors: [
+            '#fff3b9', '#87ffbb', '#ffc2d1', '#d6ffff', '#fff8f9'
+          ]
+        })
+        // 初始化星星鼠标
+        starMouseInstance.init()
       }
 
-      // 初始化雪花鼠标
-      if (boneElement.value) {
-        mouseX = window.innerWidth / 2
-        mouseY = window.innerHeight / 2
-        boneX = mouseX
-        boneY = mouseY
-        updateBoneCursor()
-      }
-
-      // 监听鼠标移动
-      window.addEventListener('mousemove', handleMouseMove, { passive: true })
+      // 如需雪花特效，取消下面注释并确保SnowEffect已导入
+      // if (snowCanvas.value) {
+      //   snowEffectInstance = new SnowEffect(snowCanvas.value)
+      //   snowEffectInstance.init()
+      // }
     })
 
     // 卸载生命周期
     onUnmounted(() => {
-      // 销毁雪花特效
-      if (snowEffectInstance && typeof snowEffectInstance.destroy === 'function') {
-        snowEffectInstance.destroy()
-        snowEffectInstance = null
+      // 销毁星星鼠标
+      if (starMouseInstance && typeof starMouseInstance.destroy === 'function') {
+        starMouseInstance.destroy()
+        starMouseInstance = null
       }
 
-      // 清除动画
-      if (animationId) cancelAnimationFrame(animationId)
-      window.removeEventListener('mousemove', handleMouseMove)
+      // 销毁雪花特效（如需）
+      // if (snowEffectInstance && typeof snowEffectInstance.destroy === 'function') {
+      //   snowEffectInstance.destroy()
+      //   snowEffectInstance = null
+      // }
     })
 
     return {
       snowCanvas,
-      boneElement,
+      starElement,
       resourceList,
       categoryList,
       loading,
@@ -392,7 +386,7 @@ export default {
   padding: 0;
   box-sizing: border-box;
   font-family: "Microsoft YaHei", sans-serif;
-  cursor: none !important; /* 全局雪花鼠标 */
+  cursor: none !important; /* 全局隐藏原生鼠标 */
 }
 
 /* 页面容器（粉色可爱风） */
@@ -405,30 +399,22 @@ export default {
   overflow-x: hidden;
 }
 
-/* 雪花鼠标样式（适配粉色系） */
-.snow-cursor {
+/* 星星鼠标容器样式（替换原雪花鼠标） */
+.star-cursor {
+  pointer-events: none;
+  z-index: 9999999;
+  /* 星星样式由StarMouse类内部设置，这里只需基础定位 */
+}
+
+/* 拖尾容器样式 */
+.trail-container {
   position: fixed;
   top: 0;
   left: 0;
-  font-size: 24px;
-  pointer-events: none;
-  z-index: 1000000;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform;
-  user-select: none;
-  background: linear-gradient(135deg, #ff6b8b 0%, #ff87a2 50%, #ff6b8b 100%); /* 粉色渐变 */
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 6px rgba(255, 107, 139, 0.9)) drop-shadow(0 0 12px rgba(255, 107, 139, 0.7)); /* 粉色阴影 */
-  transition: none !important;
-}
-.snow-cursor::after {
-  content: "❄️";
-  display: block;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+  z-index: 9999998;
 }
 
 /* 雪花Canvas样式（和主页一致） */
@@ -863,8 +849,11 @@ export default {
   .social-link {
     justify-content: center;
   }
-  /* 移动端恢复原生鼠标，隐藏雪花鼠标 */
-  .snow-cursor {
+  /* 移动端恢复原生鼠标，隐藏星星鼠标 */
+  .star-cursor {
+    display: none !important;
+  }
+  .trail-container {
     display: none !important;
   }
   * {
