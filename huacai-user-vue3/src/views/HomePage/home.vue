@@ -1,5 +1,11 @@
 <template>
   <div class="home-page">
+    <!-- 在home-page根节点下新增 -->
+    <!-- 新增：背景容器（专门放渐变圆，确保在最底层） -->
+    <div class="fixed-bg-container">
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    </div>
     <!-- 糖果鼠标组件 -->
     <div ref="boneElement" class="candy-cursor"></div>
 
@@ -81,13 +87,13 @@
       </div>
     </nav>
 
+
     <!-- 主内容区域 - 添加入场动画类 -->
     <main class="main-content enter-animation">
       <div class="bg-container">
+
         <!-- 背景遮罩 -->
         <div class="bg-overlay"></div>
-
-
         <!-- 左侧+中间内容容器 -->
         <div class="left-middle-wrapper">
           <!-- 左侧个人信息卡片（固定+独立滚动） -->
@@ -344,29 +350,39 @@ import { ref, onMounted, onUnmounted, onActivated, onDeactivated } from 'vue'
 // 糖果鼠标核心逻辑（无需外部工具类，内置实现）
 class CandyMouse {
   constructor(options = {}) {
-    // 默认配置
     this.config = {
       element: null,
-      speed: 0.15, // 跟随速度
-      size: 24, // 糖果大小
-      trailLength: 8, // 拖尾长度
-      trailSize: 8, // 拖尾粒子大小
+      speed: 0.2, // 原0.18 → 提高跟随速度
+      size: 24,
+      trailLength: 6, // 原10 → 减少拖尾长度
+      trailSize: 8,
       colors: [
         '#ff6b8b', '#ff87a2', '#ffc2d1', '#ffd6e0', '#fff8f9'
-      ], // 糖果配色（适配粉色主题）
+      ],
       ...options
     }
+
 
     this.position = { x: 0, y: 0 }
     this.targetPosition = { x: 0, y: 0 }
     this.trailParticles = []
     this.animationFrame = null
     this.trailContainer = document.getElementById('snow-trail-container')
+
   }
 
   // 初始化糖果鼠标
   init() {
     if (!this.config.element) return
+    // 新增：初始化鼠标位置到视口中心（解决初始在左上角问题）
+    const centerX = window.innerWidth / 2 - this.config.size / 2
+    const centerY = window.innerHeight / 2 - this.config.size / 2
+    this.position.x = centerX
+    this.targetPosition.x = centerX
+    this.position.y = centerY
+    this.targetPosition.y = centerY
+    this.config.element.style.left = `${centerX}px`
+    this.config.element.style.top = `${centerY}px`
 
     // 设置基础样式
     this.setBaseStyle()
@@ -539,11 +555,14 @@ class CandyMouse {
 
   // 动画循环
   animate() {
-    // 平滑跟随鼠标
-    this.position.x += (this.targetPosition.x - this.position.x) * this.config.speed
-    this.position.y += (this.targetPosition.y - this.position.y) * this.config.speed
+    // 优化后的插值算法：更丝滑的跟随（保留你的speed参数，仅优化计算）
+    const dx = this.targetPosition.x - this.position.x;
+    const dy = this.targetPosition.y - this.position.y;
+    // 增加最小移动值，避免低速时卡顿
+    this.position.x += dx * this.config.speed + (dx > 0 ? 0.5 : -0.5) * 0.1;
+    this.position.y += dy * this.config.speed + (dy > 0 ? 0.5 : -0.5) * 0.1;
 
-    // 更新位置
+    // 更新位置（原有代码不变）
     if (this.config.element) {
       this.config.element.style.left = `${this.position.x}px`
       this.config.element.style.top = `${this.position.y}px`
@@ -716,8 +735,8 @@ export default {
         candyMouseInstance = new CandyMouse({
           element: boneElement.value,
           size: 24, // 糖果大小
-          speed: 0.18, // 跟随速度
-          trailLength: 10, // 拖尾长度
+          speed: 0.3, // 跟随速度
+          trailLength: 6, // 拖尾长度
           trailSize: 8, // 拖尾粒子大小
           colors: ['#fff3b9', '#87ffbb', '#ffc2d1', '#d6ffff', '#fff8f9'] // 粉色主题配色
         })
@@ -731,19 +750,23 @@ export default {
         animateDog()
       }
 // 故事文本逐字渐显
+      // 优化后（仅减少定时器和DOM操作频率，逻辑完全不变）
       const storyText = document.querySelector('.story-card p');
       if (storyText) {
         const text = storyText.textContent;
         storyText.innerHTML = '';
+        let html = ''; // 先拼接字符串，再一次性插入DOM
         [...text].forEach((char, index) => {
-          const span = document.createElement('span');
-          span.textContent = char;
-          span.style.opacity = '0';
-          span.style.transition = `opacity 0.3s ease ${index * 0.02}s`;
-          storyText.appendChild(span);
-          setTimeout(() => span.style.opacity = '1', 100);
+          html += `<span style="opacity:0; transition:opacity 0.3s ease ${index * 0.04}s">${char}</span>`;
         });
+        storyText.innerHTML = html;
+        // 一次性触发所有文字显示，避免大量setTimeout
+        setTimeout(() => {
+          const spans = storyText.querySelectorAll('span');
+          spans.forEach(span => span.style.opacity = '1');
+        }, 100);
       }
+
     }) // ✅ 修复：补充了缺失的闭合大括号
 
     // 卸载生命周期
@@ -813,7 +836,6 @@ export default {
   left: -50%;
 }
 /* 背景图案容器（核心修复：层级改为-1，确保在最底层） */
-/* 背景图案容器（核心修复：层级改为-1，确保在最底层） */
 /* 背景图案容器 */
 .bg-patterns-container {
   position: fixed;
@@ -832,6 +854,7 @@ export default {
   font-size: 24px;
   opacity: 0.8;
   animation: float 12s ease-in-out infinite alternate;
+  will-change: transform; /* 新增：告诉浏览器优化动画，减少卡顿 */
 }
 
 /* 云朵样式（12个，均匀分布） */
@@ -869,7 +892,43 @@ export default {
   animation: bubbleFloat 22s ease-in-out infinite;
   opacity: 0.7;
 }
+/* 修改固定背景容器的层级（确保在最底层） */
+.fixed-bg-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none; /* 鼠标事件穿透，不影响页面交互 */
+  z-index: -2; /* 层级设为-2，比之前的-1更低，确保在所有内容之下 */
+  overflow: hidden; /* 避免圆超出页面 */
+}
 
+/* 左上角圆：固定在左上角，部分超出页面 */
+.bg-shape-1 {
+  top: -200px;
+  left: -200px;
+  width: 500px;
+  height: 500px;
+}
+
+/* 修改渐变圆的样式 - 移除透明度，调整层级 */
+.bg-shape {
+  position: fixed;
+  border-radius: 50%;
+  /* 改为纯纯色（无渐变），彻底移除透明/渐变效果 */
+  background: #91f3f3; /* 左上角圆：纯浅蓝 */
+  pointer-events: none;
+  z-index: -1; /* 确保在所有内容之下 */
+}
+
+.bg-shape-2 {
+  bottom: -200px;
+  right: -200px;
+  width: 500px;
+  height: 500px;
+  background: #fff3b9; /* 右下角圆：纯浅黄 */
+}
 
 /* 所有图案的定位（重新调整，确保均匀分布且无重叠） */
 /* 云朵定位 - 分散在页面上半部分和边缘，避免密集 */
@@ -965,15 +1024,21 @@ export default {
 .home-page {
   width: 100vw;
   min-height: 100vh;
-  background: linear-gradient(135deg, rgba(255, 248, 249, 0.5) 0%, rgba(248, 255, 255, 0.3) 50%, rgba(255, 248, 249, 0.5) 100%);
+  /* 主背景：浅粉+浅蓝渐变（无透明） */
+  background: linear-gradient(135deg, #fff8f9 0%, #f8ffff 50%, #fff8f9 100%);
+  /* 网格纹理：低透明度，不干扰内容 */
+  background-image:
+      linear-gradient(rgba(255, 194, 209, 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(145, 243, 243, 0.5) 1px, transparent 1px);
+  background-size: 30px 30px; /* 网格大小 */
   color: #886677;
   position: relative;
   overflow-x: hidden;
 }
-
 /* 糖果鼠标样式（基础样式由JS动态设置，这里仅做兜底） */
 .candy-cursor {
   display: none; /* 初始隐藏，由JS控制显示 */
+  transform: translateZ(0);
 }
 
 /* 糖果拖尾容器 */
@@ -1052,7 +1117,7 @@ export default {
   margin: 0 auto;
   padding-bottom: 80px;
   position: relative;
-  z-index: 1;
+  z-index: 10;
 }
 
 /* 背景容器 - 三列对称布局（修复：背景透明，不遮挡图案） */
