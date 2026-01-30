@@ -40,7 +40,8 @@
           </div>
           <div class="profile-stats">
             <div class="stats-item">
-              <span class="stats-num">{{ totalArticle }}</span>
+              <!-- 固定：全站总文章数 -->
+              <span class="stats-num">{{ globalTotalArticle }}</span>
               <span class="stats-text">博客文章</span>
             </div>
             <div class="stats-item">
@@ -48,7 +49,7 @@
               <span class="stats-text">技术分类</span>
             </div>
             <div class="stats-item">
-              <span class="stats-num">30+</span>
+              <span class="stats-num">{{ allTags.length }}</span>
               <span class="stats-text">标签</span>
             </div>
           </div>
@@ -61,7 +62,8 @@
           <ul class="category-list" v-if="categoryList.length > 0">
             <li class="category-item" :class="{active: currentCategory === ''}" @click="handleCategoryClick('')">
               <a href="javascript:;">全部</a>
-              <span class="count">{{ totalArticle }}</span>
+              <!-- 固定：全站总文章数 -->
+              <span class="count">{{ globalTotalArticle }}</span>
             </li>
             <li class="category-item"
                 v-for="category in categoryList"
@@ -69,29 +71,27 @@
                 :class="{active: currentCategory === category.id}"
                 @click="handleCategoryClick(category.id)">
               <a href="javascript:;">{{ category.name }}</a>
+              <!-- 显示统计后的分类文章数 -->
               <span class="count">{{ category.articleCount || 0 }}</span>
             </li>
           </ul>
           <div class="empty-tip" v-else>加载分类中...</div>
         </div>
 
-        <!-- 标签云 -->
+        <!-- 标签云（动态渲染：替换静态标签为后端获取的 allTags） -->
         <div class="tag-cloud-box">
           <div class="box-header">标签云</div>
-          <div class="tag-list">
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'SpringBoot'}" @click="handleTagClick('SpringBoot')">SpringBoot</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Vue3'}" @click="handleTagClick('Vue3')">Vue3</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'MySQL优化'}" @click="handleTagClick('MySQL优化')">MySQL优化</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Redis'}" @click="handleTagClick('Redis')">Redis</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '多线程'}" @click="handleTagClick('多线程')">多线程</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'JVM'}" @click="handleTagClick('JVM')">JVM</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '面试'}" @click="handleTagClick('面试')">面试</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '项目实战'}" @click="handleTagClick('项目实战')">项目实战</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '微服务'}" @click="handleTagClick('微服务')">微服务</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Linux'}" @click="handleTagClick('Linux')">Linux</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === 'Git'}" @click="handleTagClick('Git')">Git</a>
-            <a href="javascript:;" class="tag-item" :class="{active: currentTag === '算法'}" @click="handleTagClick('算法')">算法</a>
+          <div class="tag-list" v-if="allTags.length > 0">
+            <a href="javascript:;"
+               class="tag-item"
+               v-for="tag in allTags"
+               :key="typeof tag === 'string' ? tag : tag.id"
+               :class="{active: currentTag === (typeof tag === 'string' ? tag : tag.name)}"
+               @click="handleTagClick(typeof tag === 'string' ? tag : tag.name)">
+              {{ typeof tag === 'string' ? tag : tag.name }}
+            </a>
           </div>
+          <div class="empty-tip" v-else>{{ tagLoading ? '加载标签中...' : '暂无标签数据' }}</div>
         </div>
 
         <!-- 热门推荐 -->
@@ -189,118 +189,151 @@
 <script>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import router from '@/router'
+// 引入项目封装的 request 网络请求工具
+import request from '@/utils/request'
+// 🌟 导入封装好的标签查询接口
+import { getArticleListByTagName } from '@/api/blog/article.js'
 // 引入星星鼠标类
 import { StarMouse } from '@/utils/index.js'
 
-// 模拟API请求
-const getCategoryList = async () => {
-  return {
-    code: 200,
-    rows: [
-      { id: '1', name: 'Java后端', articleCount: 15 },
-      { id: '2', name: '前端开发', articleCount: 10 },
-      { id: '3', name: '数据库', articleCount: 8 },
-      { id: '4', name: '面试经验', articleCount: 5 }
-    ]
+/**
+ * 真实网络请求：获取所有已发布文章（用于统计分类文章数）
+ * @returns {Promise} 所有已发布文章列表
+ */
+const getAllPublishedArticles = async () => {
+  try {
+    const res = await request({
+      url: '/blog/article/list',
+      method: 'get',
+      params: {
+        pageNum: 1,
+        pageSize: 9999, // 设为足够大的数，获取所有文章
+        isPublish: 1
+      }
+    })
+    return res.code === 200 ? res.rows || [] : []
+  } catch (error) {
+    console.error('获取所有文章失败：', error)
+    return []
   }
 }
 
+/**
+ * 真实网络请求：获取文章列表（分页+筛选）
+ * @param {Object} params 筛选与分页参数
+ * @returns {Promise} 接口返回结果
+ */
 const getArticleList = async (params) => {
-  const mockArticles = [
-    {
-      id: '1',
-      title: 'SpringBoot整合MyBatis-Plus实战教程',
-      createTime: '2026-01-20',
-      categoryId: '1',
-      viewCount: 1258,
-      likeCount: 89,
-      commentCount: 23,
-      content: 'MyBatis-Plus（简称MP）是一个MyBatis的增强工具，在MyBatis的基础上只做增强不做改变，为简化开发、提高效率而生。本文将详细讲解如何在SpringBoot项目中整合MyBatis-Plus，包括基本配置、CRUD操作、分页插件、条件构造器等核心功能的使用。通过实战案例，让你快速掌握MyBatis-Plus的使用技巧，提升开发效率。'
-    },
-    {
-      id: '2',
-      title: 'Vue3组合式API完全指南',
-      createTime: '2026-01-15',
-      categoryId: '2',
-      viewCount: 987,
-      likeCount: 76,
-      commentCount: 18,
-      content: 'Vue3的组合式API（Composition API）是Vue3的核心特性之一，相比Vue2的选项式API，它提供了更灵活的代码组织方式和更好的类型支持。本文将从基础到进阶，全面讲解组合式API的使用，包括setup函数、响应式API（ref、reactive）、生命周期钩子、依赖注入等内容，并通过实际案例演示如何使用组合式API开发复杂组件。'
-    },
-    {
-      id: '3',
-      title: 'MySQL索引优化实战：从原理到实践',
-      createTime: '2026-01-10',
-      categoryId: '3',
-      viewCount: 1560,
-      likeCount: 120,
-      commentCount: 35,
-      content: '索引是MySQL性能优化的核心，合理的索引设计可以极大提升查询效率。本文将深入讲解MySQL索引的底层原理（B+树结构）、常见索引类型（主键索引、普通索引、联合索引、唯一索引）、索引失效场景以及优化技巧。通过实际案例分析慢查询SQL，手把手教你如何优化索引，让你的查询性能提升10倍以上。'
-    },
-    {
-      id: '4',
-      title: 'Redis分布式锁实现方案详解',
-      createTime: '2026-01-05',
-      categoryId: '3',
-      viewCount: 1120,
-      likeCount: 95,
-      commentCount: 28,
-      content: '在分布式系统中，分布式锁是解决并发问题的重要手段。Redis作为高性能的缓存中间件，常被用来实现分布式锁。本文将详细讲解基于Redis的分布式锁的多种实现方案，包括基本的SETNX实现、带过期时间的实现、Redlock算法等，并分析每种方案的优缺点和适用场景。同时提供完整的代码实现，帮助你在项目中正确使用Redis分布式锁。'
-    },
-    {
-      id: '5',
-      title: 'Java多线程并发编程核心知识点总结',
-      createTime: '2026-01-01',
-      categoryId: '1',
-      viewCount: 1380,
-      likeCount: 108,
-      commentCount: 32,
-      content: '多线程并发编程是Java高级开发的必备技能，也是面试的重点考察内容。本文将系统总结Java多线程的核心知识点，包括线程的创建方式、线程状态、同步机制（synchronized、Lock）、线程池、CAS、AQS、ThreadLocal等，并结合实际案例讲解并发编程中的常见问题（如死锁、竞态条件）及其解决方案。'
-    }
-  ]
-
-  return {
-    code: 200,
-    rows: mockArticles.slice((params.pageNum-1)*params.pageSize, params.pageNum*params.pageSize),
-    total: 12
+  // 补全默认分页参数，避免接口报错
+  const requestParams = {
+    pageNum: 1,
+    pageSize: 5,
+    isPublish: 1,
+    ...params
   }
+  return request({
+    url: '/blog/article/list',
+    method: 'get',
+    params: requestParams
+  })
 }
 
+/**
+ * 真实网络请求：获取热门文章
+ * @param {Number} limit 返回条数限制
+ * @returns {Promise} 接口返回结果
+ */
 const getHotArticles = async (limit) => {
-  return {
-    code: 200,
-    rows: [
-      { id: '1', title: 'SpringBoot整合MyBatis-Plus实战教程' },
-      { id: '3', title: 'MySQL索引优化实战：从原理到实践' },
-      { id: '5', title: 'Java多线程并发编程核心知识点总结' },
-      { id: '4', title: 'Redis分布式锁实现方案详解' },
-      { id: '2', title: 'Vue3组合式API完全指南' }
-    ]
-  }
+  return request({
+    url: '/blog/article/hot',
+    method: 'get',
+    params: { limit }
+  })
 }
 
+/**
+ * 真实网络请求：获取文章详情
+ * @param {String/Number} id 文章ID
+ * @returns {Promise} 接口返回结果
+ */
 const getArticleDetail = async (id) => {
-  return {
-    code: 200,
-    data: {
-      id,
-      title: '文章详情',
-      content: '文章内容详情...'
-    }
+  return request({
+    url: '/blog/article/detail',
+    method: 'get',
+    params: { id }
+  })
+}
+
+/**
+ * 真实网络请求：获取分类列表
+ */
+const getCategoryList = async () => {
+  return request({
+    url: '/blog/category/list',
+    method: 'get'
+  })
+}
+
+/**
+ * 真实网络请求：获取标签列表（替换模拟标签数据）
+ */
+const getTagList = async () => {
+  return request({
+    url: '/blog/tag/list',
+    method: 'get'
+  })
+}
+
+/**
+ * 真实网络请求：获取全站总文章数（单独请求，确保固定不变）
+ */
+const getGlobalTotalArticle = async () => {
+  try {
+    const res = await getArticleList({
+      pageNum: 1,
+      pageSize: 1,
+      isPublish: 1
+    })
+    return res.code === 200 ? res.total || 0 : 0
+  } catch (error) {
+    console.error('获取全站总文章数失败：', error)
+    return 0
   }
 }
 
-const getArticleListByTagName = async (params) => {
-  return getArticleList(params)
+/**
+ * 🌟 核心逻辑：统计每个分类下的文章数
+ * @param {Array} categoryList 分类列表
+ * @param {Array} articleList 所有文章列表
+ * @returns {Array} 带文章数的分类列表
+ */
+const calculateCategoryArticleCount = (categoryList, articleList) => {
+  // 1. 按 categoryId 分组统计文章数
+  const categoryCountMap = {}
+  articleList.forEach(article => {
+    const { categoryId } = article
+    if (!categoryId) return
+    // 累加对应分类的文章数
+    categoryCountMap[categoryId] = (categoryCountMap[categoryId] || 0) + 1
+  })
+
+  // 2. 给每个分类添加 articleCount 字段
+  return categoryList.map(category => {
+    return {
+      ...category,
+      articleCount: categoryCountMap[category.id] || 0
+    }
+  })
 }
 
+// ---------------------- 业务逻辑（完整保留，已集成分类统计）----------------------
 export default {
   name: 'BlogList',
   setup() {
     // 雪花Canvas相关（可选）
     const snowCanvas = ref(null)
 
-    // 🌟 星星鼠标核心实例（关键修复：正确初始化）
+    // 🌟 星星鼠标核心实例
     let starMouseInstance = null
 
     // 业务数据与状态
@@ -308,7 +341,8 @@ export default {
     const searchKeyword = ref('')
     const currentCategory = ref('')
     const currentTag = ref('')
-    const totalArticle = ref(0)
+    // 全局总文章数（固定不变，仅初始化时赋值）
+    const globalTotalArticle = ref(0)
     const searchTip = ref('')
     const articleList = ref([])
     const listLoading = ref(false)
@@ -327,12 +361,11 @@ export default {
     const hotArticles = ref([])
     const hotLoading = ref(false)
 
-    const allTags = ref([
-      'SpringBoot', 'Vue3', 'MySQL优化', 'Redis', '多线程',
-      'JVM', '面试', '项目实战', '微服务', 'Linux', 'Git', '算法'
-    ])
+    // 标签列表：从后端接口获取（响应式数据）
+    const allTags = ref([])
+    const tagLoading = ref(false) // 标签加载状态
 
-    // 工具方法
+    // 工具方法：格式化日期
     const formatDate = (date) => {
       if (!date) return '未知时间'
       try {
@@ -344,16 +377,19 @@ export default {
       }
     }
 
+    // 工具方法：根据分类ID获取分类名称
     const getCategoryName = (categoryId) => {
       if (!categoryId) return '未知分类'
       const target = categoryList.value.find(item => item.id === categoryId)
       return target ? target.name : '未知分类'
     }
 
+    // 计算属性：总页数
     const totalPage = computed(() => {
       return Math.ceil(pagination.total / pagination.pageSize)
     })
 
+    // 重置文章列表（用于筛选、搜索、标签切换时）
     const resetArticleList = () => {
       articleList.value = []
       pagination.currentPage = 1
@@ -364,7 +400,7 @@ export default {
       })
     }
 
-    // 文章列表请求
+    // 文章列表请求（支持加载更多，核心修改：使用导入的 getArticleListByTagName 接口）
     const fetchArticleList = async (isLoadMore = false) => {
       if ((isLoadMore && (loadingMore.value || !hasMore.value)) || (!isLoadMore && listLoading.value)) {
         return
@@ -383,6 +419,7 @@ export default {
             isPublish: 1
           })
         } else if (currentTag.value) {
+          // 🌟 核心修改：调用导入的正式标签查询接口，适配参数格式
           res = await getArticleListByTagName({
             tagName: currentTag.value,
             isPublish: 1,
@@ -406,17 +443,15 @@ export default {
 
         if (res.code === 200) {
           const newList = res.rows || []
+          // 仅更新分页相关的总数量（不影响全局固定总文章数）
           pagination.total = res.total || 0
           pagination.totalPage = Math.ceil(pagination.total / pagination.pageSize)
-          totalArticle.value = res.total || 0
 
           if (!isLoadMore) {
             articleList.value = newList
           } else {
-            articleList.value = [...articleList.value, ...newList.map(item => ({
-              ...item,
-              isLoadingMore: true
-            }))]
+            // 合并新数据，移除模拟数据的额外字段
+            articleList.value = [...articleList.value, ...newList]
           }
 
           hasMore.value = pagination.currentPage < pagination.totalPage
@@ -444,7 +479,7 @@ export default {
       }
     }
 
-    // 无限滚动初始化
+    // 无限滚动初始化（IntersectionObserver）
     const initIntersectionObserver = () => {
       if (observer) {
         observer.disconnect()
@@ -468,21 +503,48 @@ export default {
       observer.observe(loadTrigger.value)
     }
 
-    // 分类请求
+    // 分类列表请求（集成文章数统计）
     const fetchCategoryList = async () => {
       try {
+        // 1. 获取原始分类列表
         const res = await getCategoryList()
-        if (res.code === 200) {
-          categoryList.value = res.rows || []
-        } else {
-          console.error('分类列表加载失败：', res.msg)
-        }
+        let rawCategoryList = res.code === 200 ? res.rows || [] : []
+
+        // 2. 获取所有已发布文章
+        const allArticles = await getAllPublishedArticles()
+
+        // 3. 统计分类文章数并更新分类列表
+        categoryList.value = calculateCategoryArticleCount(rawCategoryList, allArticles)
       } catch (error) {
         console.error('获取分类异常：', error)
+        categoryList.value = []
       }
     }
 
-    // 分类点击
+    // 标签列表请求
+    const fetchTagList = async () => {
+      try {
+        tagLoading.value = true
+        const res = await getTagList()
+        if (res.code === 200) {
+          // 适配两种后端返回格式：
+          // 情况1：接口返回 {code:200, rows: [...]}（和分类列表一致）
+          allTags.value = res.rows || []
+          // 情况2：接口返回 {code:200, data: [...]}（直接返回标签数组）
+          // allTags.value = res.data || []
+        } else {
+          console.error('标签列表加载失败：', res.msg || '接口返回异常')
+          allTags.value = []
+        }
+      } catch (error) {
+        console.error('获取标签列表失败：', error)
+        allTags.value = []
+      } finally {
+        tagLoading.value = false
+      }
+    }
+
+    // 分类点击事件
     const handleCategoryClick = (categoryId) => {
       currentCategory.value = categoryId
       currentTag.value = ''
@@ -492,7 +554,7 @@ export default {
       fetchArticleList()
     }
 
-    // 标签点击
+    // 标签点击事件
     const handleTagClick = (tagName) => {
       currentTag.value = tagName
       currentCategory.value = ''
@@ -514,6 +576,7 @@ export default {
       currentTag.value = ''
       resetArticleList()
 
+      // 匹配分类
       const matchedCategory = categoryList.value.find(item =>
           item.name.toLowerCase().includes(keyword.toLowerCase())
       )
@@ -525,22 +588,24 @@ export default {
         return
       }
 
+      // 匹配标签
       const matchedTag = allTags.value.find(tag =>
-          tag.toLowerCase().includes(keyword.toLowerCase())
+          (typeof tag === 'string' ? tag : tag.name).toLowerCase().includes(keyword.toLowerCase())
       )
 
       if (matchedTag) {
-        currentTag.value = matchedTag
-        searchTip.value = `已筛选【${matchedTag}】标签下的文章`
+        currentTag.value = typeof matchedTag === 'string' ? matchedTag : matchedTag.name
+        searchTip.value = `已筛选【${typeof matchedTag === 'string' ? matchedTag : matchedTag.name}】标签下的文章`
         fetchArticleList()
         return
       }
 
+      // 匹配文章标题
       searchTip.value = `正在搜索包含「${keyword}」的文章`
       fetchArticleList()
     }
 
-    // 跳转到详情
+    // 跳转到文章详情
     const goToArticleDetail = (id) => {
       if (!id) {
         console.error('文章ID不能为空');
@@ -576,49 +641,54 @@ export default {
       }
     }
 
-    // 挂载初始化（关键修复：正确创建星星鼠标）
+    // 组件挂载初始化
     onMounted(async () => {
-      // 加载业务数据
+      // 1. 先获取全站总文章数（仅初始化一次，固定不变）
+      globalTotalArticle.value = await getGlobalTotalArticle()
+      // 2. 加载分类（已集成文章数统计）、标签、热门文章
       await fetchCategoryList()
       await fetchHotArticles()
+      await fetchTagList()
+      // 3. 加载分页文章列表
       await fetchArticleList()
 
       nextTick(() => {
         initIntersectionObserver()
 
-        // 🌟 核心修复：初始化星星鼠标（传入必要参数）
+        // 初始化星星鼠标
         const starMouseEl = document.getElementById('star-mouse')
         if (starMouseEl) {
           starMouseInstance = new StarMouse({
-            element: starMouseEl, // 传入星星DOM元素
-            speed: 0.15, // 跟随速度（可选，用默认值也可以）
-            size: 24, // 星星大小（可选）
-            trailLength: 8, // 拖尾长度（可选）
-            trailSize: 8 // 拖尾粒子大小（可选）
+            element: starMouseEl,
+            speed: 0.15,
+            size: 24,
+            trailLength: 8,
+            trailSize: 8
           })
-          starMouseInstance.init() // 执行初始化
+          starMouseInstance.init()
         }
       })
     })
 
-    // 销毁清理
+    // 组件销毁清理
     onUnmounted(() => {
-      // 销毁滚动监听
+      // 销毁无限滚动监听
       if (observer) observer.disconnect()
 
-      // 🌟 销毁星星鼠标
+      // 销毁星星鼠标实例
       if (starMouseInstance) {
         starMouseInstance.destroy()
         starMouseInstance = null
       }
     })
 
+    // 暴露给模板的数据和方法
     return {
       snowCanvas,
       searchKeyword,
       currentCategory,
       currentTag,
-      totalArticle,
+      globalTotalArticle,
       categoryList,
       articleList,
       listLoading,
@@ -635,11 +705,14 @@ export default {
       handleTagClick,
       handleSearch,
       goToArticleDetail,
-      searchTip
+      searchTip,
+      allTags,
+      tagLoading
     }
   }
 }
 </script>
+
 
 <style scoped>
 /* 全局样式重置 */
