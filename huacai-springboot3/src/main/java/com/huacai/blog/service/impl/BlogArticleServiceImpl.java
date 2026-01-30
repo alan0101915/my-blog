@@ -180,7 +180,7 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     }
 
     /**
-     * 递增阅读量
+     * 递增阅读量（核心优化：添加参数校验，杜绝非数字值传入）
      *
      * @param id 文章ID
      * @return 结果
@@ -188,7 +188,19 @@ public class BlogArticleServiceImpl implements IBlogArticleService
     @Override
     public int incrementViewCount(String id)
     {
-        return blogArticleMapper.incrementViewCount(id);
+        // 1. 非空校验：避免null或空字符串传入
+        if (id == null || id.trim().isEmpty()) {
+            return 0;
+        }
+        String articleId = id.trim();
+
+        // 2. 纯数字校验：避免"listByTag"、"Vue3"等非数字字符串传入
+        if (!articleId.matches("^\\d+$")) {
+            return 0;
+        }
+
+        // 3. 校验通过，执行数据库更新
+        return blogArticleMapper.incrementViewCount(articleId);
     }
 
     @Override

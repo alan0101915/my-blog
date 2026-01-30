@@ -90,7 +90,7 @@ public class BlogArticleController extends BaseController
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") String id)
     {
-        // 阅读量+1
+        // 阅读量+1（已在Service层添加参数校验，无需额外处理）
         blogArticleService.incrementViewCount(id);
         return AjaxResult.success(blogArticleService.selectBlogArticleById(id));
     }
